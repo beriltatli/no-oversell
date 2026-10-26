@@ -35,6 +35,9 @@ type Order struct {
 	Key    string      `json:"key"`
 	SKU    string      `json:"sku"`
 	Status OrderStatus `json:"status"`
+	// Bucket is the stock shard the unit came from; zero when stock is
+	// not sharded.
+	Bucket int `json:"bucket"`
 	// StockVersion is the version of the stock record that this order's
 	// decrement installed. Two orders installing the same version means two
 	// writers overwrote each other: a lost update.

@@ -1,0 +1,419 @@
+// Package bench drives the system under test: it resets state, switches the
+// inventory strategy, runs load, snapshots the stores and checks the result.
+// The integration tests and the benchmark sweep use the same harness, so a
+// benchmark number and a correctness verdict always come from the same kind
+// of run.
+package bench
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/redis/go-redis/v9"
+
+	"github.com/beriltatli/no-oversell/checker"
+	"github.com/beriltatli/no-oversell/checker/history"
+	"github.com/beriltatli/no-oversell/checker/snapshot"
+	"github.com/beriltatli/no-oversell/inventory"
+	"github.com/beriltatli/no-oversell/loadgen"
+)
+
+type Harness struct {
+	Root       string
+	PGURL      string
+	RedisAddr  string
+	ServiceURL string
+	pg         *pgx.Conn
+	rdb        *redis.Client
+}
+
+func New(ctx context.Context) (*Harness, error) {
+	root, err := repoRoot()
+	if err != nil {
+		return nil, err
+	}
+	h := &Harness{
+		Root:       root,
+		PGURL:      envOr("NO_OVERSELL_PG", "postgres://shop:shop@127.0.0.1:55432/shop?sslmode=disable"),
+		RedisAddr:  envOr("NO_OVERSELL_REDIS", "127.0.0.1:56379"),
+		ServiceURL: envOr("NO_OVERSELL_INVENTORY", "http://127.0.0.1:8081"),
+	}
+	if h.pg, err = pgx.Connect(ctx, h.PGURL); err != nil {
+		return nil, fmt.Errorf("connect postgres (is the stack up? make up): %w", err)
+	}
+	h.rdb = redis.NewClient(&redis.Options{Addr: h.RedisAddr})
+	return h, h.rdb.Ping(ctx).Err()
+}
+
+func (h *Harness) Close() {
+	h.pg.Close(context.Background())
+	h.rdb.Close()
+}
+
+// Stock is the starting inventory of a run: one SKU, optionally sharded.
+type Stock struct {
+	SKU        string
+	Initial    int
+	PriceCents int64
+	Buckets    int
+}
+
+// Reset empties every store and loads stock into all of them, so whichever
+// strategy runs next starts from the same state.
+func (h *Harness) Reset(ctx context.Context, s Stock) error {
+	if s.Buckets < 1 {
+		s.Buckets = 1
+	}
+	batch := &pgx.Batch{}
+	batch.Queue(`TRUNCATE orders, stock_bucket, stock`)
+	batch.Queue(`INSERT INTO stock (sku, initial, available, price_cents) VALUES ($1, $2, $2, $3)`, s.SKU, s.Initial, s.PriceCents)
+	for b := range s.Buckets {
+		// Spread the remainder over the first buckets: 500 over 8 is 63,63,63,63,62,62,62,62.
+		n := s.Initial / s.Buckets
+		if b < s.Initial%s.Buckets {
+			n++
+		}
+		batch.Queue(`INSERT INTO stock_bucket (sku, bucket, initial, available) VALUES ($1, $2, $3, $3)`, s.SKU, b, n)
+	}
+	if err := h.pg.SendBatch(ctx, batch).Close(); err != nil {
+		return fmt.Errorf("reset postgres: %w", err)
+	}
+	if err := h.rdb.FlushDB(ctx).Err(); err != nil {
+		return fmt.Errorf("reset redis: %w", err)
+	}
+	return h.rdb.HSet(ctx, inventory.StockKey(s.SKU), "available", s.Initial, "version", 0).Err()
+}
+
+// UseStrategy restarts the inventory service with the named strategy and
+// waits until it reports that strategy back.
+func (h *Harness) UseStrategy(ctx context.Context, strategy string) error {
+	cmd := exec.CommandContext(ctx, "docker", "compose", "-f", filepath.Join(h.Root, "deploy", "docker-compose.yml"),
+		"up", "-d", "--wait", "inventory")
+	cmd.Env = append(os.Environ(), "STRATEGY="+strategy)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("restart inventory: %v\n%s", err, out)
+	}
+	stats, err := h.stats(ctx)
+	if err != nil {
+		return err
+	}
+	if stats.Strategy != strategy {
+		return fmt.Errorf("inventory runs %q, want %q", stats.Strategy, strategy)
+	}
+	return nil
+}
+
+type serviceStats struct {
+	Strategy string                    `json:"strategy"`
+	Counters inventory.CounterSnapshot `json:"counters"`
+}
+
+func (h *Harness) stats(ctx context.Context) (serviceStats, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, h.ServiceURL+"/stats", nil)
+	if err != nil {
+		return serviceStats{}, err
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return serviceStats{}, err
+	}
+	defer resp.Body.Close()
+	var s serviceStats
+	return s, json.NewDecoder(resp.Body).Decode(&s)
+}
+
+// Generator selects open-loop arrivals or the closed-loop control.
+type Generator struct {
+	ClosedUsers int // zero means open loop
+}
+
+func (g Generator) String() string {
+	if g.ClosedUsers > 0 {
+		return fmt.Sprintf("closed-loop(%d users)", g.ClosedUsers)
+	}
+	return "open-loop"
+}
+
+// Run is one reset-free load → snapshot → check cycle.
+type Run struct {
+	Strategy  string                    `json:"strategy"`
+	Generator string                    `json:"generator"`
+	Load      loadgen.Config            `json:"load"`
+	Summary   loadgen.Summary           `json:"summary"`
+	Ops       checker.OpCounts          `json:"ops"`
+	Verdict   map[string]Verdict        `json:"verdict"`
+	Counters  inventory.CounterSnapshot `json:"counters"`
+	History   []history.Op              `json:"-"`
+	Report    checker.Report            `json:"-"`
+	State     checker.State             `json:"-"`
+}
+
+// Verdict is the compact per-invariant outcome kept in results/; the full
+// report with every offending key stays beside the history in results/runs/.
+type Verdict struct {
+	Status     checker.Status `json:"status"`
+	Violations int            `json:"violations"`
+}
+
+// Execute runs load against whatever strategy the service runs now, then
+// checks the outcome. during, if not nil, runs concurrently with the load
+// (fault injection). The history and full report go to results/runs/<dir>.
+func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Config, gen Generator,
+	during func(context.Context) error, dir string) (Run, error) {
+	r := Run{Strategy: strategy, Generator: gen.String(), Load: cfg}
+	runDir := filepath.Join(h.Root, "results", "runs", dir)
+	if err := os.MkdirAll(runDir, 0o755); err != nil {
+		return r, err
+	}
+	f, err := os.Create(filepath.Join(runDir, "history.jsonl"))
+	if err != nil {
+		return r, err
+	}
+	defer f.Close()
+
+	if err := h.Settle(ctx); err != nil {
+		return r, err
+	}
+	before, err := h.stats(ctx)
+	if err != nil {
+		return r, err
+	}
+	rec := history.NewRecorder(f, time.Now())
+	duringErr := make(chan error, 1)
+	if during != nil {
+		go func() { duringErr <- during(ctx) }()
+	} else {
+		duringErr <- nil
+	}
+	if gen.ClosedUsers > 0 {
+		r.Summary, err = loadgen.RunClosed(ctx, cfg, gen.ClosedUsers, rec)
+	} else {
+		r.Summary, err = loadgen.Run(ctx, cfg, rec)
+	}
+	if err := errors.Join(err, <-duringErr); err != nil {
+		return r, err
+	}
+	after, err := h.stats(ctx)
+	if err != nil {
+		return r, err
+	}
+	r.Counters = after.Counters.Sub(before.Counters)
+
+	if _, err := f.Seek(0, 0); err != nil {
+		return r, err
+	}
+	events, err := history.Read(f)
+	if err != nil {
+		return r, err
+	}
+	if r.History, err = history.Pair(events); err != nil {
+		return r, err
+	}
+	r.State, err = snapshot.Read(ctx, h.pg, h.rdb, snapshot.Options{TTLElapsed: true, StockIn: StockSourceFor(strategy)})
+	if err != nil {
+		return r, err
+	}
+	r.Report = checker.Check(r.History, r.State)
+	r.Ops = r.Report.Ops
+	r.Verdict = make(map[string]Verdict)
+	for _, res := range r.Report.Results {
+		r.Verdict[res.Invariant] = Verdict{Status: res.Status, Violations: len(res.Violations)}
+	}
+	full, err := json.MarshalIndent(r.Report, "", "  ")
+	if err != nil {
+		return r, err
+	}
+	return r, os.WriteFile(filepath.Join(runDir, "report.json"), full, 0o644)
+}
+
+// Settle waits until the previous run has drained: no client query is still
+// executing in Postgres, and the service answers 20 consecutive probes on
+// fresh connections. Without it, a run that follows an overloaded one
+// inherits its backlog, and after a restart, connections can still be
+// routed to the old container for a few seconds.
+func (h *Harness) Settle(ctx context.Context) error {
+	client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}, Timeout: time.Second}
+	deadline := time.Now().Add(time.Minute)
+	for streak := 0; streak < 20; {
+		if time.Now().After(deadline) {
+			return errors.New("system did not settle within a minute")
+		}
+		var active int
+		if err := h.pg.QueryRow(ctx, `
+			SELECT count(*) FROM pg_stat_activity
+			WHERE backend_type = 'client backend' AND state <> 'idle' AND pid <> pg_backend_pid()`).Scan(&active); err != nil {
+			return err
+		}
+		probe := false
+		if resp, err := client.Get(h.ServiceURL + "/stats"); err == nil {
+			probe = resp.StatusCode == http.StatusOK
+			resp.Body.Close()
+		}
+		if active == 0 && probe {
+			streak++
+		} else {
+			streak = 0
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	return nil
+}
+
+// Transport runs load against the echo endpoint, which touches no store,
+// and returns its history: the apparatus measured on its own.
+func (h *Harness) Transport(ctx context.Context, cfg loadgen.Config, dir string) (loadgen.Summary, []history.Op, error) {
+	if err := h.Settle(ctx); err != nil {
+		return loadgen.Summary{}, nil, err
+	}
+	cfg.Path = "/echo"
+	runDir := filepath.Join(h.Root, "results", "runs", dir)
+	if err := os.MkdirAll(runDir, 0o755); err != nil {
+		return loadgen.Summary{}, nil, err
+	}
+	f, err := os.Create(filepath.Join(runDir, "history.jsonl"))
+	if err != nil {
+		return loadgen.Summary{}, nil, err
+	}
+	defer f.Close()
+	sum, err := loadgen.Run(ctx, cfg, history.NewRecorder(f, time.Now()))
+	if err != nil {
+		return sum, nil, err
+	}
+	if _, err := f.Seek(0, 0); err != nil {
+		return sum, nil, err
+	}
+	events, err := history.Read(f)
+	if err != nil {
+		return sum, nil, err
+	}
+	ops, err := history.Pair(events)
+	return sum, ops, err
+}
+
+// StockSourceFor tells the snapshot where a strategy keeps its counts.
+func StockSourceFor(strategy string) snapshot.StockSource {
+	switch strategy {
+	case "redis":
+		return snapshot.StockInRedis
+	case "buckets":
+		return snapshot.StockInBuckets
+	}
+	return snapshot.StockInPostgres
+}
+
+// PausePostgres freezes the database container for d, starting after
+// delay: a stall the clients cannot distinguish from a slow server.
+func (h *Harness) PausePostgres(delay, d time.Duration) func(context.Context) error {
+	return func(ctx context.Context) error {
+		select {
+		case <-time.After(delay):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		if out, err := exec.CommandContext(ctx, "docker", "pause", "no-oversell-postgres-1").CombinedOutput(); err != nil {
+			return fmt.Errorf("pause: %v: %s", err, out)
+		}
+		time.Sleep(d)
+		if out, err := exec.Command("docker", "unpause", "no-oversell-postgres-1").CombinedOutput(); err != nil {
+			return fmt.Errorf("unpause: %v: %s", err, out)
+		}
+		return nil
+	}
+}
+
+// Environment is the hardware and the limits every number was measured
+// under, read from the running system rather than typed in.
+type Environment struct {
+	Host       string            `json:"host"`
+	DockerVM   string            `json:"docker_vm"`
+	Containers map[string]string `json:"containers"`
+	PoolSize   string            `json:"inventory_pool_max_conns"`
+	Generator  string            `json:"generator"`
+}
+
+func (h *Harness) Environment(ctx context.Context) (Environment, error) {
+	env := Environment{Containers: map[string]string{}, Generator: "on the host, outside Docker, same machine"}
+	cpu, err := output(ctx, "sysctl", "-n", "machdep.cpu.brand_string")
+	if err != nil {
+		return env, err
+	}
+	mem, err := output(ctx, "sysctl", "-n", "hw.memsize")
+	if err != nil {
+		return env, err
+	}
+	env.Host = cpu + ", " + mem + " bytes"
+	if env.DockerVM, err = output(ctx, "docker", "info", "--format", "{{.NCPU}} cpus, {{.MemTotal}} bytes"); err != nil {
+		return env, err
+	}
+	for _, c := range []string{"postgres", "redis", "inventory"} {
+		if env.Containers[c], err = output(ctx, "docker", "inspect", "-f",
+			"mem={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} nanocpus={{.HostConfig.NanoCpus}} image={{.Config.Image}}",
+			"no-oversell-"+c+"-1"); err != nil {
+			return env, err
+		}
+	}
+	vars, err := output(ctx, "docker", "inspect", "-f", "{{range .Config.Env}}{{println .}}{{end}}", "no-oversell-inventory-1")
+	if err != nil {
+		return env, err
+	}
+	for _, line := range strings.Split(vars, "\n") {
+		if v, ok := strings.CutPrefix(line, "POOL_MAX_CONNS="); ok {
+			env.PoolSize = v
+		}
+	}
+	return env, nil
+}
+
+// WriteResult stores v as indented JSON under results/.
+func (h *Harness) WriteResult(name string, v any) error {
+	path := filepath.Join(h.Root, "results", name)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(b, '\n'), 0o644)
+}
+
+func output(ctx context.Context, name string, args ...string) (string, error) {
+	out, err := exec.CommandContext(ctx, name, args...).Output()
+	if err != nil {
+		return "", fmt.Errorf("%s %v: %w", name, args, err)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+func repoRoot() (string, error) {
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", errors.New("go.mod not found above the working directory")
+		}
+		dir = parent
+	}
+}
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}

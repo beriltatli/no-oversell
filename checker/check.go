@@ -248,8 +248,8 @@ func (ix *index) noOversell() Result {
 				v.Trace = append(v.Trace, fmt.Sprintf("... %d more lost-update witnesses", len(witnesses)-3))
 				break
 			}
-			v.Trace = append(v.Trace, fmt.Sprintf("lost update: stock version %d installed by %d orders: %s",
-				w[0].StockVersion, len(w), abbreviate(keysOf(w), 4)))
+			v.Trace = append(v.Trace, fmt.Sprintf("lost update: stock version %d of bucket %d installed by %d orders: %s",
+				w[0].StockVersion, w[0].Bucket, len(w), abbreviate(keysOf(w), 4)))
 			for _, o := range w[:2] {
 				v.Trace = append(v.Trace, indent(ix.trace(o.Key))...)
 			}
@@ -264,12 +264,17 @@ func (ix *index) noOversell() Result {
 	return res.settle()
 }
 
-// lostUpdates groups orders by the stock version they installed and returns
-// every group with more than one member, largest first.
+// lostUpdates groups orders by the stock version they installed, per
+// bucket, and returns every group with more than one member, largest first.
 func lostUpdates(orders []Order) [][]Order {
-	byVersion := make(map[int64][]Order)
+	type slot struct {
+		bucket  int
+		version int64
+	}
+	byVersion := make(map[slot][]Order)
 	for _, o := range orders {
-		byVersion[o.StockVersion] = append(byVersion[o.StockVersion], o)
+		s := slot{o.Bucket, o.StockVersion}
+		byVersion[s] = append(byVersion[s], o)
 	}
 	var groups [][]Order
 	for _, g := range byVersion {
@@ -515,7 +520,7 @@ func (ix *index) trace(key string) []string {
 		lines = append(lines, fmt.Sprintf("op %s: never invoked by any client", key))
 	}
 	for _, o := range ix.orders[key] {
-		lines = append(lines, fmt.Sprintf("order %s sku=%s status=%s stock_version=%d", key, o.SKU, o.Status, o.StockVersion))
+		lines = append(lines, fmt.Sprintf("order %s sku=%s status=%s bucket=%d stock_version=%d", key, o.SKU, o.Status, o.Bucket, o.StockVersion))
 	}
 	for _, c := range ix.charges[key] {
 		lines = append(lines, fmt.Sprintf("charge %s key=%s amount=%d", c.ID, key, c.AmountCents))

@@ -1,0 +1,194 @@
+{
+  "closed_loop": {
+    "latency": {
+      "from_ns": 1000000000,
+      "to_ns": 10000000000,
+      "offered_per_s": 500,
+      "goodput_per_s": 500,
+      "ok": 4500,
+      "fail": 0,
+      "unknown": 0,
+      "no_completion": 0,
+      "p50_ns": 1206042,
+      "p95_ns": 5878209,
+      "p99_ns": 16895750,
+      "max_ns": 1091707500,
+      "latency_samples": 4500
+    },
+    "run": {
+      "strategy": "pessimistic",
+      "generator": "closed-loop(16 users)",
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 500,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "co-closed-",
+        "Path": ""
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 500,
+        "wall_ns": 10001044625,
+        "ok": 5000,
+        "fail": 0,
+        "unknown": 0,
+        "generator_cores": 0.1317473373437727,
+        "send_lag_p99_ns": 39416,
+        "send_lag_max_ns": 379709
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 5000,
+        "fail": 0,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      }
+    },
+    "users": 16
+  },
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "host_noise": {
+    "cores": 0.5960000000000001,
+    "top_process": "Notes",
+    "top_process_cores": 0.193
+  },
+  "open_loop": {
+    "latency": {
+      "from_ns": 1000000000,
+      "to_ns": 10000000000,
+      "offered_per_s": 500,
+      "goodput_per_s": 500,
+      "ok": 4500,
+      "fail": 0,
+      "unknown": 0,
+      "no_completion": 0,
+      "p50_ns": 1324833,
+      "p95_ns": 713661833,
+      "p99_ns": 992213291,
+      "max_ns": 1119188666,
+      "latency_samples": 4500
+    },
+    "run": {
+      "strategy": "pessimistic",
+      "generator": "open-loop",
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 500,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "co-open-",
+        "Path": ""
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 500,
+        "wall_ns": 9999375791,
+        "ok": 5000,
+        "fail": 0,
+        "unknown": 0,
+        "generator_cores": 0.15399691262588333,
+        "send_lag_p99_ns": 436583,
+        "send_lag_max_ns": 4301208
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 5000,
+        "fail": 0,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      }
+    }
+  },
+  "stall": "docker pause of postgres for 1s starting 4s into the run",
+  "strategy": "pessimistic",
+  "warmup_ns": 1000000000
+}

@@ -5,6 +5,7 @@ package inventory
 import (
 	"context"
 	"errors"
+	"sync/atomic"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -14,14 +15,19 @@ var (
 	ErrSoldOut = errors.New("sold out")
 	// ErrUnknownSKU is a definite answer: the SKU does not exist.
 	ErrUnknownSKU = errors.New("unknown sku")
+	// ErrContention is a definite answer: every attempt was aborted by a
+	// concurrent writer and rolled back, and the retry budget ran out.
+	ErrContention = errors.New("gave up after repeated conflicts")
 )
 
 // Claim is one unit taken from stock.
 type Claim struct {
-	SKU string
+	SKU    string
+	Bucket int
 	// StockVersion is the version of the stock record that this claim's
 	// decrement installed.
 	StockVersion int64
+	Attempts     int
 }
 
 // RecordFunc persists whatever a successful claim pays for, usually the
@@ -35,9 +41,45 @@ type RecordFunc func(ctx context.Context, tx pgx.Tx, c Claim) error
 // A strategy whose stock lives elsewhere cannot offer that, and its record
 // call is a second, separate write.
 //
-// ErrSoldOut and ErrUnknownSKU mean nothing happened. Any other error,
-// including a failed commit, leaves the outcome unknown.
+// ErrSoldOut, ErrUnknownSKU and ErrContention mean nothing happened. Any
+// other error, including a failed commit, leaves the outcome unknown.
 type Strategy interface {
 	Name() string
 	Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error)
+}
+
+// Counters are cumulative for the life of the process; readers take the
+// difference between two snapshots rather than resetting them.
+type Counters struct {
+	Attempts  atomic.Int64 // transactions or scripts started
+	Conflicts atomic.Int64 // attempts aborted by a concurrent writer
+	Exhausted atomic.Int64 // claims that gave up after the last retry
+	// Stranded counts sold-out answers given while another bucket of the
+	// same SKU still held units: the price of sharding.
+	Stranded atomic.Int64
+}
+
+type CounterSnapshot struct {
+	Attempts  int64 `json:"attempts"`
+	Conflicts int64 `json:"conflicts"`
+	Exhausted int64 `json:"exhausted"`
+	Stranded  int64 `json:"stranded"`
+}
+
+func (c *Counters) Snapshot() CounterSnapshot {
+	return CounterSnapshot{
+		Attempts:  c.Attempts.Load(),
+		Conflicts: c.Conflicts.Load(),
+		Exhausted: c.Exhausted.Load(),
+		Stranded:  c.Stranded.Load(),
+	}
+}
+
+func (s CounterSnapshot) Sub(before CounterSnapshot) CounterSnapshot {
+	return CounterSnapshot{
+		Attempts:  s.Attempts - before.Attempts,
+		Conflicts: s.Conflicts - before.Conflicts,
+		Exhausted: s.Exhausted - before.Exhausted,
+		Stranded:  s.Stranded - before.Stranded,
+	}
 }

@@ -10,10 +10,11 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/beriltatli/no-oversell/checker"
 	"github.com/beriltatli/no-oversell/checker/history"
-	"github.com/beriltatli/no-oversell/checker/pgsnapshot"
+	"github.com/beriltatli/no-oversell/checker/snapshot"
 )
 
 func main() {
@@ -22,11 +23,14 @@ func main() {
 	pgURL := flag.String("pg", "postgres://shop:shop@127.0.0.1:55432/shop?sslmode=disable", "Postgres to snapshot")
 	payments := flag.Bool("payments", false, "the system under test keeps a payment ledger")
 	ttlElapsed := flag.Bool("ttl-elapsed", true, "the snapshot is taken after every reservation TTL expired")
+	stockIn := flag.String("stock-in", "postgres", "where available stock lives: postgres, buckets or redis")
+	redisAddr := flag.String("redis", "127.0.0.1:56379", "Redis to snapshot when -stock-in=redis")
 	jsonOut := flag.String("json", "", "also write the report as JSON here")
 	shown := flag.Int("show", 3, "violations to print per invariant")
 	flag.Parse()
 
-	rep, err := run(*histPath, *statePath, *pgURL, pgsnapshot.Options{PaymentLedger: *payments, TTLElapsed: *ttlElapsed})
+	opts := snapshot.Options{PaymentLedger: *payments, TTLElapsed: *ttlElapsed, StockIn: snapshot.StockSource(*stockIn)}
+	rep, err := run(*histPath, *statePath, *pgURL, *redisAddr, opts)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "check:", err)
 		os.Exit(2)
@@ -47,7 +51,7 @@ func main() {
 	}
 }
 
-func run(histPath, statePath, pgURL string, opts pgsnapshot.Options) (checker.Report, error) {
+func run(histPath, statePath, pgURL, redisAddr string, opts snapshot.Options) (checker.Report, error) {
 	f, err := os.Open(histPath)
 	if err != nil {
 		return checker.Report{}, err
@@ -78,7 +82,9 @@ func run(histPath, statePath, pgURL string, opts pgsnapshot.Options) (checker.Re
 			return checker.Report{}, err
 		}
 		defer conn.Close(ctx)
-		if state, err = pgsnapshot.Read(ctx, conn, opts); err != nil {
+		rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
+		defer rdb.Close()
+		if state, err = snapshot.Read(ctx, conn, rdb, opts); err != nil {
 			return checker.Report{}, err
 		}
 	}

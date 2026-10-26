@@ -1,0 +1,1096 @@
+{
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "runs": {
+    "buckets": [
+      {
+        "strategy": "buckets",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "buckets-0-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2500027750,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.3974807879632536,
+          "send_lag_p99_ns": 177583,
+          "send_lag_max_ns": 3555708
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 3
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "buckets",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "buckets-1-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2500087667,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.41328950725950686,
+          "send_lag_p99_ns": 168750,
+          "send_lag_max_ns": 967542
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 1
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "buckets",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 50000,
+          "Count": 50000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "buckets-2-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 50000,
+          "rate": 50000,
+          "wall_ns": 4088057708,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "generator_cores": 0.7696156034791474,
+          "send_lag_p99_ns": 8749291,
+          "send_lag_max_ns": 14924458
+        },
+        "ops": {
+          "total": 50000,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 50000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 37
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      }
+    ],
+    "naive-serializable": [
+      {
+        "strategy": "naive-serializable",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "naive-serializable-0-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2500006875,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.3009315724381758,
+          "send_lag_p99_ns": 316875,
+          "send_lag_max_ns": 9279458
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 14063,
+          "conflicts": 9694,
+          "exhausted": 631,
+          "stranded": 0
+        },
+        "retry_rate": 0.6893266017208277,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "naive-serializable",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "naive-serializable-1-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499951833,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.3247778574300236,
+          "send_lag_p99_ns": 259917,
+          "send_lag_max_ns": 7611875
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 12614,
+          "conflicts": 8101,
+          "exhausted": 487,
+          "stranded": 0
+        },
+        "retry_rate": 0.6422229269066116,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "naive-serializable",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 50000,
+          "Count": 50000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "naive-serializable-2-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 50000,
+          "rate": 50000,
+          "wall_ns": 3411416042,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "generator_cores": 0.8575280657603239,
+          "send_lag_p99_ns": 30660792,
+          "send_lag_max_ns": 42164209
+        },
+        "ops": {
+          "total": 50000,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 59017,
+          "conflicts": 9655,
+          "exhausted": 638,
+          "stranded": 0
+        },
+        "retry_rate": 0.16359692969822254,
+        "left_over_units": 0
+      }
+    ],
+    "optimistic": [
+      {
+        "strategy": "optimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "optimistic-0-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499806459,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.23062665428531878,
+          "send_lag_p99_ns": 233709,
+          "send_lag_max_ns": 9432334
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 23715,
+          "conflicts": 20402,
+          "exhausted": 1687,
+          "stranded": 0
+        },
+        "retry_rate": 0.8602993885726333,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "optimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "optimistic-1-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499849875,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.1948945034149301,
+          "send_lag_p99_ns": 158792,
+          "send_lag_max_ns": 1677750
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 19981,
+          "conflicts": 16266,
+          "exhausted": 1285,
+          "stranded": 0
+        },
+        "retry_rate": 0.8140733697012161,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "optimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 50000,
+          "Count": 50000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "optimistic-2-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 50000,
+          "rate": 50000,
+          "wall_ns": 3288752125,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "generator_cores": 0.8996740671053157,
+          "send_lag_p99_ns": 4903625,
+          "send_lag_max_ns": 11185792
+        },
+        "ops": {
+          "total": 50000,
+          "ok": 500,
+          "fail": 49500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 70518,
+          "conflicts": 22391,
+          "exhausted": 1873,
+          "stranded": 0
+        },
+        "retry_rate": 0.31752176749198785,
+        "left_over_units": 0
+      }
+    ],
+    "pessimistic": [
+      {
+        "strategy": "pessimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "pessimistic-0-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499908083,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.4085942227020672,
+          "send_lag_p99_ns": 614125,
+          "send_lag_max_ns": 10644583
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "pessimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "pessimistic-1-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2500007500,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.4216127351617945,
+          "send_lag_p99_ns": 126958,
+          "send_lag_max_ns": 2998458
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "pessimistic",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 50000,
+          "Count": 50000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "pessimistic-2-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 50000,
+          "rate": 50000,
+          "wall_ns": 5999993459,
+          "ok": 500,
+          "fail": 46820,
+          "unknown": 2680,
+          "generator_cores": 0.6386260295421432,
+          "send_lag_p99_ns": 7239792,
+          "send_lag_max_ns": 16101375
+        },
+        "ops": {
+          "total": 50000,
+          "ok": 500,
+          "fail": 46820,
+          "unknown": 2680,
+          "unknown_happened": 0,
+          "unknown_not_happened": 2680
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 47824,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      }
+    ],
+    "redis": [
+      {
+        "strategy": "redis",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "redis-0-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499862042,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.23758111048593616,
+          "send_lag_p99_ns": 121583,
+          "send_lag_max_ns": 13209833
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "redis",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 2000,
+          "Count": 5000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "redis-1-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 5000,
+          "rate": 2000,
+          "wall_ns": 2499803708,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "generator_cores": 0.22580012910357677,
+          "send_lag_p99_ns": 115250,
+          "send_lag_max_ns": 5327333
+        },
+        "ops": {
+          "total": 5000,
+          "ok": 500,
+          "fail": 4500,
+          "unknown": 0,
+          "unknown_happened": 0,
+          "unknown_not_happened": 0
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 5000,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      },
+      {
+        "strategy": "redis",
+        "generator": "open-loop",
+        "load": {
+          "URL": "http://127.0.0.1:8081",
+          "SKU": "flash-1",
+          "Rate": 50000,
+          "Count": 50000,
+          "Timeout": 5000000000,
+          "MaxConns": 256,
+          "KeyPrefix": "redis-2-",
+          "Path": ""
+        },
+        "summary": {
+          "count": 50000,
+          "rate": 50000,
+          "wall_ns": 1934522000,
+          "ok": 500,
+          "fail": 48618,
+          "unknown": 882,
+          "generator_cores": 1.4113445078422475,
+          "send_lag_p99_ns": 11439083,
+          "send_lag_max_ns": 25205750
+        },
+        "ops": {
+          "total": 50000,
+          "ok": 500,
+          "fail": 48618,
+          "unknown": 882,
+          "unknown_happened": 0,
+          "unknown_not_happened": 882
+        },
+        "verdict": {
+          "money-conservation": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-double-charge": {
+            "status": "SKIP",
+            "violations": 0
+          },
+          "no-false-failure": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-lost-order": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-oversell": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "no-stuck-stock": {
+            "status": "PASS",
+            "violations": 0
+          },
+          "unknown-resolved": {
+            "status": "PASS",
+            "violations": 0
+          }
+        },
+        "counters": {
+          "attempts": 49118,
+          "conflicts": 0,
+          "exhausted": 0,
+          "stranded": 0
+        },
+        "retry_rate": 0,
+        "left_over_units": 0
+      }
+    ]
+  },
+  "stock": {
+    "SKU": "flash-1",
+    "Initial": 500,
+    "PriceCents": 4999,
+    "Buckets": 8
+  }
+}

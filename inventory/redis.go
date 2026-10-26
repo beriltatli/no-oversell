@@ -1,0 +1,75 @@
+package inventory
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+)
+
+// claimScript decrements stock only if a unit remains, atomically, because
+// Redis runs a script to completion before serving any other command. It is
+// idempotent per key: a retried purchase gets its original version back
+// instead of a second unit.
+//
+// KEYS[1] stock hash (available, version), KEYS[2] claims hash (key -> version)
+// ARGV[1] idempotency key
+// Returns the installed version, -1 when sold out, -2 for an unknown SKU.
+var claimScript = redis.NewScript(`
+local prev = redis.call('HGET', KEYS[2], ARGV[1])
+if prev then return tonumber(prev) end
+local available = tonumber(redis.call('HGET', KEYS[1], 'available'))
+if available == nil then return -2 end
+if available <= 0 then return -1 end
+redis.call('HINCRBY', KEYS[1], 'available', -1)
+local version = redis.call('HINCRBY', KEYS[1], 'version', 1)
+redis.call('HSET', KEYS[2], ARGV[1], version)
+return version
+`)
+
+// StockKey and ClaimsKey name the Redis hashes holding a SKU's stock.
+func StockKey(sku string) string  { return "stock:" + sku }
+func ClaimsKey(sku string) string { return "claims:" + sku }
+
+// RedisLua keeps stock in Redis and orders in Postgres.
+type RedisLua struct {
+	pool     *pgxpool.Pool
+	rdb      *redis.Client
+	counters *Counters
+}
+
+func NewRedisLua(pool *pgxpool.Pool, rdb *redis.Client, counters *Counters) *RedisLua {
+	return &RedisLua{pool: pool, rdb: rdb, counters: counters}
+}
+
+func (r *RedisLua) Name() string { return "redis" }
+
+func (r *RedisLua) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
+	r.counters.Attempts.Add(1)
+	version, err := claimScript.Run(ctx, r.rdb, []string{StockKey(sku), ClaimsKey(sku)}, idempotencyKey).Int64()
+	if err != nil {
+		return Claim{}, err
+	}
+	switch version {
+	case -1:
+		return Claim{}, ErrSoldOut
+	case -2:
+		return Claim{}, ErrUnknownSKU
+	}
+	claim := Claim{SKU: sku, StockVersion: version, Attempts: 1}
+
+	// Second write, no shared transaction with the first. If this process
+	// dies or Postgres refuses the insert here, Redis has already given the
+	// unit away and no order will ever point at it: stock vanishes. The
+	// no-stuck-stock invariant is the one that sees it.
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return Claim{}, err
+	}
+	defer tx.Rollback(ctx)
+	if err := record(ctx, tx, claim); err != nil {
+		return Claim{}, fmt.Errorf("record claim: %w", err)
+	}
+	return claim, tx.Commit(ctx)
+}

@@ -230,7 +230,7 @@ func TestLostUpdateTraceNamesBothWriters(t *testing.T) {
 	rep := run(t, knownViolations[0].build())
 	v, _ := findViolation(rep.Result(checker.NoOversell), "oversell")
 	trace := strings.Join(v.Trace, "\n")
-	for _, want := range []string{"stock version 6 installed by 2 orders", "order k7", "order k8"} {
+	for _, want := range []string{"stock version 6 of bucket 0 installed by 2 orders", "order k7", "order k8"} {
 		if !strings.Contains(trace, want) {
 			t.Errorf("trace lacks %q:\n%s", want, trace)
 		}

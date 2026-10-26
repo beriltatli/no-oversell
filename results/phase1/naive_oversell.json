@@ -4,14 +4,17 @@
     "docker_vm": "8 cpus, 4109803520 bytes",
     "containers": {
       "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
-      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine"
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
     },
     "inventory_pool_max_conns": "32",
-    "inventory_strategy": "naive"
+    "generator": "on the host, outside Docker, same machine"
   },
   "initial": 500,
   "runs": [
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -19,23 +22,24 @@
         "Count": 5000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-0-"
+        "KeyPrefix": "naive-0-",
+        "Path": ""
       },
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499930208,
-        "ok": 734,
-        "fail": 4266,
+        "wall_ns": 2499987042,
+        "ok": 1113,
+        "fail": 3887,
         "unknown": 0,
-        "generator_cores": 0.27503927821652213,
-        "send_lag_p99_ns": 2691500,
-        "send_lag_max_ns": 7891375
+        "generator_cores": 0.40359209189853074,
+        "send_lag_p99_ns": 153042,
+        "send_lag_max_ns": 2099208
       },
       "ops": {
         "total": 5000,
-        "ok": 734,
-        "fail": 4266,
+        "ok": 1113,
+        "fail": 3887,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -70,10 +74,18 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 734,
-      "lost_update_witnesses": 37
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 1113,
+      "lost_update_witnesses": 50
     },
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -81,23 +93,24 @@
         "Count": 5000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-1-"
+        "KeyPrefix": "naive-1-",
+        "Path": ""
       },
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499958667,
-        "ok": 614,
-        "fail": 4386,
+        "wall_ns": 2499909750,
+        "ok": 550,
+        "fail": 4450,
         "unknown": 0,
-        "generator_cores": 0.34096483723984705,
-        "send_lag_p99_ns": 1952209,
-        "send_lag_max_ns": 7807000
+        "generator_cores": 0.34536686774392555,
+        "send_lag_p99_ns": 294041,
+        "send_lag_max_ns": 5121500
       },
       "ops": {
         "total": 5000,
-        "ok": 614,
-        "fail": 4386,
+        "ok": 550,
+        "fail": 4450,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -132,10 +145,18 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 614,
-      "lost_update_witnesses": 45
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 550,
+      "lost_update_witnesses": 15
     },
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -143,23 +164,24 @@
         "Count": 5000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-2-"
+        "KeyPrefix": "naive-2-",
+        "Path": ""
       },
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500023917,
-        "ok": 1090,
-        "fail": 3910,
+        "wall_ns": 2499981292,
+        "ok": 912,
+        "fail": 4088,
         "unknown": 0,
-        "generator_cores": 0.17278634698757564,
-        "send_lag_p99_ns": 9844708,
-        "send_lag_max_ns": 31164000
+        "generator_cores": 0.38301286616188,
+        "send_lag_p99_ns": 159250,
+        "send_lag_max_ns": 997875
       },
       "ops": {
         "total": 5000,
-        "ok": 1090,
-        "fail": 3910,
+        "ok": 912,
+        "fail": 4088,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -194,10 +216,18 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 1090,
-      "lost_update_witnesses": 65
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 912,
+      "lost_update_witnesses": 51
     },
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -205,23 +235,24 @@
         "Count": 5000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-3-"
+        "KeyPrefix": "naive-3-",
+        "Path": ""
       },
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500319333,
-        "ok": 1139,
-        "fail": 3861,
+        "wall_ns": 2499997875,
+        "ok": 563,
+        "fail": 4437,
         "unknown": 0,
-        "generator_cores": 0.21946636685866874,
-        "send_lag_p99_ns": 256458,
-        "send_lag_max_ns": 3760958
+        "generator_cores": 0.3857051278493586,
+        "send_lag_p99_ns": 144042,
+        "send_lag_max_ns": 2417750
       },
       "ops": {
         "total": 5000,
-        "ok": 1139,
-        "fail": 3861,
+        "ok": 563,
+        "fail": 4437,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -256,10 +287,18 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 1139,
-      "lost_update_witnesses": 71
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 563,
+      "lost_update_witnesses": 18
     },
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -267,23 +306,24 @@
         "Count": 5000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-4-"
+        "KeyPrefix": "naive-4-",
+        "Path": ""
       },
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500034959,
-        "ok": 558,
-        "fail": 4442,
+        "wall_ns": 2500006833,
+        "ok": 801,
+        "fail": 4199,
         "unknown": 0,
-        "generator_cores": 0.2685962440575616,
-        "send_lag_p99_ns": 1744709,
-        "send_lag_max_ns": 7623209
+        "generator_cores": 0.35257463634300396,
+        "send_lag_p99_ns": 209833,
+        "send_lag_max_ns": 2871291
       },
       "ops": {
         "total": 5000,
-        "ok": 558,
-        "fail": 4442,
+        "ok": 801,
+        "fail": 4199,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -318,10 +358,18 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 558,
-      "lost_update_witnesses": 35
+      "counters": {
+        "attempts": 5000,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 801,
+      "lost_update_witnesses": 32
     },
     {
+      "strategy": "naive",
+      "generator": "open-loop",
       "load": {
         "URL": "http://127.0.0.1:8081",
         "SKU": "flash-1",
@@ -329,26 +377,27 @@
         "Count": 50000,
         "Timeout": 5000000000,
         "MaxConns": 256,
-        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-5-"
+        "KeyPrefix": "naive-5-",
+        "Path": ""
       },
       "summary": {
         "count": 50000,
         "rate": 50000,
-        "wall_ns": 6029986583,
-        "ok": 13678,
-        "fail": 0,
-        "unknown": 36322,
-        "generator_cores": 0.6003645199155495,
-        "send_lag_p99_ns": 75198375,
-        "send_lag_max_ns": 86514125
+        "wall_ns": 6000019417,
+        "ok": 14145,
+        "fail": 9,
+        "unknown": 35846,
+        "generator_cores": 0.5337282727663546,
+        "send_lag_p99_ns": 7449083,
+        "send_lag_max_ns": 18093542
       },
       "ops": {
         "total": 50000,
-        "ok": 13678,
-        "fail": 0,
-        "unknown": 36322,
-        "unknown_happened": 3,
-        "unknown_not_happened": 36319
+        "ok": 14145,
+        "fail": 9,
+        "unknown": 35846,
+        "unknown_happened": 2,
+        "unknown_not_happened": 35844
       },
       "verdict": {
         "money-conservation": {
@@ -380,8 +429,14 @@
           "violations": 0
         }
       },
-      "confirmed_orders": 13681,
-      "lost_update_witnesses": 468
+      "counters": {
+        "attempts": 19913,
+        "conflicts": 0,
+        "exhausted": 0,
+        "stranded": 0
+      },
+      "confirmed_orders": 14147,
+      "lost_update_witnesses": 500
     }
   ]
 }

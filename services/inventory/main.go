@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 
 	"github.com/beriltatli/no-oversell/inventory"
 )
@@ -27,6 +28,7 @@ type config struct {
 	databaseURL  string
 	poolMaxConns int32
 	strategy     string
+	redisAddr    string
 }
 
 func loadConfig() (config, error) {
@@ -34,6 +36,7 @@ func loadConfig() (config, error) {
 		listenAddr:  envOr("LISTEN_ADDR", ":8080"),
 		databaseURL: os.Getenv("DATABASE_URL"),
 		strategy:    envOr("STRATEGY", "naive"),
+		redisAddr:   os.Getenv("REDIS_ADDR"),
 	}
 	if c.databaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")
@@ -77,13 +80,25 @@ func run() error {
 	}
 	defer pool.Close()
 
-	strategy, err := newStrategy(cfg.strategy, pool)
+	counters := &inventory.Counters{}
+	strategy, err := newStrategy(cfg, pool, counters)
 	if err != nil {
 		return err
 	}
 	srv := &server{strategy: strategy, pool: pool}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /buy", srv.buy)
+	// A transport-only control for benchmarks: same HTTP path, same JSON,
+	// no store. Its ceiling is the ceiling of the measuring apparatus.
+	mux.HandleFunc("POST /echo", func(w http.ResponseWriter, r *http.Request) {
+		var req buyRequest
+		json.NewDecoder(r.Body).Decode(&req)
+		reply(w, http.StatusOK, buyResponse{Status: "echo"})
+	})
+	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"strategy": strategy.Name(), "counters": counters.Snapshot()})
+	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := pool.Ping(r.Context()); err != nil {
 			http.Error(w, err.Error(), http.StatusServiceUnavailable)
@@ -104,12 +119,25 @@ func run() error {
 	return httpServer.Shutdown(shutdownCtx)
 }
 
-func newStrategy(name string, pool *pgxpool.Pool) (inventory.Strategy, error) {
-	switch name {
+func newStrategy(cfg config, pool *pgxpool.Pool, counters *inventory.Counters) (inventory.Strategy, error) {
+	switch cfg.strategy {
 	case "naive":
-		return inventory.NewNaive(pool), nil
+		return inventory.NewNaive(pool, counters), nil
+	case "naive-serializable":
+		return inventory.NewNaiveSerializable(pool, counters), nil
+	case "pessimistic":
+		return inventory.NewPessimistic(pool, counters), nil
+	case "optimistic":
+		return inventory.NewOptimistic(pool, counters), nil
+	case "buckets":
+		return inventory.NewBuckets(pool, counters), nil
+	case "redis":
+		if cfg.redisAddr == "" {
+			return nil, errors.New("strategy redis needs REDIS_ADDR")
+		}
+		return inventory.NewRedisLua(pool, redis.NewClient(&redis.Options{Addr: cfg.redisAddr, PoolSize: int(cfg.poolMaxConns)}), counters), nil
 	}
-	return nil, fmt.Errorf("unknown strategy %q", name)
+	return nil, fmt.Errorf("unknown strategy %q", cfg.strategy)
 }
 
 type server struct {
@@ -140,6 +168,8 @@ func (s *server) buy(w http.ResponseWriter, r *http.Request) {
 		reply(w, http.StatusOK, buyResponse{Status: "confirmed", StockVersion: claim.StockVersion})
 	case errors.Is(err, inventory.ErrSoldOut):
 		reply(w, http.StatusConflict, buyResponse{Status: "sold_out"})
+	case errors.Is(err, inventory.ErrContention):
+		reply(w, http.StatusTooManyRequests, buyResponse{Status: "contention"})
 	case errors.Is(err, inventory.ErrUnknownSKU):
 		reply(w, http.StatusNotFound, buyResponse{Status: "rejected", Error: "unknown sku"})
 	case isUniqueViolation(err):
@@ -158,8 +188,8 @@ func (s *server) buy(w http.ResponseWriter, r *http.Request) {
 func recordOrder(idempotencyKey string) inventory.RecordFunc {
 	return func(ctx context.Context, tx pgx.Tx, c inventory.Claim) error {
 		_, err := tx.Exec(ctx,
-			`INSERT INTO orders (idempotency_key, sku, status, stock_version) VALUES ($1, $2, 'confirmed', $3)`,
-			idempotencyKey, c.SKU, c.StockVersion)
+			`INSERT INTO orders (idempotency_key, sku, status, bucket, stock_version) VALUES ($1, $2, 'confirmed', $3, $4)`,
+			idempotencyKey, c.SKU, c.Bucket, c.StockVersion)
 		return err
 	}
 }

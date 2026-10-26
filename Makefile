@@ -32,5 +32,8 @@ logs:
 chaos:
 	@echo "the chaos matrix is built in phase 4" >&2; exit 1
 
-bench:
-	@echo "benchmarks are built in phase 2" >&2; exit 1
+# Built first and run directly: a compiler still running beside the
+# measurement is host noise like any other.
+bench: up
+	go build -o deploy/bin/sweep ./bench/cmd/sweep
+	./deploy/bin/sweep

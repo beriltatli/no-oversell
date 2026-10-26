@@ -1,0 +1,56 @@
+
+
+
+
+
+
+./deploy/bin/sweep
+transport              250/s  goodput     250/s  p50     1.4ms  p95     2.1ms  p99     3.8ms (3.4ms..4.0ms)  max     7.7ms  gen 0.10 cores  no store, not checked
+transport              500/s  goodput     500/s  p50     1.0ms  p95     1.8ms  p99     4.8ms (4.4ms..5.4ms)  max    14.2ms  gen 0.18 cores  no store, not checked
+transport             1000/s  goodput    1000/s  p50     0.6ms  p95     1.2ms  p99     6.1ms (3.1ms..38.6ms)  max    58.6ms  gen 0.25 cores  no store, not checked
+transport             2000/s  goodput    2000/s  p50     0.3ms  p95     0.4ms  p99     0.8ms (0.8ms..1.3ms)  max     7.3ms  gen 0.16 cores  no store, not checked
+transport             3000/s  goodput    3000/s  p50     0.4ms  p95     0.8ms  p99     1.8ms (1.0ms..832.7ms)  max     9.5ms  gen 0.61 cores  no store, not checked
+transport             4000/s  goodput    4000/s  p50     3.8ms  p95   464.6ms  p99   527.1ms (412.0ms..650.2ms)  max   709.5ms  gen 0.64 cores  no store, not checked
+transport             6000/s  goodput    6000/s  p50     0.4ms  p95     1.2ms  p99     2.2ms (2.2ms..259.9ms)  max     9.7ms  gen 0.76 cores  no store, not checked
+transport             8000/s  goodput    8000/s  p50     0.5ms  p95     1.3ms  p99     2.6ms (2.4ms..4.2ms)  max    14.9ms  gen 0.76 cores  no store, not checked
+transport            12000/s  goodput   12000/s  p50     0.7ms  p95     1.8ms  p99     5.9ms (4.6ms..13.6ms)  max    21.6ms  gen 1.14 cores  no store, not checked
+transport            16000/s  goodput   16000/s  p50     0.8ms  p95     2.8ms  p99     7.1ms (6.9ms..8.4ms)  max    31.8ms  gen 1.37 cores  no store, not checked
+transport           knee at 4000/s, sustained 3000/s
+
+naive                  250/s  goodput     250/s  p50     2.1ms  p95     3.0ms  p99     5.0ms (4.6ms..5.5ms)  max    16.7ms  gen 0.10 cores  checker FAIL
+naive                  500/s  goodput     500/s  p50     1.5ms  p95     2.0ms  p99     3.4ms (3.0ms..3.5ms)  max     7.2ms  gen 0.16 cores  checker FAIL
+naive                 1000/s  goodput    1000/s  p50     0.9ms  p95     1.4ms  p99     3.1ms (3.1ms..10.4ms)  max    12.5ms  gen 0.28 cores  checker FAIL
+naive                 2000/s  goodput    2000/s  p50   585.8ms  p95   831.8ms  p99   859.7ms (706.2ms..871.9ms)  max   943.2ms  gen 0.27 cores  checker FAIL
+naive                 3000/s  goodput    2633/s  p50  3460.7ms  p95  5000.2ms  p99  5000.3ms (5000.3ms..5000.4ms)  max  5005.7ms  gen 0.31 cores  checker FAIL
+naive               knee at 2000/s, sustained 1000/s
+
+naive-serializable     250/s  rep 0 discarded: generator paused 1.555s (host asleep or starved)
+naive-serializable     250/s  goodput     250/s  p50     2.1ms  p95     3.4ms  p99     6.6ms (3.7ms..2014.4ms)  max    17.9ms  gen 0.11 cores  checker PASS
+naive-serializable     500/s  goodput     500/s  p50     1.4ms  p95     2.6ms  p99     5.3ms (3.5ms..6.5ms)  max    23.1ms  gen 0.16 cores  checker PASS
+naive-serializable    1000/s  goodput     998/s  p50     0.9ms  p95     3.2ms  p99    23.7ms (21.9ms..29.7ms)  max   167.9ms  gen 0.28 cores  checker PASS
+naive-serializable    2000/s  goodput     222/s  p50  5000.2ms  p95  5000.4ms  p99  5003.7ms (5000.9ms..5883.1ms)  max  5013.8ms  gen 0.32 cores  checker PASS
+naive-serializable    3000/s  goodput      52/s  p50  5000.1ms  p95  5000.9ms  p99  5031.0ms (5016.0ms..5043.8ms)  max  5106.4ms  gen 0.33 cores  checker PASS
+naive-serializable  knee at 2000/s, sustained 1000/s
+
+pessimistic            250/s  goodput     250/s  p50     2.2ms  p95     3.8ms  p99     7.0ms (6.7ms..135.9ms)  max    16.2ms  gen 0.11 cores  checker PASS
+pessimistic            500/s  goodput     500/s  p50     1.3ms  p95     2.0ms  p99     3.0ms (2.9ms..3.2ms)  max     7.2ms  gen 0.16 cores  checker PASS
+pessimistic           1000/s  goodput    1000/s  p50     0.8ms  p95     1.1ms  p99     2.5ms (2.2ms..2.7ms)  max    11.6ms  gen 0.28 cores  checker PASS
+pessimistic           2000/s  goodput    2000/s  p50     0.6ms  p95     1.0ms  p99     2.3ms (2.3ms..2.8ms)  max    12.8ms  gen 0.42 cores  checker PASS
+pessimistic           3000/s  goodput    3000/s  p50  1075.2ms  p95  1563.7ms  p99  1603.8ms (1362.5ms..2483.7ms)  max  1655.2ms  gen 0.32 cores  checker PASS
+pessimistic           4000/s  goodput    3688/s  p50  3247.5ms  p95  5000.1ms  p99  5000.2ms (4790.0ms..5000.2ms)  max  5006.0ms  gen 0.29 cores  checker PASS
+pessimistic         knee at 3000/s, sustained 2000/s
+
+optimistic             250/s  goodput     250/s  p50     2.2ms  p95     3.6ms  p99     5.7ms (4.9ms..5.8ms)  max    16.1ms  gen 0.09 cores  checker PASS
+optimistic             500/s  goodput     500/s  p50     1.4ms  p95     2.9ms  p99     5.6ms (3.3ms..21.1ms)  max    46.5ms  gen 0.16 cores  checker PASS
+optimistic            1000/s  goodput     998/s  p50     0.8ms  p95     2.6ms  p99    15.5ms (5.3ms..26.7ms)  max   164.1ms  gen 0.28 cores  checker PASS
+optimistic            2000/s  goodput     162/s  p50   610.7ms  p95   866.9ms  p99   918.7ms (697.9ms..1129.1ms)  max  1001.3ms  gen 0.27 cores  checker PASS
+optimistic            3000/s  goodput     129/s  p50  4636.4ms  p95  5000.2ms  p99  5000.7ms (5000.2ms..5046.7ms)  max  5018.1ms  gen 0.30 cores  checker PASS
+optimistic          knee at 2000/s, sustained 1000/s
+
+redis                  250/s  goodput     250/s  p50     2.0ms  p95     3.2ms  p99     4.4ms (4.2ms..5.3ms)  max     8.1ms  gen 0.09 cores  checker PASS
+redis                  500/s  goodput     500/s  p50     1.3ms  p95     2.0ms  p99     3.5ms (3.1ms..8.1ms)  max    12.3ms  gen 0.16 cores  checker PASS
+redis                 1000/s  goodput    1000/s  p50     0.9ms  p95     1.5ms  p99     3.3ms (2.8ms..5.4ms)  max    17.2ms  gen 0.27 cores  checker PASS
+redis                 2000/s  goodput    2000/s  p50     0.9ms  p95     2.1ms  p99    12.0ms (7.0ms..39.5ms)  max    43.7ms  gen 0.30 cores  checker PASS
+redis                 3000/s  goodput    3000/s  p50     1.3ms  p95     2.7ms  p99     9.9ms (9.4ms..11.4ms)  max    25.6ms  gen 0.26 cores  checker PASS
+sweep: host stayed busy outside the experiment for 1m0s: 1.65 cores, mostly BackgroundShortcutRunner (0.59 cores); close it or pass -allow-noisy-host to measure anyway
+make: *** [bench] Error 1
