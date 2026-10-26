@@ -1,0 +1,6 @@
+# Binaries are cross-compiled on the host by `make build`; the image only
+# carries the static binary.
+FROM scratch
+ARG SERVICE
+COPY bin/${SERVICE} /service
+ENTRYPOINT ["/service"]

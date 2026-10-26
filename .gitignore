@@ -1,0 +1,5 @@
+deploy/bin/
+results/runs/
+# The papers stay local; refs/README.md cites them.
+refs/*.pdf
+*.jsonl

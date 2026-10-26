@@ -1,0 +1,387 @@
+{
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "inventory_strategy": "naive"
+  },
+  "initial": 500,
+  "runs": [
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 2000,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-0-"
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 2000,
+        "wall_ns": 2499930208,
+        "ok": 734,
+        "fail": 4266,
+        "unknown": 0,
+        "generator_cores": 0.27503927821652213,
+        "send_lag_p99_ns": 2691500,
+        "send_lag_max_ns": 7891375
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 734,
+        "fail": 4266,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 734,
+      "lost_update_witnesses": 37
+    },
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 2000,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-1-"
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 2000,
+        "wall_ns": 2499958667,
+        "ok": 614,
+        "fail": 4386,
+        "unknown": 0,
+        "generator_cores": 0.34096483723984705,
+        "send_lag_p99_ns": 1952209,
+        "send_lag_max_ns": 7807000
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 614,
+        "fail": 4386,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 614,
+      "lost_update_witnesses": 45
+    },
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 2000,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-2-"
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 2000,
+        "wall_ns": 2500023917,
+        "ok": 1090,
+        "fail": 3910,
+        "unknown": 0,
+        "generator_cores": 0.17278634698757564,
+        "send_lag_p99_ns": 9844708,
+        "send_lag_max_ns": 31164000
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 1090,
+        "fail": 3910,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 1090,
+      "lost_update_witnesses": 65
+    },
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 2000,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-3-"
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 2000,
+        "wall_ns": 2500319333,
+        "ok": 1139,
+        "fail": 3861,
+        "unknown": 0,
+        "generator_cores": 0.21946636685866874,
+        "send_lag_p99_ns": 256458,
+        "send_lag_max_ns": 3760958
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 1139,
+        "fail": 3861,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 1139,
+      "lost_update_witnesses": 71
+    },
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 2000,
+        "Count": 5000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-4-"
+      },
+      "summary": {
+        "count": 5000,
+        "rate": 2000,
+        "wall_ns": 2500034959,
+        "ok": 558,
+        "fail": 4442,
+        "unknown": 0,
+        "generator_cores": 0.2685962440575616,
+        "send_lag_p99_ns": 1744709,
+        "send_lag_max_ns": 7623209
+      },
+      "ops": {
+        "total": 5000,
+        "ok": 558,
+        "fail": 4442,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 558,
+      "lost_update_witnesses": 35
+    },
+    {
+      "load": {
+        "URL": "http://127.0.0.1:8081",
+        "SKU": "flash-1",
+        "Rate": 50000,
+        "Count": 50000,
+        "Timeout": 5000000000,
+        "MaxConns": 256,
+        "KeyPrefix": "TestNaiveOversellIsCaughtInEveryRun-5-"
+      },
+      "summary": {
+        "count": 50000,
+        "rate": 50000,
+        "wall_ns": 6029986583,
+        "ok": 13678,
+        "fail": 0,
+        "unknown": 36322,
+        "generator_cores": 0.6003645199155495,
+        "send_lag_p99_ns": 75198375,
+        "send_lag_max_ns": 86514125
+      },
+      "ops": {
+        "total": 50000,
+        "ok": 13678,
+        "fail": 0,
+        "unknown": 36322,
+        "unknown_happened": 3,
+        "unknown_not_happened": 36319
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "confirmed_orders": 13681,
+      "lost_update_witnesses": 468
+    }
+  ]
+}

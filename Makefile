@@ -1,0 +1,36 @@
+COMPOSE  := docker compose -f deploy/docker-compose.yml
+SERVICES := inventory
+GOOS_VM  := linux
+GOARCH_VM := $(shell go env GOARCH)
+
+.PHONY: check unit integration build up down logs chaos bench
+
+check: unit integration
+
+unit:
+	go vet ./...
+	go test -count=1 ./...
+
+integration: up
+	go test -count=1 -tags integration -v -timeout 20m ./tests/integration/...
+
+build:
+	@mkdir -p deploy/bin
+	@for s in $(SERVICES); do \
+		CGO_ENABLED=0 GOOS=$(GOOS_VM) GOARCH=$(GOARCH_VM) go build -trimpath -o deploy/bin/$$s ./services/$$s || exit 1; \
+	done
+
+up: build
+	$(COMPOSE) up -d --build --wait
+
+down:
+	$(COMPOSE) down -v
+
+logs:
+	$(COMPOSE) logs --tail=100
+
+chaos:
+	@echo "the chaos matrix is built in phase 4" >&2; exit 1
+
+bench:
+	@echo "benchmarks are built in phase 2" >&2; exit 1
