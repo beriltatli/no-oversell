@@ -159,3 +159,42 @@ paid. Only one transaction holding both makes the two states "both" or
 "neither". It works here because the effect is in the same database as the
 record; the Redis strategy's effect is not, which is why its Lua scripts are
 made idempotent per key instead.
+
+## Phase 4: the chaos matrix
+
+GO was given without answers to either question. Reference answers are
+recorded.
+
+**Q1.** Under the network fault, with the same 2±2 ms added to every store
+link, redis and buckets sold all 500 units with no unknown outcome, while
+pessimistic sold 212 and left 1571 buyers without an answer. Why does the
+same latency hurt the row-lock strategy so much more?
+
+*Unanswered.* Reference answer: latency per round trip is paid while the
+lock is held. Pessimistic takes the stock row's lock and keeps it across
+every statement of its transaction, about eight round trips, until the
+commit; every other claim waits behind it. Its ceiling is roughly one sale
+per (round trips × round-trip time), so a few milliseconds per trip cut it
+by an order of magnitude, and requests queue past the gateway's deadline.
+Redis decrements in one script that runs to completion inside Redis, so no
+lock spans a network round trip; buckets spreads the waiting over eight
+rows and holds each lock for one statement. With 20±20 ms on the Postgres
+link pessimistic delivered nothing at 100/s, sessions sampled holding the
+lock "idle in transaction", waiting on the client
+(`bench/chaos.go`, degradeNetwork).
+
+**Q2.** For the Redis dual write, why roll an orphaned claim forward into
+an order instead of giving the unit back to Redis, and what would giving it
+back need to be safe?
+
+*Unanswered.* Reference answer: giving the unit back races the request that
+claimed it. If that request's Postgres insert is only slow, not dead, the
+unit is returned and later the insert commits: the unit is sold twice.
+Rolling forward has no such race; a late insert hits the primary key, and
+the buyer, told "unknown", turns out to have bought, which "unknown"
+allows. Giving it back safely needs a fence: proof the insert can never
+commit, for instance the claim marked abandoned in Redis and the insert
+made conditional on the claim still being live, or a deadline after which
+the request's transaction is guaranteed to have been aborted. With the
+fence in place, roll-back becomes possible; without it, only roll-forward
+is safe (`services/inventory/reconcile.go`).
