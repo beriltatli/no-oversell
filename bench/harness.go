@@ -74,7 +74,7 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 		s.Buckets = 1
 	}
 	batch := &pgx.Batch{}
-	batch.Queue(`TRUNCATE orders, stock_bucket, stock`)
+	batch.Queue(`TRUNCATE orders, reservations, outbox, processed_messages, stock_bucket, stock`)
 	batch.Queue(`INSERT INTO stock (sku, initial, available, price_cents) VALUES ($1, $2, $2, $3)`, s.SKU, s.Initial, s.PriceCents)
 	for b := range s.Buckets {
 		// Spread the remainder over the first buckets: 500 over 8 is 63,63,63,63,62,62,62,62.
@@ -196,12 +196,6 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	if err := os.MkdirAll(runDir, 0o755); err != nil {
 		return r, err
 	}
-	f, err := os.Create(filepath.Join(runDir, "history.jsonl"))
-	if err != nil {
-		return r, err
-	}
-	defer f.Close()
-
 	if err := h.Settle(ctx); err != nil {
 		return r, err
 	}
@@ -209,19 +203,7 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	if err != nil {
 		return r, err
 	}
-	rec := history.NewRecorder(f, time.Now())
-	duringErr := make(chan error, 1)
-	if during != nil {
-		go func() { duringErr <- during(ctx) }()
-	} else {
-		duringErr <- nil
-	}
-	if gen.ClosedUsers > 0 {
-		r.Summary, err = loadgen.RunClosed(ctx, cfg, gen.ClosedUsers, rec)
-	} else {
-		r.Summary, err = loadgen.Run(ctx, cfg, rec)
-	}
-	if err := errors.Join(err, <-duringErr); err != nil {
+	if r.Summary, r.History, err = record(ctx, cfg, gen, during, runDir); err != nil {
 		return r, err
 	}
 	// A request the client gave up on can still be running in the service and
@@ -236,31 +218,66 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	r.Counters = after.Counters.Sub(before.Counters)
 	r.Pool = after.Pool.Sub(before.Pool)
 
-	if _, err := f.Seek(0, 0); err != nil {
-		return r, err
-	}
-	events, err := history.Read(f)
-	if err != nil {
-		return r, err
-	}
-	if r.History, err = history.Pair(events); err != nil {
-		return r, err
-	}
 	r.State, err = snapshot.Read(ctx, h.pg, h.rdb, snapshot.Options{TTLElapsed: true, StockIn: StockSourceFor(strategy)})
 	if err != nil {
 		return r, err
 	}
-	r.Report = checker.Check(r.History, r.State)
-	r.Ops = r.Report.Ops
-	r.Verdict = make(map[string]Verdict)
-	for _, res := range r.Report.Results {
-		r.Verdict[res.Invariant] = Verdict{Status: res.Status, Violations: len(res.Violations)}
-	}
-	full, err := json.MarshalIndent(r.Report, "", "  ")
+	r.Report, r.Ops, r.Verdict = verdicts(r.History, r.State)
+	return r, writeReport(runDir, r.Report)
+}
+
+// record runs the load, writing the history to runDir as it goes, and
+// returns it paired into operations. during, if not nil, runs concurrently
+// with the load.
+func record(ctx context.Context, cfg loadgen.Config, gen Generator, during func(context.Context) error,
+	runDir string) (loadgen.Summary, []history.Op, error) {
+	var sum loadgen.Summary
+	f, err := os.Create(filepath.Join(runDir, "history.jsonl"))
 	if err != nil {
-		return r, err
+		return sum, nil, err
 	}
-	return r, os.WriteFile(filepath.Join(runDir, "report.json"), full, 0o644)
+	defer f.Close()
+	rec := history.NewRecorder(f, time.Now())
+	duringErr := make(chan error, 1)
+	if during != nil {
+		go func() { duringErr <- during(ctx) }()
+	} else {
+		duringErr <- nil
+	}
+	if gen.ClosedUsers > 0 {
+		sum, err = loadgen.RunClosed(ctx, cfg, gen.ClosedUsers, rec)
+	} else {
+		sum, err = loadgen.Run(ctx, cfg, rec)
+	}
+	if err := errors.Join(err, <-duringErr); err != nil {
+		return sum, nil, err
+	}
+	if _, err := f.Seek(0, 0); err != nil {
+		return sum, nil, err
+	}
+	events, err := history.Read(f)
+	if err != nil {
+		return sum, nil, err
+	}
+	ops, err := history.Pair(events)
+	return sum, ops, err
+}
+
+func verdicts(ops []history.Op, s checker.State) (checker.Report, checker.OpCounts, map[string]Verdict) {
+	rep := checker.Check(ops, s)
+	v := make(map[string]Verdict)
+	for _, res := range rep.Results {
+		v[res.Invariant] = Verdict{Status: res.Status, Violations: len(res.Violations)}
+	}
+	return rep, rep.Ops, v
+}
+
+func writeReport(runDir string, rep checker.Report) error {
+	full, err := json.MarshalIndent(rep, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(runDir, "report.json"), full, 0o644)
 }
 
 // Settle waits until the previous run has drained: no client query is still

@@ -30,6 +30,18 @@ type Options struct {
 	PaymentLedger bool
 	TTLElapsed    bool
 	StockIn       StockSource
+	// Saga, when set, takes orders from the order service's database,
+	// reserved stock and the units' versions from inventory's reservations,
+	// and the ledger from the payment provider's database.
+	Saga *SagaStores
+}
+
+// SagaStores are the other two services' databases. Each is read in its own
+// transaction: there is no snapshot that spans databases, which is why the
+// checker runs only once the system is quiet.
+type SagaStores struct {
+	Orders   *pgx.Conn
+	Payments *pgx.Conn
 }
 
 func Read(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, opts Options) (checker.State, error) {
@@ -73,6 +85,9 @@ func Read(ctx context.Context, conn *pgx.Conn, rdb *redis.Client, opts Options) 
 		}
 	}
 
+	if opts.Saga != nil {
+		return readSaga(ctx, tx, opts.Saga, s)
+	}
 	rows, err = tx.Query(ctx, `
 		SELECT idempotency_key, sku, status, bucket, stock_version,
 		       (extract(epoch FROM created_at) * 1e9)::bigint
@@ -98,4 +113,101 @@ func redisAvailable(ctx context.Context, rdb *redis.Client, sku string) (int, er
 		return 0, fmt.Errorf("redis stock:%s: %w", sku, err)
 	}
 	return strconv.Atoi(v)
+}
+
+// sagaStatus maps the order service's statuses onto the checker's three.
+// Every terminal status that is not a sale is a purchase that did not
+// happen; every other status is a purchase still in flight.
+func sagaStatus(status string) checker.OrderStatus {
+	switch status {
+	case "confirmed":
+		return checker.Confirmed
+	case "rejected", "compensated":
+		return checker.Compensated
+	}
+	return checker.Pending
+}
+
+func readSaga(ctx context.Context, inventoryTx pgx.Tx, stores *SagaStores, s checker.State) (checker.State, error) {
+	s.PaymentLedger = true
+	reserved := map[string]int{}
+	type unit struct {
+		bucket  int
+		version int64
+	}
+	units := map[string]unit{}
+	rows, err := inventoryTx.Query(ctx, `SELECT idempotency_key, sku, status, bucket, stock_version FROM reservations`)
+	if err != nil {
+		return s, err
+	}
+	for rows.Next() {
+		var key, sku, status string
+		var u unit
+		if err := rows.Scan(&key, &sku, &status, &u.bucket, &u.version); err != nil {
+			return s, err
+		}
+		if status == "reserved" {
+			reserved[sku]++
+		}
+		units[key] = u
+	}
+	if err := rows.Err(); err != nil {
+		return s, err
+	}
+	for i := range s.SKUs {
+		s.SKUs[i].Reserved = reserved[s.SKUs[i].SKU]
+	}
+
+	err = readOnly(ctx, stores.Orders, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			SELECT idempotency_key, sku, status, (extract(epoch FROM created_at) * 1e9)::bigint
+			FROM orders ORDER BY created_at`)
+		if err != nil {
+			return err
+		}
+		s.Orders, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (checker.Order, error) {
+			var o checker.Order
+			var status string
+			if err := r.Scan(&o.Key, &o.SKU, &status, &o.CreatedAt); err != nil {
+				return o, err
+			}
+			o.Status = sagaStatus(status)
+			u := units[o.Key]
+			o.Bucket, o.StockVersion = u.bucket, u.version
+			return o, nil
+		})
+		return err
+	})
+	if err != nil {
+		return s, fmt.Errorf("orders: %w", err)
+	}
+
+	err = readOnly(ctx, stores.Payments, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT id::text, idempotency_key, amount_cents FROM charges ORDER BY id`)
+		if err != nil {
+			return err
+		}
+		if s.Charges, err = pgx.CollectRows(rows, pgx.RowToStructByPos[checker.Charge]); err != nil {
+			return err
+		}
+		rows, err = tx.Query(ctx, `SELECT id::text, idempotency_key, amount_cents FROM refunds ORDER BY id`)
+		if err != nil {
+			return err
+		}
+		s.Refunds, err = pgx.CollectRows(rows, pgx.RowToStructByPos[checker.Refund])
+		return err
+	})
+	if err != nil {
+		return s, fmt.Errorf("payments: %w", err)
+	}
+	return s, nil
+}
+
+func readOnly(ctx context.Context, conn *pgx.Conn, read func(pgx.Tx) error) error {
+	tx, err := conn.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	return read(tx)
 }

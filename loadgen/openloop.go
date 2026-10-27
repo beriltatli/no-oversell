@@ -228,7 +228,10 @@ func classify(resp *http.Response, err error) (history.Type, string) {
 	case http.StatusOK:
 		return history.OK, ""
 	// 429 means every attempt was rolled back and the retry budget ran out.
-	case http.StatusConflict, http.StatusNotFound, http.StatusBadRequest, http.StatusTooManyRequests:
+	// 402 is the gateway reporting a saga that ended compensated: declined,
+	// or the reservation expired; it answers only from a terminal status.
+	case http.StatusConflict, http.StatusNotFound, http.StatusBadRequest, http.StatusTooManyRequests,
+		http.StatusPaymentRequired:
 		return history.Fail, resp.Status
 	}
 	// 5xx included: the server may have committed before it failed to

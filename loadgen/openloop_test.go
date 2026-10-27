@@ -61,6 +61,8 @@ func TestClassify(t *testing.T) {
 		{"unknown sku", 404, nil, history.Fail},
 		{"bad request", 400, nil, history.Fail},
 		{"retries exhausted", 429, nil, history.Fail},
+		{"saga compensated", 402, nil, history.Fail},
+		{"saga undecided at the deadline", 504, nil, history.Unknown},
 		{"server could not vouch for outcome", 503, nil, history.Unknown},
 		{"server error", 500, nil, history.Unknown},
 		{"never connected", 0, dialErr, history.Fail},
