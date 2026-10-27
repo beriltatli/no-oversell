@@ -122,7 +122,9 @@ func (h *Harness) stats(ctx context.Context) (serviceStats, error) {
 	if err != nil {
 		return serviceStats{}, err
 	}
-	resp, err := http.DefaultClient.Do(req)
+	// A fresh connection: one kept from before a run has outlived the
+	// server's idle timeout by the time the run ends.
+	resp, err := (&http.Client{Transport: &http.Transport{DisableKeepAlives: true}, Timeout: 5 * time.Second}).Do(req)
 	if err != nil {
 		return serviceStats{}, err
 	}
@@ -200,6 +202,11 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 		r.Summary, err = loadgen.Run(ctx, cfg, rec)
 	}
 	if err := errors.Join(err, <-duringErr); err != nil {
+		return r, err
+	}
+	// A request the client gave up on can still be running in the service and
+	// commit after this point; counters and the snapshot wait for it.
+	if err := h.Settle(ctx); err != nil {
 		return r, err
 	}
 	after, err := h.stats(ctx)

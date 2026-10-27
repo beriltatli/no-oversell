@@ -28,18 +28,18 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499987042,
-        "ok": 1113,
-        "fail": 3887,
+        "wall_ns": 4322228250,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.40359209189853074,
-        "send_lag_p99_ns": 153042,
-        "send_lag_max_ns": 2099208
+        "generator_cores": 0.21044955226508455,
+        "send_lag_p99_ns": 34346750,
+        "send_lag_max_ns": 76499875
       },
       "ops": {
         "total": 5000,
-        "ok": 1113,
-        "fail": 3887,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -80,8 +80,8 @@
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 1113,
-      "lost_update_witnesses": 50
+      "confirmed_orders": 5000,
+      "lost_update_witnesses": 189
     },
     {
       "strategy": "naive",
@@ -99,18 +99,18 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499909750,
-        "ok": 550,
-        "fail": 4450,
+        "wall_ns": 2828258500,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.34536686774392555,
-        "send_lag_p99_ns": 294041,
-        "send_lag_max_ns": 5121500
+        "generator_cores": 0.26317785308521124,
+        "send_lag_p99_ns": 182792,
+        "send_lag_max_ns": 3758709
       },
       "ops": {
         "total": 5000,
-        "ok": 550,
-        "fail": 4450,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -151,8 +151,8 @@
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 550,
-      "lost_update_witnesses": 15
+      "confirmed_orders": 5000,
+      "lost_update_witnesses": 170
     },
     {
       "strategy": "naive",
@@ -170,18 +170,18 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499981292,
-        "ok": 912,
-        "fail": 4088,
+        "wall_ns": 2788582125,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.38301286616188,
-        "send_lag_p99_ns": 159250,
-        "send_lag_max_ns": 997875
+        "generator_cores": 0.2713307215221427,
+        "send_lag_p99_ns": 187166,
+        "send_lag_max_ns": 3384666
       },
       "ops": {
         "total": 5000,
-        "ok": 912,
-        "fail": 4088,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -222,8 +222,8 @@
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 912,
-      "lost_update_witnesses": 51
+      "confirmed_orders": 5000,
+      "lost_update_witnesses": 166
     },
     {
       "strategy": "naive",
@@ -241,18 +241,18 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2499997875,
-        "ok": 563,
-        "fail": 4437,
+        "wall_ns": 2738826459,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.3857051278493586,
-        "send_lag_p99_ns": 144042,
-        "send_lag_max_ns": 2417750
+        "generator_cores": 0.2692766449573722,
+        "send_lag_p99_ns": 177750,
+        "send_lag_max_ns": 2447250
       },
       "ops": {
         "total": 5000,
-        "ok": 563,
-        "fail": 4437,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -293,8 +293,8 @@
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 563,
-      "lost_update_witnesses": 18
+      "confirmed_orders": 5000,
+      "lost_update_witnesses": 177
     },
     {
       "strategy": "naive",
@@ -312,18 +312,18 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500006833,
-        "ok": 801,
-        "fail": 4199,
+        "wall_ns": 2742714500,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.35257463634300396,
-        "send_lag_p99_ns": 209833,
-        "send_lag_max_ns": 2871291
+        "generator_cores": 0.2633000992265145,
+        "send_lag_p99_ns": 171041,
+        "send_lag_max_ns": 780041
       },
       "ops": {
         "total": 5000,
-        "ok": 801,
-        "fail": 4199,
+        "ok": 5000,
+        "fail": 0,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -364,8 +364,8 @@
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 801,
-      "lost_update_witnesses": 32
+      "confirmed_orders": 5000,
+      "lost_update_witnesses": 178
     },
     {
       "strategy": "naive",
@@ -383,21 +383,21 @@
       "summary": {
         "count": 50000,
         "rate": 50000,
-        "wall_ns": 6000019417,
-        "ok": 14145,
-        "fail": 9,
-        "unknown": 35846,
-        "generator_cores": 0.5337282727663546,
-        "send_lag_p99_ns": 7449083,
-        "send_lag_max_ns": 18093542
+        "wall_ns": 6000606125,
+        "ok": 8788,
+        "fail": 0,
+        "unknown": 41212,
+        "generator_cores": 0.6536496344358879,
+        "send_lag_p99_ns": 3361042,
+        "send_lag_max_ns": 11857459
       },
       "ops": {
         "total": 50000,
-        "ok": 14145,
-        "fail": 9,
-        "unknown": 35846,
+        "ok": 8788,
+        "fail": 0,
+        "unknown": 41212,
         "unknown_happened": 2,
-        "unknown_not_happened": 35844
+        "unknown_not_happened": 41210
       },
       "verdict": {
         "money-conservation": {
@@ -430,13 +430,13 @@
         }
       },
       "counters": {
-        "attempts": 19913,
+        "attempts": 12826,
         "conflicts": 0,
         "exhausted": 0,
         "stranded": 0
       },
-      "confirmed_orders": 14147,
-      "lost_update_witnesses": 500
+      "confirmed_orders": 8790,
+      "lost_update_witnesses": 290
     }
   ]
 }

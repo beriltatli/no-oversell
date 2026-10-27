@@ -9,10 +9,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1206042,
-      "p95_ns": 5878209,
-      "p99_ns": 16895750,
-      "max_ns": 1091707500,
+      "p50_ns": 1115000,
+      "p95_ns": 9235708,
+      "p99_ns": 24718292,
+      "max_ns": 1100439292,
       "latency_samples": 4500
     },
     "run": {
@@ -31,13 +31,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 10001044625,
+        "wall_ns": 9999578750,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.1317473373437727,
-        "send_lag_p99_ns": 39416,
-        "send_lag_max_ns": 379709
+        "generator_cores": 0.13341572013721079,
+        "send_lag_p99_ns": 50083,
+        "send_lag_max_ns": 1098584
       },
       "ops": {
         "total": 5000,
@@ -98,9 +98,9 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "host_noise": {
-    "cores": 0.5960000000000001,
-    "top_process": "Notes",
-    "top_process_cores": 0.193
+    "cores": 0.645,
+    "top_process": "WindowServer",
+    "top_process_cores": 0.221
   },
   "open_loop": {
     "latency": {
@@ -112,10 +112,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1324833,
-      "p95_ns": 713661833,
-      "p99_ns": 992213291,
-      "max_ns": 1119188666,
+      "p50_ns": 1347083,
+      "p95_ns": 911230875,
+      "p99_ns": 1134156542,
+      "max_ns": 1247857833,
       "latency_samples": 4500
     },
     "run": {
@@ -134,13 +134,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999375791,
+        "wall_ns": 9999558667,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.15399691262588333,
-        "send_lag_p99_ns": 436583,
-        "send_lag_max_ns": 4301208
+        "generator_cores": 0.15873710559230222,
+        "send_lag_p99_ns": 1504417,
+        "send_lag_max_ns": 21771417
       },
       "ops": {
         "total": 5000,
