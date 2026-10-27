@@ -1,0 +1,48 @@
+buckets             ambiguous-payment   pass      pass      pass      pass      pass      FAIL(1)   FAIL(1)    ok=289 fail=1636 unknown=75
+buckets             broker-restart      pass      pass      pass      pass      pass      pass      pass       ok=499 fail=1008 unknown=493
+buckets             crash-after-commit  ERROR after the run: saga did not quiesce within 2m0s: 2 outbox rows unpublished, consumer lag 1684
+buckets             duplicates          pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+buckets             kill                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1465 unknown=35
+buckets             network             pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+buckets             none                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+buckets             ttl-race            pass      pass      pass      pass      pass      pass      pass       ok=15 fail=1985 unknown=0
+naive               ambiguous-payment   pass      pass      pass      pass      pass      FAIL(1)   pass       ok=340 fail=1605 unknown=55
+naive               broker-restart      FAIL(1)   pass      pass      pass      pass      FAIL(1)   pass       ok=504 fail=992 unknown=504
+naive               crash-after-commit  ERROR after the run: saga did not quiesce within 2m0s: 9 outbox rows unpublished, consumer lag 1992
+naive               duplicates          FAIL(1)   pass      pass      pass      pass      FAIL(1)   pass       ok=510 fail=1490 unknown=0
+naive               kill                FAIL(1)   pass      pass      pass      pass      FAIL(1)   pass       ok=646 fail=1320 unknown=34
+naive               network             FAIL(1)   pass      pass      pass      pass      FAIL(1)   pass       ok=293 fail=263 unknown=1444
+naive               none                FAIL(1)   pass      pass      pass      pass      FAIL(1)   pass       ok=504 fail=1496 unknown=0
+naive               ttl-race            pass      pass      pass      pass      pass      FAIL(1)   pass       ok=6 fail=1994 unknown=0
+naive-serializable  ambiguous-payment   pass      pass      pass      pass      pass      pass      pass       ok=264 fail=1666 unknown=70
+naive-serializable  broker-restart      pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1021 unknown=479
+naive-serializable  crash-after-commit  pass      pass      pass      pass      pass      pass      pass       ok=280 fail=58 unknown=1662
+naive-serializable  duplicates          pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+naive-serializable  kill                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1470 unknown=30
+naive-serializable  network             pass      pass      pass      pass      pass      pass      pass       ok=47 fail=98 unknown=1855
+naive-serializable  none                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+naive-serializable  ttl-race            pass      pass      pass      pass      pass      pass      pass       ok=12 fail=1988 unknown=0
+optimistic          ambiguous-payment   pass      pass      pass      pass      pass      pass      pass       ok=273 fail=1656 unknown=71
+optimistic          broker-restart      pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1024 unknown=476
+optimistic          crash-after-commit  ERROR after the run: saga did not quiesce within 2m0s: 13 outbox rows unpublished, consumer lag 1237
+optimistic          duplicates          pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+optimistic          kill                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1469 unknown=31
+optimistic          network             pass      pass      pass      pass      pass      pass      pass       ok=53 fail=85 unknown=1862
+optimistic          none                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+optimistic          ttl-race            pass      pass      pass      pass      pass      pass      pass       ok=15 fail=1985 unknown=0
+pessimistic         ambiguous-payment   pass      pass      pass      pass      pass      pass      pass       ok=165 fail=1763 unknown=72
+pessimistic         broker-restart      pass      pass      pass      pass      pass      pass      pass       ok=499 fail=1223 unknown=278
+pessimistic         crash-after-commit  ERROR after the run: saga did not quiesce within 2m0s: 3 outbox rows unpublished, consumer lag 1196
+pessimistic         duplicates          pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+pessimistic         kill                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1474 unknown=26
+pessimistic         network             pass      pass      pass      pass      pass      pass      pass       ok=201 fail=229 unknown=1570
+pessimistic         none                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+pessimistic         ttl-race            pass      pass      pass      pass      pass      pass      pass       ok=7 fail=1993 unknown=0
+redis               ambiguous-payment   pass      pass      pass      pass      pass      pass      pass       ok=190 fail=1710 unknown=100
+redis               broker-restart      pass      pass      pass      pass      pass      pass      pass       ok=499 fail=1031 unknown=470
+redis               crash-after-commit  pass      pass      pass      pass      pass      pass      pass       ok=425 fail=23 unknown=1552
+redis               duplicates          pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+redis               kill                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1472 unknown=28
+redis               network             pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+redis               none                pass      pass      pass      pass      pass      pass      pass       ok=500 fail=1500 unknown=0
+redis               ttl-race            pass      pass      pass      pass      pass      pass      pass       ok=7 fail=1993 unknown=0

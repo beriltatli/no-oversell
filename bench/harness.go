@@ -95,10 +95,10 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 
 // UseStrategy restarts the inventory service with the named strategy and
 // waits until it reports that strategy back.
-func (h *Harness) UseStrategy(ctx context.Context, strategy string) error {
+func (h *Harness) UseStrategy(ctx context.Context, strategy string, env ...string) error {
 	cmd := exec.CommandContext(ctx, "docker", "compose", "-f", filepath.Join(h.Root, "deploy", "docker-compose.yml"),
 		"up", "-d", "--wait", "inventory")
-	cmd.Env = append(os.Environ(), "STRATEGY="+strategy)
+	cmd.Env = append(append(os.Environ(), "STRATEGY="+strategy), env...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("restart inventory: %v\n%s", err, out)
 	}
@@ -280,8 +280,10 @@ func writeReport(runDir string, rep checker.Report) error {
 	return os.WriteFile(filepath.Join(runDir, "report.json"), full, 0o644)
 }
 
-// Settle waits until the previous run has drained: no client query is still
-// executing in Postgres, and the service answers 20 consecutive probes on
+// Settle waits until the previous run has drained: no query from the
+// inventory service's request pool is still executing in Postgres (its
+// background loops have pools of their own and are not waited for), and
+// the service answers 20 consecutive probes on
 // fresh connections. Without it, a run that follows an overloaded one
 // inherits its backlog, and after a restart, connections can still be
 // routed to the old container for a few seconds.
@@ -295,7 +297,7 @@ func (h *Harness) Settle(ctx context.Context) error {
 		var active int
 		if err := h.pg.QueryRow(ctx, `
 			SELECT count(*) FROM pg_stat_activity
-			WHERE backend_type = 'client backend' AND state <> 'idle' AND pid <> pg_backend_pid()`).Scan(&active); err != nil {
+			WHERE application_name = 'inventory' AND state <> 'idle'`).Scan(&active); err != nil {
 			return err
 		}
 		probe := false

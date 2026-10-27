@@ -1,0 +1,110 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "crash-after-commit",
+    "description": "every commit point, and the relay between publishing and marking, crashes its process with probability 0.001",
+    "faults": {
+      "inventory_crash": "inventory.reserve=0.001,inventory.confirm=0.001,relay.published=0.001",
+      "order_crash": "order.create=0.001,order.event=0.001,order.paid=0.001,relay.published=0.001",
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-crash-after-commit-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 572,
+    "fail": 1428,
+    "unknown": 0,
+    "unknown_happened": 0,
+    "unknown_not_happened": 0
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 2,
+    "order": 4,
+    "payment": 0
+  },
+  "crashes": 6,
+  "duplicates_absorbed": {
+    "inventory": 3,
+    "order": 2
+  },
+  "violations": {
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-crash-after-commit-000496",
+        "chaos-naive-crash-after-commit-000497",
+        "chaos-naive-crash-after-commit-000501",
+        "chaos-naive-crash-after-commit-000503",
+        "chaos-naive-crash-after-commit-000505"
+      ],
+      "detail": "572 confirmed orders for 500 units (72 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=572",
+        "lost update: stock version 481 of bucket 0 installed by 7 orders: chaos-naive-crash-after-commit-000496, chaos-naive-crash-after-commit-000497, chaos-naive-crash-after-commit-000501, chaos-naive-crash-after-commit-000503 (+3 more)",
+        "  op chaos-naive-crash-after-commit-000496 buy sku=flash-1 invoke@4960.000ms -\u003e ok@7003.115ms",
+        "  order chaos-naive-crash-after-commit-000496 sku=flash-1 status=confirmed bucket=0 stock_version=481",
+        "  charge 70406 key=chaos-naive-crash-after-commit-000496 amount=4999",
+        "  op chaos-naive-crash-after-commit-000497 buy sku=flash-1 invoke@4970.000ms -\u003e ok@5450.607ms",
+        "  order chaos-naive-crash-after-commit-000497 sku=flash-1 status=confirmed bucket=0 stock_version=481",
+        "  charge 70304 key=chaos-naive-crash-after-commit-000497 amount=4999",
+        "lost update: stock version 462 of bucket 0 installed by 6 orders: chaos-naive-crash-after-commit-000448, chaos-naive-crash-after-commit-000452, chaos-naive-crash-after-commit-000456, chaos-naive-crash-after-commit-000458 (+2 more)",
+        "  op chaos-naive-crash-after-commit-000448 buy sku=flash-1 invoke@4480.000ms -\u003e ok@4945.615ms",
+        "  order chaos-naive-crash-after-commit-000448 sku=flash-1 status=confirmed bucket=0 stock_version=462",
+        "  charge 70253 key=chaos-naive-crash-after-commit-000448 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "72 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=572"
+      ]
+    }
+  }
+}

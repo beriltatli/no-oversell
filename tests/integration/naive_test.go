@@ -26,10 +26,15 @@ type naiveRun struct {
 // fail: any other red invariant would be a checker false positive.
 func TestNaiveOversellIsCaughtInEveryRun(t *testing.T) {
 	useStrategy(t, "naive")
+	// 1000/s, below naive's knee. At 2000/s, its knee, a run sometimes fell
+	// into the collapsed state of a metastable failure: 4727 of 5000 requests
+	// timed out, only 274 orders were confirmed, and there was no oversell
+	// to catch (the checker still failed the run, on units created). The
+	// brief's 50,000-in-a-second burst stays as the last run.
 	var loads []loadgen.Config
 	for i := range 6 {
 		cfg := loadgen.Config{
-			URL: harness.ServiceURL, SKU: sku, Rate: 2000, Count: 5000,
+			URL: harness.ServiceURL, SKU: sku, Rate: 1000, Count: 5000,
 			Timeout: 5 * time.Second, MaxConns: 256, KeyPrefix: fmt.Sprintf("naive-%d-", i),
 		}
 		if i == 5 {

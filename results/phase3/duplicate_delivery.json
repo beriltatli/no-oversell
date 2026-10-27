@@ -31,21 +31,21 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 20002695084,
-      "ok": 500,
-      "fail": 1500,
-      "unknown": 0,
-      "generator_cores": 0.03241988128483337,
-      "send_lag_p99_ns": 2141167,
-      "send_lag_max_ns": 2240167
+      "wall_ns": 20002880625,
+      "ok": 169,
+      "fail": 1251,
+      "unknown": 580,
+      "generator_cores": 0.0746066043175219,
+      "send_lag_p99_ns": 11603750,
+      "send_lag_max_ns": 122598166
     },
     "ops": {
       "total": 2000,
-      "ok": 500,
-      "fail": 1500,
-      "unknown": 0,
-      "unknown_happened": 0,
-      "unknown_not_happened": 0
+      "ok": 169,
+      "fail": 1251,
+      "unknown": 580,
+      "unknown_happened": 331,
+      "unknown_not_happened": 249
     },
     "verdict": {
       "money-conservation": {
@@ -79,28 +79,28 @@
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 2531,
-        "expired": 0,
-        "published": 2531,
-        "published_duplicates": 2531
+        "duplicates_absorbed": 2524,
+        "expired": 135,
+        "published": 2659,
+        "published_duplicates": 2659
       },
       "order": {
-        "ambiguous_payments": 29,
-        "duplicates_absorbed": 2531,
-        "published": 2531,
-        "published_duplicates": 2531
+        "ambiguous_payments": 46,
+        "duplicates_absorbed": 2659,
+        "published": 2524,
+        "published_duplicates": 2524
       }
     },
     "restarts": {
-      "gateway": 0,
+      "gateway": 1,
       "inventory": 0,
       "order": 0,
       "payment": 0
     },
     "crashes": null,
     "duplicates_absorbed": {
-      "inventory": 2531,
-      "order": 2531
+      "inventory": 2524,
+      "order": 2659
     }
   },
   "stock": {

@@ -29,8 +29,11 @@ down:
 logs:
 	$(COMPOSE) logs --tail=100
 
-chaos:
-	@echo "the chaos matrix is built in phase 4" >&2; exit 1
+# Resumes: a cell with a result in results/phase4/chaos is not run again;
+# delete the directory, or pass ARGS=-force, to start over.
+chaos: up
+	go build -o deploy/bin/chaos ./bench/cmd/chaos
+	./deploy/bin/chaos $(ARGS)
 
 # Built first and run directly: a compiler still running beside the
 # measurement is host noise like any other.

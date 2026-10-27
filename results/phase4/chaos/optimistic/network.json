@@ -1,0 +1,69 @@
+{
+  "strategy": "optimistic",
+  "scenario": {
+    "name": "network",
+    "description": "every link to Postgres, Redis, the payment provider and the order service through toxiproxy: 20±20 ms latency between services, 2±2 ms to the stores, and connections cut after a fixed number of bytes",
+    "faults": {
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000,
+      "network": true
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-optimistic-network-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-stuck-stock": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 64,
+    "fail": 59,
+    "unknown": 1877,
+    "unknown_happened": 1,
+    "unknown_not_happened": 1876
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "duplicates_absorbed": {}
+}

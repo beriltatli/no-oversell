@@ -1,0 +1,105 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "kill",
+    "description": "docker kill of inventory, order, payment and gateway in turn, each started again 1 s later",
+    "faults": {
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-kill-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 629,
+    "fail": 1346,
+    "unknown": 25,
+    "unknown_happened": 0,
+    "unknown_not_happened": 25
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "duplicates_absorbed": {},
+  "violations": {
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-kill-000414",
+        "chaos-naive-kill-000415",
+        "chaos-naive-kill-000422",
+        "chaos-naive-kill-000423",
+        "chaos-naive-kill-000428"
+      ],
+      "detail": "629 confirmed orders for 500 units (129 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=629",
+        "lost update: stock version 422 of bucket 0 installed by 10 orders: chaos-naive-kill-000414, chaos-naive-kill-000415, chaos-naive-kill-000422, chaos-naive-kill-000423 (+6 more)",
+        "  op chaos-naive-kill-000414 buy sku=flash-1 invoke@4140.000ms -\u003e ok@5643.985ms",
+        "  order chaos-naive-kill-000414 sku=flash-1 status=confirmed bucket=0 stock_version=422",
+        "  charge 69599 key=chaos-naive-kill-000414 amount=4999",
+        "  op chaos-naive-kill-000415 buy sku=flash-1 invoke@4150.000ms -\u003e ok@5645.980ms",
+        "  order chaos-naive-kill-000415 sku=flash-1 status=confirmed bucket=0 stock_version=422",
+        "  charge 69597 key=chaos-naive-kill-000415 amount=4999",
+        "lost update: stock version 420 of bucket 0 installed by 9 orders: chaos-naive-kill-000403, chaos-naive-kill-000404, chaos-naive-kill-000405, chaos-naive-kill-000407 (+5 more)",
+        "  op chaos-naive-kill-000403 buy sku=flash-1 invoke@4030.000ms -\u003e ok@6741.601ms",
+        "  order chaos-naive-kill-000403 sku=flash-1 status=confirmed bucket=0 stock_version=420",
+        "  charge 69602 key=chaos-naive-kill-000403 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "129 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=629"
+      ]
+    }
+  }
+}

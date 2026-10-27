@@ -1,0 +1,110 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "duplicates",
+    "description": "both relays publish every message twice",
+    "faults": {
+      "duplicate_publish": true,
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-duplicates-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 506,
+    "fail": 1494,
+    "unknown": 0,
+    "unknown_happened": 0,
+    "unknown_not_happened": 0
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "lost_update_witnesses": 7,
+  "duplicates_absorbed": {
+    "inventory": 2538,
+    "order": 2539
+  },
+  "violations": {
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-duplicates-000010",
+        "chaos-naive-duplicates-000011",
+        "chaos-naive-duplicates-000013",
+        "chaos-naive-duplicates-000001",
+        "chaos-naive-duplicates-000002"
+      ],
+      "detail": "506 confirmed orders for 500 units (6 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=506",
+        "lost update: stock version 8 of bucket 0 installed by 3 orders: chaos-naive-duplicates-000010, chaos-naive-duplicates-000011, chaos-naive-duplicates-000013",
+        "  op chaos-naive-duplicates-000010 buy sku=flash-1 invoke@100.000ms -\u003e ok@250.027ms",
+        "  order chaos-naive-duplicates-000010 sku=flash-1 status=confirmed bucket=0 stock_version=8",
+        "  charge 108725 key=chaos-naive-duplicates-000010 amount=4999",
+        "  op chaos-naive-duplicates-000011 buy sku=flash-1 invoke@110.000ms -\u003e ok@252.018ms",
+        "  order chaos-naive-duplicates-000011 sku=flash-1 status=confirmed bucket=0 stock_version=8",
+        "  charge 108726 key=chaos-naive-duplicates-000011 amount=4999",
+        "lost update: stock version 3 of bucket 0 installed by 2 orders: chaos-naive-duplicates-000001, chaos-naive-duplicates-000002",
+        "  op chaos-naive-duplicates-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@245.958ms",
+        "  order chaos-naive-duplicates-000001 sku=flash-1 status=confirmed bucket=0 stock_version=3",
+        "  charge 108717 key=chaos-naive-duplicates-000001 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "6 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=506"
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "broker-restart",
+    "description": "Redpanda killed and restarted twice while messages are in flight",
+    "faults": {
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-broker-restart-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 311,
+    "fail": 25,
+    "unknown": 1664,
+    "unknown_happened": 245,
+    "unknown_not_happened": 1419
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "lost_update_witnesses": 206,
+  "duplicates_absorbed": {},
+  "violations": {
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-broker-restart-001286",
+        "chaos-naive-broker-restart-001465",
+        "chaos-naive-broker-restart-001484",
+        "chaos-naive-broker-restart-001504",
+        "chaos-naive-broker-restart-001547"
+      ],
+      "detail": "556 confirmed orders for 500 units (56 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=569 reserved=0 confirmed=556",
+        "lost update: stock version 516 of bucket 0 installed by 7 orders: chaos-naive-broker-restart-001286, chaos-naive-broker-restart-001465, chaos-naive-broker-restart-001484, chaos-naive-broker-restart-001504 (+3 more)",
+        "  op chaos-naive-broker-restart-001286 buy sku=flash-1 invoke@12860.000ms -\u003e unknown@22861.717ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
+        "  order chaos-naive-broker-restart-001286 sku=flash-1 status=confirmed bucket=0 stock_version=516",
+        "  charge 108394 key=chaos-naive-broker-restart-001286 amount=4999",
+        "  op chaos-naive-broker-restart-001465 buy sku=flash-1 invoke@14650.000ms -\u003e unknown@24730.138ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
+        "  order chaos-naive-broker-restart-001465 sku=flash-1 status=confirmed bucket=0 stock_version=516",
+        "  charge 108544 key=chaos-naive-broker-restart-001465 amount=4999",
+        "lost update: stock version 517 of bucket 0 installed by 7 orders: chaos-naive-broker-restart-001280, chaos-naive-broker-restart-001408, chaos-naive-broker-restart-001458, chaos-naive-broker-restart-001499 (+3 more)",
+        "  op chaos-naive-broker-restart-001280 buy sku=flash-1 invoke@12800.000ms -\u003e unknown@22803.255ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
+        "  order chaos-naive-broker-restart-001280 sku=flash-1 status=confirmed bucket=0 stock_version=517",
+        "  charge 108518 key=chaos-naive-broker-restart-001280 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "625 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=569 reserved=0 confirmed=556"
+      ]
+    }
+  }
+}

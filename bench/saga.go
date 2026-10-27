@@ -3,6 +3,7 @@ package bench
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -79,7 +80,11 @@ type Faults struct {
 	DuplicatePublish     bool          `json:"duplicate_publish,omitempty"`
 	PaymentDeclineRate   float64       `json:"payment_decline_rate,omitempty"`
 	PaymentAmbiguousRate float64       `json:"payment_ambiguous_rate,omitempty"`
+	PaymentLatency       time.Duration `json:"payment_latency_ns,omitempty"`
 	ReservationTTL       time.Duration `json:"reservation_ttl_ns"`
+	// Network routes every proxied link through toxiproxy, where the chaos
+	// harness adds toxics during the load.
+	Network bool `json:"network,omitempty"`
 }
 
 func (f Faults) env() []string {
@@ -97,6 +102,25 @@ func (f Faults) env() []string {
 	}
 	if f.DuplicatePublish {
 		env[len(env)-1] = "DUPLICATE_PUBLISH=1"
+	}
+	latency := f.PaymentLatency
+	if latency == 0 {
+		latency = 20 * time.Millisecond
+	}
+	env = append(env, "PAYMENT_LATENCY="+latency.String())
+	// Empty values fall back to the direct links in docker-compose.yml.
+	routes := map[string]string{
+		"INVENTORY_PG_ADDR":    "toxiproxy:15432",
+		"ORDER_PG_ADDR":        "toxiproxy:15433",
+		"INVENTORY_REDIS_ADDR": "toxiproxy:16379",
+		"PAYMENT_ADDR":         "toxiproxy:18083",
+		"ORDER_ADDR":           "toxiproxy:18082",
+	}
+	for name, proxy := range routes {
+		if !f.Network {
+			proxy = ""
+		}
+		env = append(env, name+"="+proxy)
 	}
 	return env
 }
@@ -135,10 +159,14 @@ func (s *Saga) Reset(ctx context.Context, stock Stock) error {
 	return s.h.Reset(ctx, stock)
 }
 
+// errNotQuiet is a Quiesce that ran out of time. After a run it is not a
+// harness failure: whatever is still unfinished is what the checker reports.
+var errNotQuiet = errors.New("saga did not quiesce")
+
 // Quiesce waits until nothing is left to happen on its own: both outboxes
-// published, both consumer groups caught up, no reservation still inside
-// its TTL, and no order status changing for quietFor. It does not wait for
-// orders to finish; an order that never does is a finding, not a delay.
+// published, both consumer groups caught up, no reservation inside its TTL,
+// no order with a payment call due or a reply outstanding, and no order
+// status changing for quietFor.
 func (s *Saga) Quiesce(ctx context.Context, limit time.Duration) error {
 	const quietFor = 2 * time.Second
 	deadline := time.Now().Add(limit)
@@ -159,7 +187,7 @@ func (s *Saga) Quiesce(ctx context.Context, limit time.Duration) error {
 			if busy == "" {
 				busy = "order statuses still changing"
 			}
-			return fmt.Errorf("saga did not quiesce within %v: %s", limit, busy)
+			return fmt.Errorf("%w within %v: %s", errNotQuiet, limit, busy)
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
@@ -175,13 +203,14 @@ func (s *Saga) activity(ctx context.Context) (string, string, error) {
 		Scan(&unpublished, &live); err != nil {
 		return "", "", err
 	}
-	var ordersUnpublished int
+	var ordersUnpublished, open int
 	var fingerprint string
 	if err := s.orders.QueryRow(ctx, `
 		SELECT (SELECT count(*) FROM outbox WHERE published_at IS NULL),
+		       (SELECT count(*) FROM orders WHERE status NOT IN ('confirmed', 'rejected', 'compensated')),
 		       coalesce((SELECT string_agg(status || ':' || n, ',' ORDER BY status)
 		                 FROM (SELECT status, count(*) n FROM orders GROUP BY status) c), '')`).
-		Scan(&ordersUnpublished, &fingerprint); err != nil {
+		Scan(&ordersUnpublished, &open, &fingerprint); err != nil {
 		return "", "", err
 	}
 	lags, err := s.admin.Lag(ctx, "inventory", "orders")
@@ -199,6 +228,9 @@ func (s *Saga) activity(ctx context.Context) (string, string, error) {
 	}
 	if live > 0 {
 		busy = append(busy, fmt.Sprintf("%d reservations inside their TTL", live))
+	}
+	if open > 0 {
+		busy = append(busy, fmt.Sprintf("%d orders not finished", open))
 	}
 	return fingerprint, strings.Join(busy, ", "), nil
 }
@@ -220,6 +252,9 @@ type SagaRun struct {
 	// run caused.
 	Crashes  []Crash        `json:"crashes"`
 	Absorbed map[string]int `json:"duplicates_absorbed"`
+	// NotQuiet says what was still happening when the harness stopped
+	// waiting and took the snapshot anyway.
+	NotQuiet string         `json:"not_quiet,omitempty"`
 	History  []history.Op   `json:"-"`
 	Report   checker.Report `json:"-"`
 	State    checker.State  `json:"-"`
@@ -232,7 +267,9 @@ type SagaStats struct {
 
 // Execute runs load against the gateway with whatever the services are
 // configured with now, waits for the saga to come to rest, and checks it.
-func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stock Stock, cfg loadgen.Config, dir string) (SagaRun, error) {
+// during, if not nil, runs beside the load: the fault being injected.
+func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stock Stock, cfg loadgen.Config,
+	during func(context.Context) error, dir string) (SagaRun, error) {
 	r := SagaRun{Strategy: strategy, Faults: faults, Load: cfg}
 	runDir := filepath.Join(s.h.Root, "results", "runs", dir)
 	if err := os.MkdirAll(runDir, 0o755); err != nil {
@@ -253,10 +290,12 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 		return r, err
 	}
 	started := time.Now()
-	if r.Summary, r.History, err = record(ctx, cfg, Generator{}, nil, runDir); err != nil {
+	if r.Summary, r.History, err = record(ctx, cfg, Generator{}, during, runDir); err != nil {
 		return r, err
 	}
-	if err := s.Quiesce(ctx, 2*time.Minute); err != nil {
+	if err := s.Quiesce(ctx, 2*time.Minute); errors.Is(err, errNotQuiet) {
+		r.NotQuiet = err.Error()
+	} else if err != nil {
 		return r, fmt.Errorf("after the run: %w", err)
 	}
 	after, err := s.stats(ctx)

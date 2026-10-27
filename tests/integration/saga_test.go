@@ -51,7 +51,7 @@ func runSaga(t *testing.T, s *bench.Saga, strategy string, f bench.Faults, cfg l
 	if err := s.Use(ctx, strategy, f); err != nil {
 		t.Fatal(err)
 	}
-	r, err := s.Execute(ctx, strategy, f, flashSale(), cfg, fmt.Sprintf("%s/%s", t.Name(), cfg.KeyPrefix))
+	r, err := s.Execute(ctx, strategy, f, flashSale(), cfg, nil, fmt.Sprintf("%s/%s", t.Name(), cfg.KeyPrefix))
 	if err != nil {
 		t.Fatal(err)
 	}

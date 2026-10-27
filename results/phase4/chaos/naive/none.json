@@ -1,0 +1,98 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "none",
+    "description": "baseline only: the control column",
+    "faults": {
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-none-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 501,
+    "fail": 1499,
+    "unknown": 0,
+    "unknown_happened": 0,
+    "unknown_not_happened": 0
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "duplicates_absorbed": {},
+  "violations": {
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-none-000000",
+        "chaos-naive-none-000001"
+      ],
+      "detail": "501 confirmed orders for 500 units (1 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=501",
+        "lost update: stock version 1 of bucket 0 installed by 2 orders: chaos-naive-none-000000, chaos-naive-none-000001",
+        "  op chaos-naive-none-000000 buy sku=flash-1 invoke@0.000ms -\u003e ok@134.586ms",
+        "  order chaos-naive-none-000000 sku=flash-1 status=confirmed bucket=0 stock_version=1",
+        "  charge 68703 key=chaos-naive-none-000000 amount=4999",
+        "  op chaos-naive-none-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@127.924ms",
+        "  order chaos-naive-none-000001 sku=flash-1 status=confirmed bucket=0 stock_version=1",
+        "  charge 68699 key=chaos-naive-none-000001 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "1 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=501"
+      ]
+    }
+  }
+}

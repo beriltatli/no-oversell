@@ -3,6 +3,7 @@ package inventory
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -96,4 +97,22 @@ func (r *RedisLua) Claim(ctx context.Context, sku, idempotencyKey string, record
 // script turns into a no-op.
 func (r *RedisLua) Release(ctx context.Context, _ pgx.Tx, sku string, _ int, idempotencyKey string) error {
 	return releaseScript.Run(ctx, r.rdb, []string{StockKey(sku), ClaimsKey(sku), ReleasedKey(sku)}, idempotencyKey).Err()
+}
+
+// Claims returns every unit Redis has handed out for sku, by idempotency
+// key, with the stock version each claim installed.
+func (r *RedisLua) Claims(ctx context.Context, sku string) (map[string]int64, error) {
+	raw, err := r.rdb.HGetAll(ctx, ClaimsKey(sku)).Result()
+	if err != nil {
+		return nil, err
+	}
+	claims := make(map[string]int64, len(raw))
+	for key, v := range raw {
+		version, err := strconv.ParseInt(v, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("claim %s: %w", key, err)
+		}
+		claims[key] = version
+	}
+	return claims, nil
 }

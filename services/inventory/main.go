@@ -40,6 +40,12 @@ type config struct {
 	reservationTTL time.Duration
 	crash          string
 	duplicate      bool
+	// reconcileInterval, when set with the redis strategy, rolls orphaned
+	// Redis claims forward into orders. It serves the direct /buy path
+	// only: in saga mode a claim is recorded as a reservation, and the bus
+	// redelivers the command until that write lands. Unset, the dual write
+	// is left open, as the test that shows its violation needs it.
+	reconcileInterval time.Duration
 }
 
 func loadConfig() (config, error) {
@@ -59,6 +65,11 @@ func loadConfig() (config, error) {
 		return c, fmt.Errorf("RESERVATION_TTL: %w", err)
 	}
 	c.reservationTTL = ttl
+	if v := os.Getenv("RECONCILE_INTERVAL"); v != "" {
+		if c.reconcileInterval, err = time.ParseDuration(v); err != nil {
+			return c, fmt.Errorf("RECONCILE_INTERVAL: %w", err)
+		}
+	}
 	if c.databaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")
 	}
@@ -95,6 +106,9 @@ func run() error {
 	// A warm pool of fixed size: connection setup must not show up as
 	// latency, and the pool size is a parameter reported beside every number.
 	poolCfg.MaxConns, poolCfg.MinConns = cfg.poolMaxConns, cfg.poolMaxConns
+	// The harness waits for this pool's queries, and only this pool's, to
+	// drain before it reads the final state.
+	poolCfg.ConnConfig.RuntimeParams["application_name"] = "inventory"
 	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		return err
@@ -109,7 +123,17 @@ func run() error {
 	srv := &server{strategy: strategy, pool: pool}
 	var reservations *saga.Reservations
 	var relay *outbox.Relay
-	errc := make(chan error, 4)
+	errc := make(chan error, 8)
+	if store, ok := strategy.(*inventory.RedisLua); ok && cfg.reconcileInterval > 0 {
+		reconcilePool, err := backgroundPool(ctx, cfg.databaseURL, "inventory-reconcile", 2)
+		if err != nil {
+			return err
+		}
+		defer reconcilePool.Close()
+		go func() {
+			errc <- fmt.Errorf("reconcile: %w", reconcile(ctx, reconcilePool, store, cfg.reconcileInterval))
+		}()
+	}
 	if len(cfg.brokers) > 0 {
 		if reservations, relay, err = startSaga(ctx, cfg, strategy, errc); err != nil {
 			return err
@@ -167,21 +191,16 @@ func run() error {
 }
 
 // startSaga runs the relay, the command consumer and the expiry loop. They
-// get a pool of their own, so the relay's held LISTEN connection and the
-// expiry scans do not take connections from the claims measured in phase 2.
+// get a pool of their own, so they take no connections from the claims
+// measured in phase 2.
 func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, errc chan<- error) (*saga.Reservations, *outbox.Relay, error) {
 	crash, err := crashpoint.Parse(cfg.crash)
 	if err != nil {
 		return nil, nil, err
 	}
-	poolCfg, err := pgxpool.ParseConfig(cfg.databaseURL)
-	if err != nil {
-		return nil, nil, err
-	}
-	// One per partition handled at once, one held by the relay's LISTEN,
-	// one for its batches, one for expiry.
-	poolCfg.MaxConns = 16
-	sagaPool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	// One connection per partition handled at once, a few for the relay
+	// and the expiry loop.
+	sagaPool, err := backgroundPool(ctx, cfg.databaseURL, "inventory-saga", 16)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -204,6 +223,18 @@ func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, err
 	go func() { errc <- fmt.Errorf("expiry: %w", reservations.RunExpiry(ctx, 100*time.Millisecond)) }()
 	slog.Info("saga mode", "ttl", cfg.reservationTTL, "duplicate_publish", cfg.duplicate, "crash", cfg.crash)
 	return reservations, relay, nil
+}
+
+// backgroundPool is a pool for work that serves no request. Its name keeps
+// it out of the harness's wait for in-flight requests to drain.
+func backgroundPool(ctx context.Context, databaseURL, name string, size int32) (*pgxpool.Pool, error) {
+	poolCfg, err := pgxpool.ParseConfig(databaseURL)
+	if err != nil {
+		return nil, err
+	}
+	poolCfg.MaxConns = size
+	poolCfg.ConnConfig.RuntimeParams["application_name"] = name
+	return pgxpool.NewWithConfig(ctx, poolCfg)
 }
 
 func newStrategy(cfg config, pool *pgxpool.Pool, counters *inventory.Counters) (inventory.Strategy, error) {

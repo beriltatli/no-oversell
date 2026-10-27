@@ -1,0 +1,79 @@
+{
+  "strategy": "naive",
+  "scenario": {
+    "name": "ambiguous-payment",
+    "description": "30% of payment calls answer after the caller's timeout, half of them having charged",
+    "faults": {
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.3,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-naive-ambiguous-payment-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-stuck-stock": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 291,
+    "fail": 1649,
+    "unknown": 60,
+    "unknown_happened": 0,
+    "unknown_not_happened": 60
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 0,
+    "order": 0,
+    "payment": 0
+  },
+  "crashes": 0,
+  "duplicates_absorbed": {},
+  "violations": {
+    "no-stuck-stock": {
+      "kind": "units-missing",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "150 units are neither available, reserved nor sold",
+      "trace": [
+        "sku flash-1: initial=500 available=59 reserved=0 confirmed=291"
+      ]
+    }
+  }
+}

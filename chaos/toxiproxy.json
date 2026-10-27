@@ -1,0 +1,7 @@
+[
+  {"name": "inventory_pg",    "listen": "0.0.0.0:15432", "upstream": "postgres:5432", "enabled": true},
+  {"name": "order_pg",        "listen": "0.0.0.0:15433", "upstream": "postgres:5432", "enabled": true},
+  {"name": "inventory_redis", "listen": "0.0.0.0:16379", "upstream": "redis:6379",    "enabled": true},
+  {"name": "payment",         "listen": "0.0.0.0:18083", "upstream": "payment:8080",  "enabled": true},
+  {"name": "order",           "listen": "0.0.0.0:18082", "upstream": "order:8080",    "enabled": true}
+]

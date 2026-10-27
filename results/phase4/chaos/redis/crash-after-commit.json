@@ -1,0 +1,73 @@
+{
+  "strategy": "redis",
+  "scenario": {
+    "name": "crash-after-commit",
+    "description": "every commit point, and the relay between publishing and marking, crashes its process with probability 0.001",
+    "faults": {
+      "inventory_crash": "inventory.reserve=0.001,inventory.confirm=0.001,relay.published=0.001",
+      "order_crash": "order.create=0.001,order.event=0.001,order.paid=0.001,relay.published=0.001",
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    }
+  },
+  "load": {
+    "URL": "http://127.0.0.1:8090",
+    "SKU": "flash-1",
+    "Rate": 100,
+    "Count": 2000,
+    "Timeout": 10000000000,
+    "MaxConns": 512,
+    "KeyPrefix": "chaos-redis-crash-after-commit-",
+    "Path": ""
+  },
+  "verdict": {
+    "money-conservation": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-double-charge": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-false-failure": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-lost-order": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-oversell": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "no-stuck-stock": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "unknown-resolved": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "ops": {
+    "total": 2000,
+    "ok": 500,
+    "fail": 1491,
+    "unknown": 9,
+    "unknown_happened": 0,
+    "unknown_not_happened": 9
+  },
+  "restarts": {
+    "gateway": 0,
+    "inventory": 3,
+    "order": 5,
+    "payment": 0
+  },
+  "crashes": 8,
+  "duplicates_absorbed": {
+    "inventory": 38,
+    "order": 8
+  }
+}
