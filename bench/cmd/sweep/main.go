@@ -73,6 +73,15 @@ type point struct {
 	CheckerPassed   bool            `json:"checker_passed_every_rep"`
 	WithinSLO       bool            `json:"within_slo"`
 	Reps            []rep           `json:"reps"`
+	// Discarded repetitions keep their checker verdict and their history:
+	// their latency is untrusted, a violation in them is not.
+	Discarded []discarded `json:"discarded,omitempty"`
+}
+
+type discarded struct {
+	Reason  string            `json:"reason"`
+	Dir     string            `json:"dir"`
+	Verdict map[string]string `json:"verdict,omitempty"`
 }
 
 type curve struct {
@@ -208,6 +217,9 @@ func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point
 			KeyPrefix: fmt.Sprintf("sweep-%s-%.0f-%d-", strategy, rate, i),
 		}
 		dir := fmt.Sprintf("sweep/%s/%.0f/%d", strategy, rate, i)
+		if paused+busy > 0 {
+			dir += fmt.Sprintf("-retry%d", paused+busy)
+		}
 		before, err := bench.SampleCPUTimes(ctx)
 		if err != nil {
 			return p, err
@@ -236,8 +248,6 @@ func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point
 				Counters: run.Counters, Verdict: map[string]string{}}
 			for _, res := range run.Report.Results {
 				r.Verdict[res.Invariant] = string(res.Status)
-				// Kept even if the repetition is discarded: noise makes
-				// latency untrustworthy, not a checker verdict.
 				if res.Status == checker.Fail {
 					p.CheckerPassed = false
 				}
@@ -259,6 +269,7 @@ func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point
 				r.HostNoise.Cores, r.HostNoise.Top, r.HostNoise.TopCores)
 		}
 		if discard != "" {
+			p.Discarded = append(p.Discarded, discarded{Reason: discard, Dir: dir, Verdict: r.Verdict})
 			fmt.Printf("%-19s %6.0f/s  rep %d discarded: %s\n", strategy, rate, i, discard)
 			if paused == maxPausedTries || busy == maxBusyTries {
 				return p, fmt.Errorf("%s at %.0f/s: %d attempts in a row discarded, last: %s", strategy, rate, paused+busy, discard)
