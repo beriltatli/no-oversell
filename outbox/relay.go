@@ -35,56 +35,41 @@ type Relay struct {
 
 const relayBatch = 256
 
-// Run publishes until ctx is done. It waits on the outbox trigger's
-// notification rather than polling, with a slow poll as a backstop for a
-// notification missed while the listening connection was being replaced.
+// Run publishes until ctx is done. It polls, backing off while the outbox
+// is empty. It does not use LISTEN/NOTIFY: NOTIFY takes a database-wide lock
+// at commit, and with a trigger on every outbox insert the saga's commits
+// queued on it (wait event Lock:object in half the active samples of a
+// 300/s run).
 func (r *Relay) Run(ctx context.Context) error {
+	const maxIdle = 50 * time.Millisecond
+	idle := time.Millisecond
 	for {
-		err := r.listen(ctx)
+		n, err := r.publishBatch(ctx)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		slog.Warn("relay listener lost, reconnecting", "err", err)
-		time.Sleep(100 * time.Millisecond)
-	}
-}
-
-func (r *Relay) listen(ctx context.Context) error {
-	conn, err := r.Pool.Acquire(ctx)
-	if err != nil {
-		return err
-	}
-	defer conn.Release()
-	if _, err := conn.Exec(ctx, "LISTEN outbox"); err != nil {
-		return err
-	}
-	for {
-		n, err := r.publishBatch(ctx)
 		if err != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
 			slog.Warn("relay batch failed", "err", err)
-			time.Sleep(100 * time.Millisecond)
+			idle = maxIdle
+		}
+		if n > 0 {
+			idle = time.Millisecond
 			continue
 		}
-		if n == relayBatch {
-			continue
+		select {
+		case <-time.After(idle):
+		case <-ctx.Done():
+			return ctx.Err()
 		}
-		wait, cancel := context.WithTimeout(ctx, time.Second)
-		_, err = conn.Conn().WaitForNotification(wait)
-		timedOut := wait.Err() != nil
-		cancel()
-		if err != nil && !timedOut {
-			return fmt.Errorf("outbox listen: %w", err)
-		}
-		if conn.Conn().IsClosed() {
-			return fmt.Errorf("outbox listen: connection closed")
-		}
+		idle = min(2*idle, maxIdle)
 	}
 }
 
 func (r *Relay) publishBatch(ctx context.Context) (int, error) {
+	var pending bool
+	if err := r.Pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM outbox WHERE published_at IS NULL)`).Scan(&pending); err != nil || !pending {
+		return 0, err
+	}
 	tx, err := r.Pool.Begin(ctx)
 	if err != nil {
 		return 0, err
