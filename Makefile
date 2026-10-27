@@ -1,5 +1,5 @@
 COMPOSE  := docker compose -f deploy/docker-compose.yml
-SERVICES := inventory
+SERVICES := inventory order payment gateway
 GOOS_VM  := linux
 GOARCH_VM := $(shell go env GOARCH)
 

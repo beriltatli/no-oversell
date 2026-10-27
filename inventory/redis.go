@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
@@ -28,9 +29,25 @@ redis.call('HSET', KEYS[2], ARGV[1], version)
 return version
 `)
 
-// StockKey and ClaimsKey name the Redis hashes holding a SKU's stock.
-func StockKey(sku string) string  { return "stock:" + sku }
-func ClaimsKey(sku string) string { return "claims:" + sku }
+// releaseScript returns a claimed unit once per key. The claim stays in the
+// claims hash, so the same key can never take a second unit either.
+//
+// KEYS[1] stock hash, KEYS[2] claims hash, KEYS[3] released hash
+// ARGV[1] idempotency key
+// Returns 1 if a unit went back, 0 if there was nothing to return.
+var releaseScript = redis.NewScript(`
+if redis.call('HEXISTS', KEYS[2], ARGV[1]) == 0 then return 0 end
+if redis.call('HSETNX', KEYS[3], ARGV[1], 1) == 0 then return 0 end
+redis.call('HINCRBY', KEYS[1], 'available', 1)
+redis.call('HINCRBY', KEYS[1], 'version', 1)
+return 1
+`)
+
+// StockKey, ClaimsKey and ReleasedKey name the Redis hashes holding a SKU's
+// stock.
+func StockKey(sku string) string    { return "stock:" + sku }
+func ClaimsKey(sku string) string   { return "claims:" + sku }
+func ReleasedKey(sku string) string { return "released:" + sku }
 
 // RedisLua keeps stock in Redis and orders in Postgres.
 type RedisLua struct {
@@ -72,4 +89,11 @@ func (r *RedisLua) Claim(ctx context.Context, sku, idempotencyKey string, record
 		return Claim{}, fmt.Errorf("record claim: %w", err)
 	}
 	return claim, tx.Commit(ctx)
+}
+
+// Release runs before the caller commits tx. If the commit then fails, the
+// reservation is still 'reserved' and will be released again, which the
+// script turns into a no-op.
+func (r *RedisLua) Release(ctx context.Context, _ pgx.Tx, sku string, _ int, idempotencyKey string) error {
+	return releaseScript.Run(ctx, r.rdb, []string{StockKey(sku), ClaimsKey(sku), ReleasedKey(sku)}, idempotencyKey).Err()
 }

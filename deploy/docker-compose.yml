@@ -6,12 +6,12 @@
 #   postgres     768m     2      1
 #   inventory    128m     2      1
 #   redis        128m     1      2
-#   redpanda     1024m    1      3   (planned)
-#   gateway      128m     1      3   (planned)
-#   order        128m     1      3   (planned)
-#   payment      128m     1      3   (planned)
+#   redpanda     768m     1      3   (--memory 512M for the broker itself)
+#   order        128m     1      3
+#   payment      64m      0.5    3
+#   gateway      64m      1      3
 #   toxiproxy    64m      0.5    4   (planned)
-#   total        2496m
+#   total        2112m
 #
 # memswap_limit equals mem_limit everywhere: a container that runs out of
 # memory is killed, never swapped, so swapping cannot quietly inflate a
@@ -63,12 +63,21 @@ services:
       POOL_MAX_CONNS: "32"
       STRATEGY: ${STRATEGY:-naive}
       REDIS_ADDR: redis:6379
+      BROKERS: redpanda:9092
+      RESERVATION_TTL: ${RESERVATION_TTL:-2s}
+      CRASH_AFTER_COMMIT: ${INVENTORY_CRASH:-}
+      DUPLICATE_PUBLISH: ${DUPLICATE_PUBLISH:-}
     ports:
       - "127.0.0.1:8081:8080"
+    # An injected crash exits with code 3; the restart is the recovery
+    # being tested.
+    restart: on-failure
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      redpanda:
         condition: service_healthy
     mem_limit: 128m
     memswap_limit: 128m
@@ -105,6 +114,116 @@ services:
     cpus: 1
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # Single node in dev-container mode: no replication, and fsync bypassed.
+  # A restarted broker process keeps its data (the page cache survives a
+  # process restart); a power cut of the VM would not. The README states it.
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --default-log-level=warn
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:19092
+    ports:
+      - "127.0.0.1:19092:19092"
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 1
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  order:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: order
+    environment:
+      DATABASE_URL: postgres://shop:shop@postgres:5432/orders?sslmode=disable
+      BROKERS: redpanda:9092
+      PAYMENT_URL: http://payment:8080
+      PAYMENT_TIMEOUT: ${PAYMENT_TIMEOUT:-1s}
+      CRASH_AFTER_COMMIT: ${ORDER_CRASH:-}
+      DUPLICATE_PUBLISH: ${DUPLICATE_PUBLISH:-}
+    ports:
+      - "127.0.0.1:8082:8080"
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+      payment:
+        condition: service_healthy
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "/service", "-healthcheck"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  payment:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: payment
+    environment:
+      DATABASE_URL: postgres://shop:shop@postgres:5432/payments?sslmode=disable
+      LATENCY: ${PAYMENT_LATENCY:-20ms}
+      DECLINE_RATE: ${PAYMENT_DECLINE_RATE:-0}
+      AMBIGUOUS_RATE: ${PAYMENT_AMBIGUOUS_RATE:-0}
+      AMBIGUOUS_DELAY: ${PAYMENT_AMBIGUOUS_DELAY:-2s}
+    ports:
+      - "127.0.0.1:8083:8080"
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "/service", "-healthcheck"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        SERVICE: gateway
+    environment:
+      ORDER_URL: http://order:8080
+      DEADLINE: ${GATEWAY_DEADLINE:-8s}
+    ports:
+      - "127.0.0.1:8090:8080"
+    restart: on-failure
+    depends_on:
+      order:
+        condition: service_healthy
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "/service", "-healthcheck"]
       interval: 1s
       timeout: 3s
       retries: 30

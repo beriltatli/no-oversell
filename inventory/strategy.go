@@ -47,6 +47,19 @@ type RecordFunc func(ctx context.Context, tx pgx.Tx, c Claim) error
 type Strategy interface {
 	Name() string
 	Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error)
+	// Release puts back the unit a claim took, as part of tx: the caller
+	// flips the reservation out of 'reserved' in the same transaction, so a
+	// unit is returned at most once however often the release is retried.
+	// A strategy whose stock lives outside Postgres cannot join tx and must
+	// make its own release idempotent per key instead.
+	Release(ctx context.Context, tx pgx.Tx, sku string, bucket int, idempotencyKey string) error
+}
+
+// releaseRow returns a unit to the single stock row. The increment is
+// relative, so it needs no read and cannot lose a concurrent decrement.
+func releaseRow(ctx context.Context, tx pgx.Tx, sku string) error {
+	_, err := tx.Exec(ctx, `UPDATE stock SET available = available + 1, version = version + 1 WHERE sku = $1`, sku)
+	return err
 }
 
 // Counters are cumulative for the life of the process; readers take the

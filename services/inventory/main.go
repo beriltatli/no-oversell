@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -19,8 +20,13 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
+	"github.com/twmb/franz-go/pkg/kgo"
 
+	"github.com/beriltatli/no-oversell/bus"
+	"github.com/beriltatli/no-oversell/crashpoint"
 	"github.com/beriltatli/no-oversell/inventory"
+	"github.com/beriltatli/no-oversell/outbox"
+	"github.com/beriltatli/no-oversell/saga"
 )
 
 type config struct {
@@ -29,6 +35,11 @@ type config struct {
 	poolMaxConns int32
 	strategy     string
 	redisAddr    string
+	// Saga mode runs only when brokers are configured.
+	brokers        []string
+	reservationTTL time.Duration
+	crash          string
+	duplicate      bool
 }
 
 func loadConfig() (config, error) {
@@ -37,7 +48,17 @@ func loadConfig() (config, error) {
 		databaseURL: os.Getenv("DATABASE_URL"),
 		strategy:    envOr("STRATEGY", "naive"),
 		redisAddr:   os.Getenv("REDIS_ADDR"),
+		crash:       os.Getenv("CRASH_AFTER_COMMIT"),
+		duplicate:   os.Getenv("DUPLICATE_PUBLISH") == "1",
 	}
+	if b := os.Getenv("BROKERS"); b != "" {
+		c.brokers = strings.Split(b, ",")
+	}
+	ttl, err := time.ParseDuration(envOr("RESERVATION_TTL", "2s"))
+	if err != nil {
+		return c, fmt.Errorf("RESERVATION_TTL: %w", err)
+	}
+	c.reservationTTL = ttl
 	if c.databaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")
 	}
@@ -86,6 +107,14 @@ func run() error {
 		return err
 	}
 	srv := &server{strategy: strategy, pool: pool}
+	var reservations *saga.Reservations
+	var relay *outbox.Relay
+	errc := make(chan error, 4)
+	if len(cfg.brokers) > 0 {
+		if reservations, relay, err = startSaga(ctx, cfg, strategy, errc); err != nil {
+			return err
+		}
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /buy", srv.buy)
 	// A transport-only control for benchmarks: same HTTP path, same JSON,
@@ -98,7 +127,7 @@ func run() error {
 	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		p := pool.Stat()
-		json.NewEncoder(w).Encode(map[string]any{
+		stats := map[string]any{
 			"strategy": strategy.Name(),
 			"counters": counters.Snapshot(),
 			"pool": map[string]int64{
@@ -107,7 +136,16 @@ func run() error {
 				"waited_acquires": p.EmptyAcquireCount(),
 				"canceled":        p.CanceledAcquireCount(),
 			},
-		})
+		}
+		if reservations != nil {
+			stats["saga"] = map[string]int64{
+				"duplicates_absorbed":  reservations.Duplicates.Load(),
+				"expired":              reservations.Expired.Load(),
+				"published":            relay.Published.Load(),
+				"published_duplicates": relay.Duplicated.Load(),
+			}
+		}
+		json.NewEncoder(w).Encode(stats)
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := pool.Ping(r.Context()); err != nil {
@@ -116,7 +154,6 @@ func run() error {
 	})
 	httpServer := &http.Server{Addr: cfg.listenAddr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
-	errc := make(chan error, 1)
 	go func() { errc <- httpServer.ListenAndServe() }()
 	slog.Info("inventory listening", "addr", cfg.listenAddr, "strategy", strategy.Name(), "pool", cfg.poolMaxConns)
 	select {
@@ -127,6 +164,44 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return httpServer.Shutdown(shutdownCtx)
+}
+
+// startSaga runs the relay, the command consumer and the expiry loop. They
+// get a pool of their own, so the relay's held LISTEN connection and the
+// expiry scans do not take connections from the claims measured in phase 2.
+func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, errc chan<- error) (*saga.Reservations, *outbox.Relay, error) {
+	crash, err := crashpoint.Parse(cfg.crash)
+	if err != nil {
+		return nil, nil, err
+	}
+	poolCfg, err := pgxpool.ParseConfig(cfg.databaseURL)
+	if err != nil {
+		return nil, nil, err
+	}
+	poolCfg.MaxConns = 4
+	sagaPool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	if err != nil {
+		return nil, nil, err
+	}
+	producer, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...), kgo.ProducerLinger(0))
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := bus.EnsureTopics(ctx, producer, 8, saga.InventoryCommands, saga.InventoryEvents); err != nil {
+		return nil, nil, err
+	}
+	consumer, err := kgo.NewClient(append(bus.ConsumerOptions("inventory", "inventory-0", saga.InventoryCommands),
+		kgo.SeedBrokers(cfg.brokers...))...)
+	if err != nil {
+		return nil, nil, err
+	}
+	reservations := &saga.Reservations{Pool: sagaPool, Strategy: strategy, TTL: cfg.reservationTTL, Crash: crash}
+	relay := &outbox.Relay{Pool: sagaPool, Client: producer, Source: "inventory", Duplicate: cfg.duplicate, Crash: crash}
+	go func() { errc <- fmt.Errorf("relay: %w", relay.Run(ctx)) }()
+	go func() { errc <- fmt.Errorf("consumer: %w", bus.Consume(ctx, consumer, reservations.Handle)) }()
+	go func() { errc <- fmt.Errorf("expiry: %w", reservations.RunExpiry(ctx, 100*time.Millisecond)) }()
+	slog.Info("saga mode", "ttl", cfg.reservationTTL, "duplicate_publish", cfg.duplicate, "crash", cfg.crash)
+	return reservations, relay, nil
 }
 
 func newStrategy(cfg config, pool *pgxpool.Pool, counters *inventory.Counters) (inventory.Strategy, error) {
