@@ -23,9 +23,13 @@ var sagaBaseline = bench.Faults{
 	ReservationTTL:       2 * time.Second,
 }
 
+// The load sits below the saga's capacity, so the runs show recovery rather
+// than queueing: at 300/s with pessimistic, 3000 purchases took about 16 s
+// to drain (about 190/s) and most buyers hit the gateway deadline. Phase 5
+// measures the capacity properly.
 func sagaLoad(s *bench.Saga, prefix string) loadgen.Config {
 	return loadgen.Config{
-		URL: s.GatewayURL, SKU: sku, Rate: 300, Count: 3000,
+		URL: s.GatewayURL, SKU: sku, Rate: 100, Count: 2000,
 		// Longer than the gateway's 8 s deadline, so the gateway's 504 is
 		// what a slow purchase produces, not a client-side timeout.
 		Timeout: 10 * time.Second, MaxConns: 512, KeyPrefix: prefix,

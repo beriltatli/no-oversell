@@ -9,9 +9,9 @@
 #   redpanda     768m     1      3   (--memory 512M for the broker itself)
 #   order        128m     1      3
 #   payment      64m      0.5    3
-#   gateway      64m      1      3
+#   gateway      128m     1      3   (64m left it within 12 MiB of the limit at idle)
 #   toxiproxy    64m      0.5    4   (planned)
-#   total        2112m
+#   total        2176m
 #
 # memswap_limit equals mem_limit everywhere: a container that runs out of
 # memory is killed, never swapped, so swapping cannot quietly inflate a
@@ -219,8 +219,8 @@ services:
     depends_on:
       order:
         condition: service_healthy
-    mem_limit: 64m
-    memswap_limit: 64m
+    mem_limit: 128m
+    memswap_limit: 128m
     cpus: 1
     healthcheck:
       test: ["CMD", "/service", "-healthcheck"]
