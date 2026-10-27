@@ -22,31 +22,31 @@
     "load": {
       "URL": "http://127.0.0.1:8090",
       "SKU": "flash-1",
-      "Rate": 300,
-      "Count": 3000,
+      "Rate": 100,
+      "Count": 2000,
       "Timeout": 10000000000,
       "MaxConns": 512,
       "KeyPrefix": "crash",
       "Path": ""
     },
     "summary": {
-      "count": 3000,
-      "rate": 300,
-      "wall_ns": 19997596500,
-      "ok": 248,
-      "fail": 750,
-      "unknown": 2002,
-      "generator_cores": 0.09554978269513538,
-      "send_lag_p99_ns": 11956250,
-      "send_lag_max_ns": 40928875
+      "count": 2000,
+      "rate": 100,
+      "wall_ns": 24710056625,
+      "ok": 500,
+      "fail": 1115,
+      "unknown": 385,
+      "generator_cores": 0.05373014801822616,
+      "send_lag_p99_ns": 3921166,
+      "send_lag_max_ns": 34954875
     },
     "ops": {
-      "total": 3000,
-      "ok": 248,
-      "fail": 750,
-      "unknown": 2002,
-      "unknown_happened": 39,
-      "unknown_not_happened": 1963
+      "total": 2000,
+      "ok": 500,
+      "fail": 1115,
+      "unknown": 385,
+      "unknown_happened": 0,
+      "unknown_not_happened": 385
     },
     "verdict": {
       "money-conservation": {
@@ -80,22 +80,22 @@
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 124,
-        "expired": 307,
-        "published": 1163,
+        "duplicates_absorbed": 9,
+        "expired": 0,
+        "published": 1841,
         "published_duplicates": 0
       },
       "order": {
-        "ambiguous_payments": 19,
-        "duplicates_absorbed": 0,
-        "published": 80,
+        "ambiguous_payments": 0,
+        "duplicates_absorbed": 103,
+        "published": 257,
         "published_duplicates": 0
       }
     },
     "restarts": {
       "gateway": 0,
-      "inventory": 6,
-      "order": 7,
+      "inventory": 1,
+      "order": 5,
       "payment": 0
     }
   },

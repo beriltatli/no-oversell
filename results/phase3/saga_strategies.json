@@ -11,8 +11,8 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "runs": {
-    "optimistic": {
-      "strategy": "optimistic",
+    "buckets": {
+      "strategy": "buckets",
       "faults": {
         "payment_decline_rate": 0.05,
         "payment_ambiguous_rate": 0.05,
@@ -21,31 +21,31 @@
       "load": {
         "URL": "http://127.0.0.1:8090",
         "SKU": "flash-1",
-        "Rate": 300,
-        "Count": 3000,
+        "Rate": 100,
+        "Count": 2000,
         "Timeout": 10000000000,
         "MaxConns": 512,
-        "KeyPrefix": "saga-optimistic",
+        "KeyPrefix": "saga-buckets",
         "Path": ""
       },
       "summary": {
-        "count": 3000,
-        "rate": 300,
-        "wall_ns": 20001071500,
-        "ok": 0,
-        "fail": 5,
-        "unknown": 2995,
-        "generator_cores": 0.11578284693397552,
-        "send_lag_p99_ns": 100542833,
-        "send_lag_max_ns": 153192834
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 20860466958,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "generator_cores": 0.0584836380919139,
+        "send_lag_p99_ns": 126881375,
+        "send_lag_max_ns": 316593291
       },
       "ops": {
-        "total": 3000,
-        "ok": 0,
-        "fail": 5,
-        "unknown": 2995,
-        "unknown_happened": 269,
-        "unknown_not_happened": 2726
+        "total": 2000,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
       },
       "verdict": {
         "money-conservation": {
@@ -80,14 +80,275 @@
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 251,
-          "published": 1327,
+          "expired": 3,
+          "published": 2529,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 56,
-          "duplicates_absorbed": 11,
-          "published": 1076,
+          "ambiguous_payments": 26,
+          "duplicates_absorbed": 0,
+          "published": 2526,
+          "published_duplicates": 0
+        }
+      },
+      "restarts": {
+        "gateway": 0,
+        "inventory": 0,
+        "order": 0,
+        "payment": 0
+      }
+    },
+    "naive": {
+      "strategy": "naive",
+      "faults": {
+        "payment_decline_rate": 0.05,
+        "payment_ambiguous_rate": 0.05,
+        "reservation_ttl_ns": 2000000000
+      },
+      "load": {
+        "URL": "http://127.0.0.1:8090",
+        "SKU": "flash-1",
+        "Rate": 100,
+        "Count": 2000,
+        "Timeout": 10000000000,
+        "MaxConns": 512,
+        "KeyPrefix": "saga-naive",
+        "Path": ""
+      },
+      "summary": {
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 29284710167,
+        "ok": 260,
+        "fail": 537,
+        "unknown": 1203,
+        "generator_cores": 0.061264598139056596,
+        "send_lag_p99_ns": 56171750,
+        "send_lag_max_ns": 129065292
+      },
+      "ops": {
+        "total": 2000,
+        "ok": 260,
+        "fail": 537,
+        "unknown": 1203,
+        "unknown_happened": 1,
+        "unknown_not_happened": 1202
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "stats": {
+        "inventory": {
+          "duplicates_absorbed": 0,
+          "expired": 1725,
+          "published": 4857,
+          "published_duplicates": 0
+        },
+        "order": {
+          "ambiguous_payments": 122,
+          "duplicates_absorbed": 0,
+          "published": 3132,
+          "published_duplicates": 0
+        }
+      },
+      "restarts": {
+        "gateway": 0,
+        "inventory": 0,
+        "order": 0,
+        "payment": 0
+      }
+    },
+    "naive-serializable": {
+      "strategy": "naive-serializable",
+      "faults": {
+        "payment_decline_rate": 0.05,
+        "payment_ambiguous_rate": 0.05,
+        "reservation_ttl_ns": 2000000000
+      },
+      "load": {
+        "URL": "http://127.0.0.1:8090",
+        "SKU": "flash-1",
+        "Rate": 100,
+        "Count": 2000,
+        "Timeout": 10000000000,
+        "MaxConns": 512,
+        "KeyPrefix": "saga-naive-serializable",
+        "Path": ""
+      },
+      "summary": {
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 20002850834,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "generator_cores": 0.04372236773937441,
+        "send_lag_p99_ns": 4784209,
+        "send_lag_max_ns": 57367500
+      },
+      "ops": {
+        "total": 2000,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "stats": {
+        "inventory": {
+          "duplicates_absorbed": 0,
+          "expired": 1,
+          "published": 2532,
+          "published_duplicates": 0
+        },
+        "order": {
+          "ambiguous_payments": 24,
+          "duplicates_absorbed": 0,
+          "published": 2531,
+          "published_duplicates": 0
+        }
+      },
+      "restarts": {
+        "gateway": 0,
+        "inventory": 0,
+        "order": 0,
+        "payment": 0
+      }
+    },
+    "optimistic": {
+      "strategy": "optimistic",
+      "faults": {
+        "payment_decline_rate": 0.05,
+        "payment_ambiguous_rate": 0.05,
+        "reservation_ttl_ns": 2000000000
+      },
+      "load": {
+        "URL": "http://127.0.0.1:8090",
+        "SKU": "flash-1",
+        "Rate": 100,
+        "Count": 2000,
+        "Timeout": 10000000000,
+        "MaxConns": 512,
+        "KeyPrefix": "saga-optimistic",
+        "Path": ""
+      },
+      "summary": {
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 20006571292,
+        "ok": 500,
+        "fail": 1497,
+        "unknown": 3,
+        "generator_cores": 0.058515523870305765,
+        "send_lag_p99_ns": 9769125,
+        "send_lag_max_ns": 65993625
+      },
+      "ops": {
+        "total": 2000,
+        "ok": 500,
+        "fail": 1497,
+        "unknown": 3,
+        "unknown_happened": 0,
+        "unknown_not_happened": 3
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "stats": {
+        "inventory": {
+          "duplicates_absorbed": 0,
+          "expired": 56,
+          "published": 2635,
+          "published_duplicates": 0
+        },
+        "order": {
+          "ambiguous_payments": 38,
+          "duplicates_absorbed": 0,
+          "published": 2579,
           "published_duplicates": 0
         }
       },
@@ -108,31 +369,31 @@
       "load": {
         "URL": "http://127.0.0.1:8090",
         "SKU": "flash-1",
-        "Rate": 300,
-        "Count": 3000,
+        "Rate": 100,
+        "Count": 2000,
         "Timeout": 10000000000,
         "MaxConns": 512,
         "KeyPrefix": "saga-pessimistic",
         "Path": ""
       },
       "summary": {
-        "count": 3000,
-        "rate": 300,
-        "wall_ns": 19997539958,
-        "ok": 257,
-        "fail": 192,
-        "unknown": 2551,
-        "generator_cores": 0.1225426229999685,
-        "send_lag_p99_ns": 28151792,
-        "send_lag_max_ns": 85244001
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 21098852041,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "generator_cores": 0.05941053084614121,
+        "send_lag_p99_ns": 144743500,
+        "send_lag_max_ns": 345729208
       },
       "ops": {
-        "total": 3000,
-        "ok": 257,
-        "fail": 192,
-        "unknown": 2551,
-        "unknown_happened": 135,
-        "unknown_not_happened": 2416
+        "total": 2000,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
       },
       "verdict": {
         "money-conservation": {
@@ -167,14 +428,101 @@
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 1163,
-          "published": 5330,
+          "expired": 0,
+          "published": 2521,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 142,
+          "ambiguous_payments": 30,
           "duplicates_absorbed": 0,
-          "published": 4167,
+          "published": 2521,
+          "published_duplicates": 0
+        }
+      },
+      "restarts": {
+        "gateway": 0,
+        "inventory": 0,
+        "order": 0,
+        "payment": 0
+      }
+    },
+    "redis": {
+      "strategy": "redis",
+      "faults": {
+        "payment_decline_rate": 0.05,
+        "payment_ambiguous_rate": 0.05,
+        "reservation_ttl_ns": 2000000000
+      },
+      "load": {
+        "URL": "http://127.0.0.1:8090",
+        "SKU": "flash-1",
+        "Rate": 100,
+        "Count": 2000,
+        "Timeout": 10000000000,
+        "MaxConns": 512,
+        "KeyPrefix": "saga-redis",
+        "Path": ""
+      },
+      "summary": {
+        "count": 2000,
+        "rate": 100,
+        "wall_ns": 20000154500,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "generator_cores": 0.045965294918096755,
+        "send_lag_p99_ns": 7134417,
+        "send_lag_max_ns": 37094250
+      },
+      "ops": {
+        "total": 2000,
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
+      },
+      "verdict": {
+        "money-conservation": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "stats": {
+        "inventory": {
+          "duplicates_absorbed": 0,
+          "expired": 3,
+          "published": 2520,
+          "published_duplicates": 0
+        },
+        "order": {
+          "ambiguous_payments": 28,
+          "duplicates_absorbed": 0,
+          "published": 2517,
           "published_duplicates": 0
         }
       },
