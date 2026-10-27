@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math/rand/v2"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -33,6 +34,7 @@ func (r Retry) do(ctx context.Context, counters *Counters, attempt func(context.
 			return c, err
 		}
 		counters.Conflicts.Add(1)
+		countCause(counters, err)
 		if i == r.Attempts-1 {
 			break
 		}
@@ -59,4 +61,19 @@ func isConflict(err error) bool {
 	}
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && (pgErr.Code == "40001" || pgErr.Code == "40P01")
+}
+
+// countCause splits serialization failures by the message Postgres gives,
+// which is the only place the cause is reported.
+func countCause(counters *Counters, err error) {
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr.Code != "40001" {
+		return
+	}
+	switch {
+	case strings.Contains(pgErr.Message, "concurrent update"):
+		counters.ConcurrentUpdate.Add(1)
+	case strings.Contains(pgErr.Message, "read/write dependencies"):
+		counters.Dependency.Add(1)
+	}
 }
