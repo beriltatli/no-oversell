@@ -112,7 +112,10 @@ func (o *Orders) Status(ctx context.Context, key string) (Status, string, error)
 }
 
 // Wait returns once the order is terminal or ctx is done, whichever comes
-// first, with the latest status either way.
+// first, with the latest status either way. Every transition into a
+// terminal status happens in this process and notifies; subscribing before
+// reading closes the gap in which one could be missed, so waiting needs no
+// polling.
 func (o *Orders) Wait(ctx context.Context, key string) (Status, string, error) {
 	for {
 		ch := o.subscribe(key)
@@ -123,8 +126,6 @@ func (o *Orders) Wait(ctx context.Context, key string) (Status, string, error) {
 		}
 		select {
 		case <-ch:
-		case <-time.After(250 * time.Millisecond):
-			o.unsubscribe(key, ch)
 		case <-ctx.Done():
 			o.unsubscribe(key, ch)
 			return s, reason, nil

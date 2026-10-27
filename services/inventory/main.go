@@ -178,7 +178,9 @@ func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, err
 	if err != nil {
 		return nil, nil, err
 	}
-	poolCfg.MaxConns = 4
+	// One per partition handled at once, one held by the relay's LISTEN,
+	// one for its batches, one for expiry.
+	poolCfg.MaxConns = 16
 	sagaPool, err := pgxpool.NewWithConfig(ctx, poolCfg)
 	if err != nil {
 		return nil, nil, err

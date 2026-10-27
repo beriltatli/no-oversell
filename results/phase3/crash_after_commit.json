@@ -1,0 +1,108 @@
+{
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "run": {
+    "strategy": "pessimistic",
+    "faults": {
+      "inventory_crash": "inventory.reserve=0.002,inventory.confirm=0.002",
+      "order_crash": "order.create=0.002,order.paid=0.002",
+      "payment_decline_rate": 0.05,
+      "payment_ambiguous_rate": 0.05,
+      "reservation_ttl_ns": 2000000000
+    },
+    "load": {
+      "URL": "http://127.0.0.1:8090",
+      "SKU": "flash-1",
+      "Rate": 300,
+      "Count": 3000,
+      "Timeout": 10000000000,
+      "MaxConns": 512,
+      "KeyPrefix": "crash",
+      "Path": ""
+    },
+    "summary": {
+      "count": 3000,
+      "rate": 300,
+      "wall_ns": 19997596500,
+      "ok": 248,
+      "fail": 750,
+      "unknown": 2002,
+      "generator_cores": 0.09554978269513538,
+      "send_lag_p99_ns": 11956250,
+      "send_lag_max_ns": 40928875
+    },
+    "ops": {
+      "total": 3000,
+      "ok": 248,
+      "fail": 750,
+      "unknown": 2002,
+      "unknown_happened": 39,
+      "unknown_not_happened": 1963
+    },
+    "verdict": {
+      "money-conservation": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "no-double-charge": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "no-false-failure": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "no-lost-order": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "no-oversell": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "no-stuck-stock": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "unknown-resolved": {
+        "status": "PASS",
+        "violations": 0
+      }
+    },
+    "stats": {
+      "inventory": {
+        "duplicates_absorbed": 124,
+        "expired": 307,
+        "published": 1163,
+        "published_duplicates": 0
+      },
+      "order": {
+        "ambiguous_payments": 19,
+        "duplicates_absorbed": 0,
+        "published": 80,
+        "published_duplicates": 0
+      }
+    },
+    "restarts": {
+      "gateway": 0,
+      "inventory": 6,
+      "order": 7,
+      "payment": 0
+    }
+  },
+  "stock": {
+    "SKU": "flash-1",
+    "Initial": 500,
+    "PriceCents": 4999,
+    "Buckets": 8
+  }
+}

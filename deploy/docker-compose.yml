@@ -152,7 +152,7 @@ services:
       args:
         SERVICE: order
     environment:
-      DATABASE_URL: postgres://shop:shop@postgres:5432/orders?sslmode=disable
+      DATABASE_URL: postgres://shop:shop@postgres:5432/orders?sslmode=disable&pool_max_conns=32
       BROKERS: redpanda:9092
       PAYMENT_URL: http://payment:8080
       PAYMENT_TIMEOUT: ${PAYMENT_TIMEOUT:-1s}
