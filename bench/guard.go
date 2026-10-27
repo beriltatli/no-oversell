@@ -1,0 +1,140 @@
+package bench
+
+import (
+	"context"
+	"fmt"
+	"os/exec"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// MaxSendLag marks a repetition during which the generator itself was
+// frozen: the laptop slept, or something starved the process. Such a run
+// measures the pause, not the system.
+const MaxSendLag = time.Second
+
+// A repetition gives up after this many attempts in a row discarded for a
+// paused generator, or for a busy host. Noise usually means someone is
+// using the machine, which comes and goes; a pause that keeps recurring
+// does not.
+const (
+	maxPausedTries = 3
+	maxBusyTries   = 20
+)
+
+// Guard decides whether a repetition's latency can be trusted. It waits
+// for a quiet host before each attempt, measures the host while the
+// attempt runs, and has the attempt repeated if the generator was paused
+// or the host was busy.
+type Guard struct {
+	QuietWait  time.Duration
+	AllowNoise bool
+}
+
+// Attempt is the host as one kept attempt saw it.
+type Attempt struct {
+	Before HostNoise `json:"host_noise_before"`
+	During HostNoise `json:"host_noise_during"`
+}
+
+// Keep runs attempts until one can be trusted and returns its number. run
+// gets the attempt number and returns the generator's largest send lag.
+// discarded holds, by attempt number, why each other attempt was thrown
+// away.
+func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, error)) (kept int, a Attempt, discarded map[int]string, err error) {
+	discarded = map[int]string{}
+	paused, busy := 0, 0
+	for attempt := 0; ; attempt++ {
+		before, err := WaitForQuietHost(ctx, g.QuietWait)
+		if err != nil && !g.AllowNoise {
+			return 0, a, discarded, fmt.Errorf("%w; close it or pass -allow-noisy-host to measure anyway", err)
+		}
+		cpuBefore, err := SampleCPUTimes(ctx)
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		started := time.Now()
+		lag, err := run(attempt)
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		cpuAfter, err := SampleCPUTimes(ctx)
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		a = Attempt{Before: before, During: cpuAfter.NoiseSince(cpuBefore, time.Since(started))}
+		var why string
+		switch {
+		case lag > MaxSendLag:
+			paused++
+			why = fmt.Sprintf("generator paused %v (host asleep or starved)", lag.Round(time.Millisecond))
+		case a.During.Cores > NoiseLimit && !g.AllowNoise:
+			busy++
+			why = fmt.Sprintf("host busy during the run: %.2f cores, mostly %s (%.2f cores)",
+				a.During.Cores, a.During.Top, a.During.TopCores)
+		default:
+			return attempt, a, discarded, nil
+		}
+		discarded[attempt] = why
+		if paused == maxPausedTries || busy == maxBusyTries {
+			return 0, a, discarded, fmt.Errorf("%d attempts in a row discarded, last: %s", paused+busy, why)
+		}
+	}
+}
+
+// ContainerCPU samples each container's CPU use, in cores, once. It takes
+// a second or two, so it is taken in the middle of a run, not around it.
+func ContainerCPU(ctx context.Context) (map[string]float64, error) {
+	out, err := exec.CommandContext(ctx, "docker", "stats", "--no-stream", "--format", "{{.Name}}\t{{.CPUPerc}}").Output()
+	if err != nil {
+		return nil, fmt.Errorf("docker stats: %w", err)
+	}
+	cpu := map[string]float64{}
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		name, perc, ok := strings.Cut(line, "\t")
+		if !ok || !strings.HasPrefix(name, "no-oversell-") {
+			continue
+		}
+		v, err := strconv.ParseFloat(strings.TrimSuffix(perc, "%"), 64)
+		if err != nil {
+			return nil, fmt.Errorf("docker stats %q: %w", line, err)
+		}
+		cpu[strings.TrimSuffix(strings.TrimPrefix(name, "no-oversell-"), "-1")] = v / 100
+	}
+	return cpu, nil
+}
+
+// SampleContainerCPU returns a function for Execute's during argument that
+// takes one ContainerCPU sample at offset into the run.
+func SampleContainerCPU(offset time.Duration, out *map[string]float64) func(context.Context) error {
+	return func(ctx context.Context) error {
+		select {
+		case <-time.After(offset):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		cpu, err := ContainerCPU(ctx)
+		*out = cpu
+		return err
+	}
+}
+
+// Both runs a and b side by side; either may be nil.
+func Both(a, b func(context.Context) error) func(context.Context) error {
+	switch {
+	case a == nil:
+		return b
+	case b == nil:
+		return a
+	}
+	return func(ctx context.Context) error {
+		errc := make(chan error, 1)
+		go func() { errc <- a(ctx) }()
+		err := b(ctx)
+		if errA := <-errc; errA != nil {
+			return errA
+		}
+		return err
+	}
+}

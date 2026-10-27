@@ -29,19 +29,6 @@ const (
 	sloGoodput = 0.95
 )
 
-// maxSendLag marks a repetition during which the generator itself was
-// frozen: the laptop slept, or something starved the process. Such a run
-// measures the pause, not the system.
-const maxSendLag = time.Second
-
-// A point gives up after this many repetitions in a row discarded for a
-// paused generator, or for a busy host. Noise usually means someone is using
-// the machine, which comes and goes; a pause that keeps recurring does not.
-const (
-	maxPausedTries = 3
-	maxBusyTries   = 20
-)
-
 type rep struct {
 	Latency bench.Point     `json:"latency"`
 	Summary loadgen.Summary `json:"summary"`
@@ -50,6 +37,8 @@ type rep struct {
 	HostNoise bench.HostNoise  `json:"host_noise_during"`
 	Counters  any              `json:"counters,omitempty"`
 	Pool      *bench.PoolStats `json:"pool,omitempty"`
+	// ContainerCPU is each container's CPU in cores, sampled once mid-run.
+	ContainerCPU map[string]float64 `json:"container_cpu,omitempty"`
 	// Contention is sampled only with -contention: the sampling queries are
 	// load on the database being measured.
 	Contention *bench.Contention `json:"contention,omitempty"`
@@ -203,7 +192,7 @@ func (s *sweep) write(file string, env bench.Environment, c curve) error {
 		"knee_rule":         fmt.Sprintf("lowest rate where median goodput < %.0f%% of offered or median p99 > %v", 100*sloGoodput, sloP99),
 		"generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
 		"host_noise_limit":  fmt.Sprintf("refuse to measure while processes outside the experiment use more than %.1f cores", bench.NoiseLimit),
-		"paused_host_rule":  fmt.Sprintf("a repetition is discarded and repeated if any request left more than %v after its intended time", maxSendLag),
+		"paused_host_rule":  fmt.Sprintf("a repetition is discarded and repeated if any request left more than %v after its intended time", bench.MaxSendLag),
 		"busy_host_rule":    fmt.Sprintf("a repetition is discarded and repeated if processes outside the experiment used more than %.1f cores while it ran", bench.NoiseLimit),
 		"curve":             c,
 	})
@@ -212,93 +201,49 @@ func (s *sweep) write(file string, env bench.Environment, c curve) error {
 func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point, error) {
 	p := point{Rate: rate, CheckerPassed: true}
 	count := int(rate * s.duration.Seconds())
-	for i, paused, busy := 0, 0, 0; i < s.reps; {
-		noise, err := bench.WaitForQuietHost(ctx, s.quietWait)
-		if err != nil && !s.allowNoise {
-			return p, fmt.Errorf("%w; close it or pass -allow-noisy-host to measure anyway", err)
+	guard := bench.Guard{QuietWait: s.quietWait, AllowNoise: s.allowNoise}
+	for i := range s.reps {
+		attempts := map[int]rep{}
+		dirs := map[int]string{}
+		kept, host, thrown, err := guard.Keep(ctx, func(attempt int) (time.Duration, error) {
+			cfg := loadgen.Config{
+				URL: s.h.ServiceURL, SKU: "hot-1", Rate: rate, Count: count,
+				Timeout: 5 * time.Second, MaxConns: 512,
+				KeyPrefix: fmt.Sprintf("sweep-%s-%.0f-%d-", strategy, rate, i),
+			}
+			dir := fmt.Sprintf("sweep/%s/%.0f/%d", strategy, rate, i)
+			if attempt > 0 {
+				dir += fmt.Sprintf("-retry%d", attempt)
+			}
+			dirs[attempt] = dir
+			r, err := s.rep(ctx, strategy, cfg, dir)
+			attempts[attempt] = r
+			return r.Summary.SendLagMax, err
+		})
+		for attempt, why := range thrown {
+			p.Discarded = append(p.Discarded, discarded{Reason: why, Dir: dirs[attempt], Verdict: attempts[attempt].Verdict})
+			fmt.Printf("%-19s %6.0f/s  rep %d discarded: %s\n", strategy, rate, i, why)
 		}
-		cfg := loadgen.Config{
-			URL: s.h.ServiceURL, SKU: "hot-1", Rate: rate, Count: count,
-			Timeout: 5 * time.Second, MaxConns: 512,
-			KeyPrefix: fmt.Sprintf("sweep-%s-%.0f-%d-", strategy, rate, i),
-		}
-		dir := fmt.Sprintf("sweep/%s/%.0f/%d", strategy, rate, i)
-		if paused+busy > 0 {
-			dir += fmt.Sprintf("-retry%d", paused+busy)
-		}
-		before, err := bench.SampleCPUTimes(ctx)
-		if err != nil {
-			return p, err
-		}
-		started := time.Now()
-		var r rep
-		if strategy == transport {
-			sum, ops, err := s.h.Transport(ctx, cfg, dir)
-			if err != nil {
-				return p, err
-			}
-			r = rep{Latency: bench.Measure(ops, s.warmup, s.duration), Summary: sum}
-		} else {
-			// Stock never runs out during a sweep: every arrival stays on the
-			// purchase path of the one hot row, instead of turning into a
-			// cheap sold-out answer after unit 500.
-			stock := bench.Stock{SKU: cfg.SKU, Initial: count, PriceCents: 4999, Buckets: s.buckets}
-			if err := s.h.Reset(ctx, stock); err != nil {
-				return p, err
-			}
-			var during func(context.Context) error
-			var c bench.Contention
-			if s.contention {
-				during = s.h.SampleContention(s.warmup, s.duration, 20*time.Millisecond, &c)
-			}
-			run, err := s.h.Execute(ctx, strategy, cfg, bench.Generator{}, during, dir)
-			if err != nil {
-				return p, err
-			}
-			r = rep{Latency: bench.Measure(run.History, s.warmup, s.duration), Summary: run.Summary,
-				Counters: run.Counters, Pool: &run.Pool, Verdict: map[string]string{}}
-			if s.contention {
-				r.Contention = &c
-			}
-			for _, res := range run.Report.Results {
-				r.Verdict[res.Invariant] = string(res.Status)
-				if res.Status == checker.Fail {
+		for _, r := range attempts {
+			for _, status := range r.Verdict {
+				if status == string(checker.Fail) {
 					p.CheckerPassed = false
 				}
 			}
 		}
-		after, err := bench.SampleCPUTimes(ctx)
 		if err != nil {
-			return p, err
+			return p, fmt.Errorf("%s at %.0f/s: %w", strategy, rate, err)
 		}
-		r.HostNoise = after.NoiseSince(before, time.Since(started))
-		var discard string
-		switch {
-		case r.Summary.SendLagMax > maxSendLag:
-			paused++
-			discard = fmt.Sprintf("generator paused %v (host asleep or starved)", r.Summary.SendLagMax.Round(time.Millisecond))
-		case r.HostNoise.Cores > bench.NoiseLimit && !s.allowNoise:
-			busy++
-			discard = fmt.Sprintf("host busy during the run: %.2f cores, mostly %s (%.2f cores)",
-				r.HostNoise.Cores, r.HostNoise.Top, r.HostNoise.TopCores)
+		r := attempts[kept]
+		r.HostNoise = host.During
+		if host.Before.Cores > p.HostNoise.Cores {
+			p.HostNoise = host.Before
 		}
-		if discard != "" {
-			p.Discarded = append(p.Discarded, discarded{Reason: discard, Dir: dir, Verdict: r.Verdict})
-			fmt.Printf("%-19s %6.0f/s  rep %d discarded: %s\n", strategy, rate, i, discard)
-			if paused == maxPausedTries || busy == maxBusyTries {
-				return p, fmt.Errorf("%s at %.0f/s: %d attempts in a row discarded, last: %s", strategy, rate, paused+busy, discard)
-			}
-			continue
-		}
-		if noise.Cores > p.HostNoise.Cores {
-			p.HostNoise = noise
-		}
-		if r.HostNoise.Cores > p.HostNoiseDuring.Cores {
-			p.HostNoiseDuring = r.HostNoise
+		if host.During.Cores > p.HostNoiseDuring.Cores {
+			p.HostNoiseDuring = host.During
 		}
 		p.GeneratorCores = max(p.GeneratorCores, r.Summary.GeneratorCores)
 		p.Reps = append(p.Reps, r)
-		i, paused, busy = i+1, 0, 0
 	}
 	pick := func(f func(bench.Point) time.Duration) time.Duration {
 		var v []time.Duration
@@ -323,6 +268,43 @@ func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point
 	p.Goodput = goodputs[len(goodputs)/2]
 	p.WithinSLO = p.Goodput >= sloGoodput*rate && p.P99 <= sloP99
 	return p, nil
+}
+
+// rep runs one attempt. A discarded attempt's checker verdict still counts:
+// noise makes latency untrustworthy, not a verdict.
+func (s *sweep) rep(ctx context.Context, strategy string, cfg loadgen.Config, dir string) (rep, error) {
+	if strategy == transport {
+		sum, ops, err := s.h.Transport(ctx, cfg, dir)
+		return rep{Latency: bench.Measure(ops, s.warmup, s.duration), Summary: sum}, err
+	}
+	// Stock never runs out during a sweep: every arrival stays on the
+	// purchase path of the one hot row, instead of turning into a cheap
+	// sold-out answer after unit 500.
+	stock := bench.Stock{SKU: cfg.SKU, Initial: cfg.Count, PriceCents: 4999, Buckets: s.buckets}
+	if err := s.h.Reset(ctx, stock); err != nil {
+		return rep{}, err
+	}
+	// Which container is saturated at the knee is sampled, not guessed:
+	// once, halfway through the measured window.
+	var cpu map[string]float64
+	during := bench.SampleContainerCPU(s.warmup+(s.duration-s.warmup)/2, &cpu)
+	var c bench.Contention
+	if s.contention {
+		during = bench.Both(during, s.h.SampleContention(s.warmup, s.duration, 20*time.Millisecond, &c))
+	}
+	run, err := s.h.Execute(ctx, strategy, cfg, bench.Generator{}, during, dir)
+	if err != nil {
+		return rep{}, err
+	}
+	r := rep{Latency: bench.Measure(run.History, s.warmup, s.duration), Summary: run.Summary,
+		Counters: run.Counters, Pool: &run.Pool, ContainerCPU: cpu, Verdict: map[string]string{}}
+	if s.contention {
+		r.Contention = &c
+	}
+	for _, res := range run.Report.Results {
+		r.Verdict[res.Invariant] = string(res.Status)
+	}
+	return r, nil
 }
 
 func verdict(strategy string, p point) string {

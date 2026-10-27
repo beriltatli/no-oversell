@@ -124,8 +124,9 @@ func (n *HostNoise) add(comm string, cores float64) {
 
 // eachProcess calls f for every process outside the experiment: not the
 // Docker VM, not Docker's port forwarder (every request to a container
-// passes through it, so it works in proportion to the load), not this
-// process or the one that started it, and not ps itself.
+// passes through it, so it works in proportion to the load), not the docker
+// CLI the harness runs to sample containers, not this process or the one
+// that started it, and not ps itself.
 func eachProcess(ctx context.Context, column string, f func(pid int, comm, value string) error) error {
 	out, err := exec.CommandContext(ctx, "ps", "-Ao", "pid=,"+column+"=,comm=").Output()
 	if err != nil {
@@ -143,7 +144,7 @@ func eachProcess(ctx context.Context, column string, f func(pid int, comm, value
 		}
 		comm := strings.Join(fields[2:], " ")
 		name := filepath.Base(comm)
-		if pid == self || pid == parent || name == "ps" || name == "com.docker.backend" ||
+		if pid == self || pid == parent || name == "ps" || name == "docker" || name == "com.docker.backend" ||
 			strings.Contains(comm, "com.apple.Virtualization.VirtualMachine") {
 			continue
 		}
