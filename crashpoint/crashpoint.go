@@ -44,14 +44,15 @@ func Parse(spec string) (*Points, error) {
 }
 
 // Hit exits the process with ExitCode with the probability configured for
-// name. It does not return when it crashes: no deferred function runs, no
-// buffer is flushed, as in a power cut.
-func (p *Points) Hit(name string) {
+// name, logging name and attrs first so a test can find what was in flight.
+// It does not return when it crashes: no deferred function runs, no buffer
+// is flushed, as in a power cut.
+func (p *Points) Hit(name string, attrs ...any) {
 	if p == nil {
 		return
 	}
 	if prob := p.probability[name]; prob > 0 && rand.Float64() < prob {
-		slog.Warn("crash point hit", "point", name)
+		slog.Warn("crash point hit", append([]any{"point", name}, attrs...)...)
 		os.Exit(ExitCode)
 	}
 }

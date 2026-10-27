@@ -28,13 +28,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500253458,
+          "wall_ns": 2500108167,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.2517676749874532,
-          "send_lag_p99_ns": 211791,
-          "send_lag_max_ns": 1906791
+          "generator_cores": 0.43145533230842814,
+          "send_lag_p99_ns": 204875,
+          "send_lag_max_ns": 8592375
         },
         "ops": {
           "total": 5000,
@@ -83,9 +83,9 @@
           "writes": 0
         },
         "pool": {
-          "acquires": 5003,
-          "acquire_ns": 4776127405,
-          "waited_acquires": 247,
+          "acquires": 5005,
+          "acquire_ns": 4402373496,
+          "waited_acquires": 246,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -107,13 +107,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500672792,
+          "wall_ns": 2499976792,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.3783269858522138,
-          "send_lag_p99_ns": 86970209,
-          "send_lag_max_ns": 113225542
+          "generator_cores": 0.4409992938846449,
+          "send_lag_p99_ns": 192042,
+          "send_lag_max_ns": 4391000
         },
         "ops": {
           "total": 5000,
@@ -163,8 +163,8 @@
         },
         "pool": {
           "acquires": 5003,
-          "acquire_ns": 9609260417,
-          "waited_acquires": 482,
+          "acquire_ns": 517691,
+          "waited_acquires": 0,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -186,21 +186,21 @@
         "summary": {
           "count": 50000,
           "rate": 50000,
-          "wall_ns": 6001021709,
+          "wall_ns": 4627284500,
           "ok": 500,
-          "fail": 40107,
-          "unknown": 9393,
-          "generator_cores": 0.8182340004929317,
-          "send_lag_p99_ns": 20391917,
-          "send_lag_max_ns": 46177167
+          "fail": 49500,
+          "unknown": 0,
+          "generator_cores": 0.759819717158087,
+          "send_lag_p99_ns": 1338750,
+          "send_lag_max_ns": 3954667
         },
         "ops": {
           "total": 50000,
           "ok": 500,
-          "fail": 40107,
-          "unknown": 9393,
+          "fail": 49500,
+          "unknown": 0,
           "unknown_happened": 0,
-          "unknown_not_happened": 9393
+          "unknown_not_happened": 0
         },
         "verdict": {
           "money-conservation": {
@@ -233,18 +233,18 @@
           }
         },
         "counters": {
-          "attempts": 41626,
+          "attempts": 50000,
           "conflicts": 0,
           "exhausted": 0,
-          "stranded": 99,
+          "stranded": 38,
           "read_to_write_ns": 0,
           "writes": 0
         },
         "pool": {
-          "acquires": 40799,
-          "acquire_ns": 1179073442806,
-          "waited_acquires": 40671,
-          "canceled": 834
+          "acquires": 50005,
+          "acquire_ns": 944106737565,
+          "waited_acquires": 49908,
+          "canceled": 0
         },
         "retry_rate": 0,
         "left_over_units": 0
@@ -267,13 +267,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500261750,
+          "wall_ns": 2499917750,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.31796230934621145,
-          "send_lag_p99_ns": 254125,
-          "send_lag_max_ns": 4479041
+          "generator_cores": 0.35462526717129,
+          "send_lag_p99_ns": 542208,
+          "send_lag_max_ns": 21507208
         },
         "ops": {
           "total": 5000,
@@ -314,20 +314,20 @@
           }
         },
         "counters": {
-          "attempts": 14001,
-          "conflicts": 9633,
-          "exhausted": 632,
+          "attempts": 14121,
+          "conflicts": 9755,
+          "exhausted": 634,
           "stranded": 0,
-          "read_to_write_ns": 1965009,
-          "writes": 10133
+          "read_to_write_ns": 677179,
+          "writes": 10255
         },
         "pool": {
-          "acquires": 14004,
-          "acquire_ns": 284353312333,
-          "waited_acquires": 12569,
+          "acquires": 14125,
+          "acquire_ns": 180913099952,
+          "waited_acquires": 11746,
           "canceled": 0
         },
-        "retry_rate": 0.6880222841225627,
+        "retry_rate": 0.6908150980808725,
         "left_over_units": 0
       },
       {
@@ -346,13 +346,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500146917,
+          "wall_ns": 2499911208,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.30211464568903973,
-          "send_lag_p99_ns": 247083,
-          "send_lag_max_ns": 6662083
+          "generator_cores": 0.34868958433822905,
+          "send_lag_p99_ns": 179083,
+          "send_lag_max_ns": 1707458
         },
         "ops": {
           "total": 5000,
@@ -393,20 +393,20 @@
           }
         },
         "counters": {
-          "attempts": 14125,
-          "conflicts": 9773,
-          "exhausted": 648,
+          "attempts": 13756,
+          "conflicts": 9350,
+          "exhausted": 594,
           "stranded": 0,
-          "read_to_write_ns": 976828,
-          "writes": 10273
+          "read_to_write_ns": 573724,
+          "writes": 9850
         },
         "pool": {
-          "acquires": 14129,
-          "acquire_ns": 261219042037,
-          "waited_acquires": 12423,
+          "acquires": 13759,
+          "acquire_ns": 146968798586,
+          "waited_acquires": 11006,
           "canceled": 0
         },
-        "retry_rate": 0.6918938053097345,
+        "retry_rate": 0.6797034021517883,
         "left_over_units": 0
       },
       {
@@ -425,21 +425,21 @@
         "summary": {
           "count": 50000,
           "rate": 50000,
-          "wall_ns": 6003809666,
+          "wall_ns": 4212040708,
           "ok": 500,
-          "fail": 43030,
-          "unknown": 6470,
-          "generator_cores": 0.929102738147995,
-          "send_lag_p99_ns": 38095291,
-          "send_lag_max_ns": 56036208
+          "fail": 49500,
+          "unknown": 0,
+          "generator_cores": 0.8261724520825785,
+          "send_lag_p99_ns": 4057583,
+          "send_lag_max_ns": 9219750
         },
         "ops": {
           "total": 50000,
           "ok": 500,
-          "fail": 43030,
-          "unknown": 6470,
+          "fail": 49500,
+          "unknown": 0,
           "unknown_happened": 0,
-          "unknown_not_happened": 6470
+          "unknown_not_happened": 0
         },
         "verdict": {
           "money-conservation": {
@@ -472,20 +472,20 @@
           }
         },
         "counters": {
-          "attempts": 53354,
-          "conflicts": 9916,
-          "exhausted": 660,
+          "attempts": 58574,
+          "conflicts": 9198,
+          "exhausted": 624,
           "stranded": 0,
-          "read_to_write_ns": 1185604,
-          "writes": 10416
+          "read_to_write_ns": 666771,
+          "writes": 9698
         },
         "pool": {
-          "acquires": 52939,
-          "acquire_ns": 1110356549152,
-          "waited_acquires": 52851,
-          "canceled": 422
+          "acquires": 58579,
+          "acquire_ns": 759659763284,
+          "waited_acquires": 58314,
+          "canceled": 0
         },
-        "retry_rate": 0.18585298196948682,
+        "retry_rate": 0.15703213029671867,
         "left_over_units": 0
       }
     ],
@@ -506,13 +506,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500151500,
+          "wall_ns": 2500045375,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.38306358634666743,
-          "send_lag_p99_ns": 21806667,
-          "send_lag_max_ns": 47735917
+          "generator_cores": 0.34722529786084383,
+          "send_lag_p99_ns": 9898209,
+          "send_lag_max_ns": 30723250
         },
         "ops": {
           "total": 5000,
@@ -553,20 +553,20 @@
           }
         },
         "counters": {
-          "attempts": 7995,
-          "conflicts": 3081,
-          "exhausted": 86,
+          "attempts": 8132,
+          "conflicts": 3190,
+          "exhausted": 58,
           "stranded": 0,
-          "read_to_write_ns": 484633,
-          "writes": 3581
+          "read_to_write_ns": 253107,
+          "writes": 3690
         },
         "pool": {
-          "acquires": 7999,
-          "acquire_ns": 145433419920,
-          "waited_acquires": 4730,
+          "acquires": 8136,
+          "acquire_ns": 76474842102,
+          "waited_acquires": 4194,
           "canceled": 0
         },
-        "retry_rate": 0.3853658536585366,
+        "retry_rate": 0.39227742252828335,
         "left_over_units": 0
       },
       {
@@ -585,13 +585,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500124250,
+          "wall_ns": 2500008750,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.3381451941838491,
-          "send_lag_p99_ns": 1286625,
-          "send_lag_max_ns": 21634500
+          "generator_cores": 0.4195161316935391,
+          "send_lag_p99_ns": 166208,
+          "send_lag_max_ns": 2164916
         },
         "ops": {
           "total": 5000,
@@ -632,20 +632,20 @@
           }
         },
         "counters": {
-          "attempts": 7998,
-          "conflicts": 3062,
-          "exhausted": 64,
+          "attempts": 8049,
+          "conflicts": 3112,
+          "exhausted": 63,
           "stranded": 0,
-          "read_to_write_ns": 460958,
-          "writes": 3562
+          "read_to_write_ns": 231752,
+          "writes": 3612
         },
         "pool": {
-          "acquires": 8001,
-          "acquire_ns": 123730969359,
-          "waited_acquires": 4477,
+          "acquires": 8052,
+          "acquire_ns": 67848700298,
+          "waited_acquires": 3984,
           "canceled": 0
         },
-        "retry_rate": 0.38284571142785695,
+        "retry_rate": 0.3866318797366132,
         "left_over_units": 0
       },
       {
@@ -664,13 +664,13 @@
         "summary": {
           "count": 50000,
           "rate": 50000,
-          "wall_ns": 5824217083,
+          "wall_ns": 2971266000,
           "ok": 500,
           "fail": 49500,
           "unknown": 0,
-          "generator_cores": 1.0024286383557521,
-          "send_lag_p99_ns": 7587000,
-          "send_lag_max_ns": 22380416
+          "generator_cores": 1.021124665378327,
+          "send_lag_p99_ns": 7248500,
+          "send_lag_max_ns": 13662500
         },
         "ops": {
           "total": 50000,
@@ -711,20 +711,20 @@
           }
         },
         "counters": {
-          "attempts": 53103,
-          "conflicts": 3195,
-          "exhausted": 92,
+          "attempts": 53177,
+          "conflicts": 3287,
+          "exhausted": 110,
           "stranded": 0,
-          "read_to_write_ns": 663499,
-          "writes": 3695
+          "read_to_write_ns": 316161,
+          "writes": 3787
         },
         "pool": {
-          "acquires": 53109,
-          "acquire_ns": 1126407374053,
-          "waited_acquires": 52925,
+          "acquires": 53180,
+          "acquire_ns": 546516355975,
+          "waited_acquires": 52738,
           "canceled": 0
         },
-        "retry_rate": 0.06016609231116886,
+        "retry_rate": 0.061812437708031666,
         "left_over_units": 0
       }
     ],
@@ -745,13 +745,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500240125,
+          "wall_ns": 2499922500,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.28878586211794355,
-          "send_lag_p99_ns": 1855125,
-          "send_lag_max_ns": 11191917
+          "generator_cores": 0.37378358729120603,
+          "send_lag_p99_ns": 165042,
+          "send_lag_max_ns": 488708
         },
         "ops": {
           "total": 5000,
@@ -801,8 +801,8 @@
         },
         "pool": {
           "acquires": 5004,
-          "acquire_ns": 105987510540,
-          "waited_acquires": 1185,
+          "acquire_ns": 8456732,
+          "waited_acquires": 19,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -824,13 +824,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500269209,
+          "wall_ns": 2499895375,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.32027031213981566,
-          "send_lag_p99_ns": 332250,
-          "send_lag_max_ns": 5438292
+          "generator_cores": 0.35721694952933786,
+          "send_lag_p99_ns": 44592416,
+          "send_lag_max_ns": 63658083
         },
         "ops": {
           "total": 5000,
@@ -879,9 +879,9 @@
           "writes": 0
         },
         "pool": {
-          "acquires": 5003,
-          "acquire_ns": 81199992930,
-          "waited_acquires": 967,
+          "acquires": 5006,
+          "acquire_ns": 17986233276,
+          "waited_acquires": 674,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -903,21 +903,21 @@
         "summary": {
           "count": 50000,
           "rate": 50000,
-          "wall_ns": 6000964542,
+          "wall_ns": 6000088500,
           "ok": 500,
-          "fail": 24651,
-          "unknown": 24849,
-          "generator_cores": 0.8689129828222871,
-          "send_lag_p99_ns": 3996208,
-          "send_lag_max_ns": 12663875
+          "fail": 41126,
+          "unknown": 8374,
+          "generator_cores": 0.677318009559359,
+          "send_lag_p99_ns": 38536208,
+          "send_lag_max_ns": 45873041
         },
         "ops": {
           "total": 50000,
           "ok": 500,
-          "fail": 24651,
-          "unknown": 24849,
+          "fail": 41126,
+          "unknown": 8374,
           "unknown_happened": 0,
-          "unknown_not_happened": 24849
+          "unknown_not_happened": 8374
         },
         "verdict": {
           "money-conservation": {
@@ -950,7 +950,7 @@
           }
         },
         "counters": {
-          "attempts": 28263,
+          "attempts": 43207,
           "conflicts": 0,
           "exhausted": 0,
           "stranded": 0,
@@ -958,10 +958,10 @@
           "writes": 0
         },
         "pool": {
-          "acquires": 25219,
-          "acquire_ns": 1191974110363,
-          "waited_acquires": 25175,
-          "canceled": 3051
+          "acquires": 41696,
+          "acquire_ns": 1266808947402,
+          "waited_acquires": 41650,
+          "canceled": 1518
         },
         "retry_rate": 0,
         "left_over_units": 0
@@ -984,13 +984,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2499923625,
+          "wall_ns": 2499905083,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.28950684443409747,
-          "send_lag_p99_ns": 8385834,
-          "send_lag_max_ns": 20989000
+          "generator_cores": 0.2945351825583692,
+          "send_lag_p99_ns": 163500,
+          "send_lag_max_ns": 2170125
         },
         "ops": {
           "total": 5000,
@@ -1040,8 +1040,8 @@
         },
         "pool": {
           "acquires": 504,
-          "acquire_ns": 10911872,
-          "waited_acquires": 12,
+          "acquire_ns": 26203453,
+          "waited_acquires": 34,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -1063,13 +1063,13 @@
         "summary": {
           "count": 5000,
           "rate": 2000,
-          "wall_ns": 2500632250,
+          "wall_ns": 2499901416,
           "ok": 500,
           "fail": 4500,
           "unknown": 0,
-          "generator_cores": 0.4159795987594737,
-          "send_lag_p99_ns": 72132708,
-          "send_lag_max_ns": 177095791
+          "generator_cores": 0.29198711410306266,
+          "send_lag_p99_ns": 154041,
+          "send_lag_max_ns": 10545916
         },
         "ops": {
           "total": 5000,
@@ -1118,9 +1118,9 @@
           "writes": 0
         },
         "pool": {
-          "acquires": 503,
-          "acquire_ns": 77679876,
-          "waited_acquires": 42,
+          "acquires": 504,
+          "acquire_ns": 72469564,
+          "waited_acquires": 29,
           "canceled": 0
         },
         "retry_rate": 0,
@@ -1142,13 +1142,13 @@
         "summary": {
           "count": 50000,
           "rate": 50000,
-          "wall_ns": 3542801750,
+          "wall_ns": 1716282750,
           "ok": 500,
           "fail": 49500,
           "unknown": 0,
-          "generator_cores": 1.4296430783912761,
-          "send_lag_p99_ns": 27945917,
-          "send_lag_max_ns": 43825917
+          "generator_cores": 1.4685208483275847,
+          "send_lag_p99_ns": 4880208,
+          "send_lag_max_ns": 9486542
         },
         "ops": {
           "total": 50000,
@@ -1197,9 +1197,9 @@
           "writes": 0
         },
         "pool": {
-          "acquires": 504,
-          "acquire_ns": 5672951418,
-          "waited_acquires": 454,
+          "acquires": 503,
+          "acquire_ns": 1922390022,
+          "waited_acquires": 367,
           "canceled": 0
         },
         "retry_rate": 0,

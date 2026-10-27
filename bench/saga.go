@@ -215,6 +215,11 @@ type SagaRun struct {
 	// restarts over the run, which is how an injected crash shows up.
 	Stats    SagaStats      `json:"stats"`
 	Restarts map[string]int `json:"restarts"`
+	// Crashes and Absorbed are read from the services' logs since the run
+	// started; unlike the counters in Stats, they survive the restarts the
+	// run caused.
+	Crashes  []Crash        `json:"crashes"`
+	Absorbed map[string]int `json:"duplicates_absorbed"`
 	History  []history.Op   `json:"-"`
 	Report   checker.Report `json:"-"`
 	State    checker.State  `json:"-"`
@@ -247,6 +252,7 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	if err != nil {
 		return r, err
 	}
+	started := time.Now()
 	if r.Summary, r.History, err = record(ctx, cfg, Generator{}, nil, runDir); err != nil {
 		return r, err
 	}
@@ -265,6 +271,9 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	r.Restarts = map[string]int{}
 	for name, n := range restartsAfter {
 		r.Restarts[name] = n - restartsBefore[name]
+	}
+	if r.Crashes, r.Absorbed, err = readLogs(ctx, started); err != nil {
+		return r, err
 	}
 	r.State, err = snapshot.Read(ctx, s.h.pg, s.h.rdb, snapshot.Options{
 		TTLElapsed: true,
@@ -347,4 +356,64 @@ func restarts(ctx context.Context) (map[string]int, error) {
 		}
 	}
 	return n, nil
+}
+
+// Crash is one injected crash as the dying process logged it.
+type Crash struct {
+	Service string    `json:"service"`
+	Point   string    `json:"point"`
+	Key     string    `json:"key"`
+	At      time.Time `json:"at"`
+}
+
+func readLogs(ctx context.Context, since time.Time) ([]Crash, map[string]int, error) {
+	var crashes []Crash
+	absorbed := map[string]int{}
+	for _, svc := range []string{"inventory", "order"} {
+		out, err := exec.CommandContext(ctx, "docker", "logs", "--timestamps",
+			"--since", since.UTC().Format(time.RFC3339Nano), "no-oversell-"+svc+"-1").CombinedOutput()
+		if err != nil {
+			return nil, nil, fmt.Errorf("logs %s: %v: %s", svc, err, out)
+		}
+		for _, line := range strings.Split(string(out), "\n") {
+			switch {
+			case strings.Contains(line, "duplicate delivery absorbed"):
+				absorbed[svc]++
+			case strings.Contains(line, "crash point hit"):
+				c := Crash{Service: svc, Point: logField(line, "point"), Key: logField(line, "key")}
+				ts, _, _ := strings.Cut(line, " ")
+				c.At, _ = time.Parse(time.RFC3339Nano, ts)
+				crashes = append(crashes, c)
+			}
+		}
+	}
+	return crashes, absorbed, nil
+}
+
+func logField(line, name string) string {
+	_, rest, ok := strings.Cut(line, " "+name+"=")
+	if !ok {
+		return ""
+	}
+	v, _, _ := strings.Cut(rest, " ")
+	return v
+}
+
+// Command is the outbox row that started a purchase's saga, and where the
+// purchase ended up.
+type Command struct {
+	Created   time.Time  `json:"created"`
+	Published *time.Time `json:"published"`
+	Status    string     `json:"status"`
+}
+
+// ReserveCommand reads the order service's outbox row for key's Reserve
+// command and the order's status.
+func (s *Saga) ReserveCommand(ctx context.Context, key string) (Command, error) {
+	var c Command
+	err := s.orders.QueryRow(ctx, `
+		SELECT x.created_at, x.published_at, o.status
+		FROM outbox x JOIN orders o ON o.idempotency_key = x.key
+		WHERE x.key = $1 AND x.payload->>'kind' = 'reserve'`, key).Scan(&c.Created, &c.Published, &c.Status)
+	return c, err
 }

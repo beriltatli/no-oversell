@@ -26,21 +26,21 @@
     "summary": {
       "count": 2000,
       "rate": 500,
-      "wall_ns": 5998792708,
-      "ok": 517,
+      "wall_ns": 5998822375,
+      "ok": 516,
       "fail": 0,
-      "unknown": 1483,
-      "generator_cores": 0.13687470795665307,
-      "send_lag_p99_ns": 4686875,
-      "send_lag_max_ns": 16980333
+      "unknown": 1484,
+      "generator_cores": 0.15544267553012853,
+      "send_lag_p99_ns": 623792,
+      "send_lag_max_ns": 10942875
     },
     "ops": {
       "total": 2000,
-      "ok": 517,
+      "ok": 516,
       "fail": 0,
-      "unknown": 1483,
+      "unknown": 1484,
       "unknown_happened": 0,
-      "unknown_not_happened": 1483
+      "unknown_not_happened": 1484
     },
     "verdict": {
       "money-conservation": {
@@ -76,10 +76,18 @@
       "attempts": 2000,
       "conflicts": 0,
       "exhausted": 0,
-      "stranded": 0
+      "stranded": 0,
+      "read_to_write_ns": 0,
+      "writes": 0
+    },
+    "pool": {
+      "acquires": 551,
+      "acquire_ns": 1700164533,
+      "waited_acquires": 1,
+      "canceled": 1483
     }
   },
   "stall": "docker pause of postgres for 6s starting 1s into the run",
   "strategy": "redis",
-  "units_missing": 1483
+  "units_missing": 1484
 }

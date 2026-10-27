@@ -52,7 +52,7 @@ func (s *Reservations) Handle(ctx context.Context, m bus.Message) error {
 		return err
 	}
 	if seen {
-		s.Duplicates.Add(1)
+		s.absorbed(m)
 		return nil
 	}
 	switch msg.Kind {
@@ -67,10 +67,17 @@ func (s *Reservations) Handle(ctx context.Context, m bus.Message) error {
 		return nil
 	}
 	if errors.Is(err, errAlreadyApplied) {
-		s.Duplicates.Add(1)
+		s.absorbed(m)
 		return nil
 	}
 	return err
+}
+
+// absorbed counts and logs a delivery recognised as already applied. The log
+// line outlives a crash; the counter does not.
+func (s *Reservations) absorbed(m bus.Message) {
+	s.Duplicates.Add(1)
+	slog.Info("duplicate delivery absorbed", "consumer", inventoryConsumer, "message_id", m.ID, "key", m.Key)
 }
 
 func (s *Reservations) reserve(ctx context.Context, messageID string, msg Message) error {
@@ -99,7 +106,7 @@ func (s *Reservations) reserve(ctx context.Context, messageID string, msg Messag
 	var reason string
 	switch {
 	case err == nil:
-		s.Crash.Hit("inventory.reserve")
+		s.Crash.Hit("inventory.reserve", "key", msg.IdempotencyKey)
 		return nil
 	case errors.Is(err, inventory.ErrSoldOut):
 		reason = "sold_out"
@@ -151,7 +158,7 @@ func (s *Reservations) confirm(ctx context.Context, messageID string, msg Messag
 		return outbox.Enqueue(ctx, tx, InventoryEvents, msg.IdempotencyKey, reply)
 	})
 	if err == nil {
-		s.Crash.Hit("inventory.confirm")
+		s.Crash.Hit("inventory.confirm", "key", msg.IdempotencyKey)
 	}
 	return err
 }

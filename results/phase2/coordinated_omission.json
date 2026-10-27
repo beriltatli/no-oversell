@@ -9,10 +9,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1115000,
-      "p95_ns": 9235708,
-      "p99_ns": 24718292,
-      "max_ns": 1100439292,
+      "p50_ns": 1094917,
+      "p95_ns": 5443708,
+      "p99_ns": 15018334,
+      "max_ns": 1098981542,
       "latency_samples": 4500
     },
     "run": {
@@ -31,13 +31,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999578750,
+        "wall_ns": 9998916167,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.13341572013721079,
-        "send_lag_p99_ns": 50083,
-        "send_lag_max_ns": 1098584
+        "generator_cores": 0.12188751057062441,
+        "send_lag_p99_ns": 37083,
+        "send_lag_max_ns": 646167
       },
       "ops": {
         "total": 5000,
@@ -81,7 +81,15 @@
         "attempts": 5000,
         "conflicts": 0,
         "exhausted": 0,
-        "stranded": 0
+        "stranded": 0,
+        "read_to_write_ns": 0,
+        "writes": 0
+      },
+      "pool": {
+        "acquires": 5010,
+        "acquire_ns": 1229304,
+        "waited_acquires": 0,
+        "canceled": 0
       }
     },
     "users": 16
@@ -98,9 +106,9 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "host_noise": {
-    "cores": 0.645,
-    "top_process": "WindowServer",
-    "top_process_cores": 0.221
+    "cores": 1.015,
+    "top_process": "spotlightknowledged",
+    "top_process_cores": 0.97
   },
   "open_loop": {
     "latency": {
@@ -112,10 +120,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1347083,
-      "p95_ns": 911230875,
-      "p99_ns": 1134156542,
-      "max_ns": 1247857833,
+      "p50_ns": 1337625,
+      "p95_ns": 728181625,
+      "p99_ns": 1008121709,
+      "max_ns": 1201031209,
       "latency_samples": 4500
     },
     "run": {
@@ -134,13 +142,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999558667,
+        "wall_ns": 9999517792,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.15873710559230222,
-        "send_lag_p99_ns": 1504417,
-        "send_lag_max_ns": 21771417
+        "generator_cores": 0.15035325015400502,
+        "send_lag_p99_ns": 485375,
+        "send_lag_max_ns": 1543084
       },
       "ops": {
         "total": 5000,
@@ -184,7 +192,15 @@
         "attempts": 5000,
         "conflicts": 0,
         "exhausted": 0,
-        "stranded": 0
+        "stranded": 0,
+        "read_to_write_ns": 0,
+        "writes": 0
+      },
+      "pool": {
+        "acquires": 5010,
+        "acquire_ns": 221543795106,
+        "waited_acquires": 632,
+        "canceled": 0
       }
     }
   },

@@ -93,7 +93,7 @@ func (o *Orders) Create(ctx context.Context, key, sku string) (Status, string, e
 	}
 	// The order and its Reserve command are committed; nobody has been
 	// told. A crash here is the case the outbox is for.
-	o.Crash.Hit("order.create")
+	o.Crash.Hit("order.create", "key", key)
 	return o.Status(ctx, key)
 }
 
@@ -185,7 +185,7 @@ func (o *Orders) Handle(ctx context.Context, m bus.Message) error {
 		return err
 	}
 	if seen {
-		o.Duplicates.Add(1)
+		o.absorbed(m)
 		return nil
 	}
 	var from, to Status
@@ -222,7 +222,7 @@ func (o *Orders) Handle(ctx context.Context, m bus.Message) error {
 		return err
 	}
 	if !first {
-		o.Duplicates.Add(1)
+		o.absorbed(m)
 		return nil
 	}
 	if _, err := advance(ctx, tx, msg.IdempotencyKey, from, to, msg.Reason, price); err != nil {
@@ -231,9 +231,16 @@ func (o *Orders) Handle(ctx context.Context, m bus.Message) error {
 	if err := tx.Commit(ctx); err != nil {
 		return err
 	}
-	o.Crash.Hit("order.event")
+	o.Crash.Hit("order.event", "key", msg.IdempotencyKey)
 	o.settled(msg.IdempotencyKey, to)
 	return nil
+}
+
+// absorbed counts and logs a delivery recognised as already applied. The log
+// line outlives a crash; the counter does not.
+func (o *Orders) absorbed(m bus.Message) {
+	o.Duplicates.Add(1)
+	slog.Info("duplicate delivery absorbed", "consumer", ordersConsumer, "message_id", m.ID, "key", m.Key)
 }
 
 func (o *Orders) settled(key string, to Status) {
@@ -357,7 +364,7 @@ func (o *Orders) pay(ctx context.Context, j payJob) error {
 		if err := o.step(ctx, j.key, Charging, Paid, "", &Message{Kind: Confirm, IdempotencyKey: j.key}); err != nil {
 			return err
 		}
-		o.Crash.Hit("order.paid")
+		o.Crash.Hit("order.paid", "key", j.key)
 		return nil
 	case Refunding:
 		if _, err := o.Provider.Refund(ctx, j.key, j.price); err != nil {

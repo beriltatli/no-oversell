@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/beriltatli/no-oversell/bench"
-	"github.com/beriltatli/no-oversell/checker"
 	"github.com/beriltatli/no-oversell/loadgen"
 )
 
@@ -46,14 +45,13 @@ func useSaga(t *testing.T) *bench.Saga {
 	return s
 }
 
-func runSaga(t *testing.T, s *bench.Saga, strategy string, f bench.Faults, prefix string) bench.SagaRun {
+func runSaga(t *testing.T, s *bench.Saga, strategy string, f bench.Faults, cfg loadgen.Config) bench.SagaRun {
 	t.Helper()
 	ctx := context.Background()
 	if err := s.Use(ctx, strategy, f); err != nil {
 		t.Fatal(err)
 	}
-	cfg := sagaLoad(s, prefix)
-	r, err := s.Execute(ctx, strategy, f, flashSale(), cfg, fmt.Sprintf("%s/%s", t.Name(), prefix))
+	r, err := s.Execute(ctx, strategy, f, flashSale(), cfg, fmt.Sprintf("%s/%s", t.Name(), cfg.KeyPrefix))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,18 +64,33 @@ func runSaga(t *testing.T, s *bench.Saga, strategy string, f bench.Faults, prefi
 // Every correct strategy keeps every invariant through the whole saga, and
 // the naive one is still caught: the bus spreads purchases over eight
 // partitions, consumed concurrently, so they still race on the stock row.
+// Through the saga its lost update can go either way: a lost decrement
+// oversells, a lost release (an expiry's increment overwritten by a claim
+// computed from an older read) makes units vanish.
+//
+// Naive gets a burst instead of the steady load. At 100/s two claims rarely
+// overlap: in one run of five there was no lost update at all (no two
+// reservations shared a stock version, every unit accounted for) and the
+// checker rightly passed it. A burst queues on the bus and keeps all eight
+// partitions claiming at once, which is the flash sale, and makes the race
+// certain.
 func TestSagaKeepsInvariantsWithEveryStrategy(t *testing.T) {
 	s := useSaga(t)
 	results := map[string]bench.SagaRun{}
 	for _, strategy := range []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "buckets"} {
 		t.Run(strategy, func(t *testing.T) {
-			r := runSaga(t, s, strategy, sagaBaseline, "saga-"+strategy)
+			cfg := sagaLoad(s, "saga-"+strategy)
+			if strategy == "naive" {
+				cfg.Rate = 1000
+			}
+			r := runSaga(t, s, strategy, sagaBaseline, cfg)
 			results[strategy] = r
 			got := failing(r.Report)
 			if strategy == "naive" {
-				if !slices.Contains(got, checker.NoOversell) {
-					t.Errorf("naive passed no-oversell through the saga; failing %v", got)
+				if r.Report.Passed() {
+					t.Errorf("the checker passed the naive strategy through the saga")
 				}
+				t.Logf("naive caught by %v\n%s", got, reportText(r.Report))
 				return
 			}
 			if len(got) > 0 {
@@ -103,17 +116,56 @@ func TestCrashAfterCommitIsRecoveredByTheOutbox(t *testing.T) {
 	f := sagaBaseline
 	f.OrderCrash = "order.create=0.002,order.paid=0.002"
 	f.InventoryCrash = "inventory.reserve=0.002,inventory.confirm=0.002"
-	r := runSaga(t, s, "pessimistic", f, "crash")
-	if r.Restarts["order"] == 0 || r.Restarts["inventory"] == 0 {
-		t.Errorf("no crash happened (restarts %v): the scenario showed nothing", r.Restarts)
+	r := runSaga(t, s, "pessimistic", f, sagaLoad(s, "crash"))
+
+	// For every order whose service died right after committing it, the
+	// Reserve command it committed with it went out after the death, from
+	// the restarted relay, and the purchase ran to its end.
+	ctx := context.Background()
+	var created, inventoryCrashes int
+	recovered := map[string]bench.Command{}
+	for _, c := range r.Crashes {
+		t.Logf("crash: %s at %s, key %s, %s", c.Service, c.Point, c.Key, c.At.UTC().Format(time.StampMilli))
+		switch c.Point {
+		case "order.create":
+			created++
+			cmd, err := s.ReserveCommand(ctx, c.Key)
+			if err != nil {
+				t.Fatalf("%s: %v", c.Key, err)
+			}
+			recovered[c.Key] = cmd
+			switch {
+			case cmd.Published == nil:
+				t.Errorf("%s: Reserve committed at %s never published", c.Key, cmd.Created.UTC().Format(time.StampMilli))
+			case cmd.Published.Before(c.At):
+				t.Logf("%s: published before the crash (the relay won the race), %s", c.Key, cmd.Published.UTC().Format(time.StampMilli))
+			default:
+				t.Logf("%s: committed %s, process died %s, published %s by its successor, order %s", c.Key,
+					cmd.Created.UTC().Format(time.StampMilli), c.At.UTC().Format(time.StampMilli), cmd.Published.UTC().Format(time.StampMilli), cmd.Status)
+			}
+			if !slices.Contains([]string{"confirmed", "rejected", "compensated"}, cmd.Status) {
+				t.Errorf("%s: order stuck in %s", c.Key, cmd.Status)
+			}
+		case "inventory.reserve", "inventory.confirm":
+			inventoryCrashes++
+		}
+	}
+	if created == 0 || inventoryCrashes == 0 {
+		t.Errorf("crashes %v: the scenario did not exercise both services", r.Crashes)
+	}
+	// Inventory died after committing and before acknowledging, so at least
+	// the message it was handling came back and was recognised.
+	if r.Absorbed["inventory"] < inventoryCrashes {
+		t.Errorf("inventory absorbed %d redeliveries after %d crashes", r.Absorbed["inventory"], inventoryCrashes)
 	}
 	if got := failing(r.Report); len(got) > 0 {
 		t.Errorf("failing %v\n%s", got, reportText(r.Report))
 	}
 	writeResult(t, "phase3/crash_after_commit.json", map[string]any{
-		"environment": environment(t),
-		"stock":       flashSale(),
-		"run":         r,
+		"environment":         environment(t),
+		"stock":               flashSale(),
+		"run":                 r,
+		"recovered_by_outbox": recovered,
 	})
 }
 
@@ -124,7 +176,7 @@ func TestDuplicateDeliveryIsAbsorbed(t *testing.T) {
 	s := useSaga(t)
 	f := sagaBaseline
 	f.DuplicatePublish = true
-	r := runSaga(t, s, "pessimistic", f, "duplicates")
+	r := runSaga(t, s, "pessimistic", f, sagaLoad(s, "duplicates"))
 	inv, ord := r.Stats.Inventory, r.Stats.Order
 	if ord["published_duplicates"] == 0 || inv["published_duplicates"] == 0 {
 		t.Fatalf("nothing was duplicated: inventory %v, order %v", inv, ord)
@@ -134,6 +186,9 @@ func TestDuplicateDeliveryIsAbsorbed(t *testing.T) {
 	}
 	if ord["duplicates_absorbed"] != inv["published_duplicates"] {
 		t.Errorf("order absorbed %d duplicates, inventory published %d", ord["duplicates_absorbed"], inv["published_duplicates"])
+	}
+	if r.Absorbed["inventory"] != int(inv["duplicates_absorbed"]) || r.Absorbed["order"] != int(ord["duplicates_absorbed"]) {
+		t.Errorf("logged absorptions %v disagree with the counters", r.Absorbed)
 	}
 	if got := failing(r.Report); len(got) > 0 {
 		t.Errorf("failing %v\n%s", got, reportText(r.Report))

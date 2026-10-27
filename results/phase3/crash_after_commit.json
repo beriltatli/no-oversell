@@ -10,6 +10,18 @@
     "inventory_pool_max_conns": "32",
     "generator": "on the host, outside Docker, same machine"
   },
+  "recovered_by_outbox": {
+    "crash000817": {
+      "created": "2026-10-27T17:18:46.61149+03:00",
+      "published": "2026-10-27T17:18:46.910715+03:00",
+      "status": "rejected"
+    },
+    "crash001190": {
+      "created": "2026-10-27T17:18:50.343253+03:00",
+      "published": "2026-10-27T17:18:50.848009+03:00",
+      "status": "rejected"
+    }
+  },
   "run": {
     "strategy": "pessimistic",
     "faults": {
@@ -32,21 +44,21 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 24710056625,
+      "wall_ns": 19999887750,
       "ok": 500,
-      "fail": 1115,
-      "unknown": 385,
-      "generator_cores": 0.05373014801822616,
-      "send_lag_p99_ns": 3921166,
-      "send_lag_max_ns": 34954875
+      "fail": 1500,
+      "unknown": 0,
+      "generator_cores": 0.03469289471387158,
+      "send_lag_p99_ns": 2288500,
+      "send_lag_max_ns": 18383250
     },
     "ops": {
       "total": 2000,
       "ok": 500,
-      "fail": 1115,
-      "unknown": 385,
+      "fail": 1500,
+      "unknown": 0,
       "unknown_happened": 0,
-      "unknown_not_happened": 385
+      "unknown_not_happened": 0
     },
     "verdict": {
       "money-conservation": {
@@ -80,23 +92,58 @@
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 9,
-        "expired": 0,
-        "published": 1841,
+        "duplicates_absorbed": 5,
+        "expired": 11,
+        "published": 1895,
         "published_duplicates": 0
       },
       "order": {
         "ambiguous_payments": 0,
-        "duplicates_absorbed": 103,
-        "published": 257,
+        "duplicates_absorbed": 0,
+        "published": 810,
         "published_duplicates": 0
       }
     },
     "restarts": {
       "gateway": 0,
-      "inventory": 1,
-      "order": 5,
+      "inventory": 2,
+      "order": 3,
       "payment": 0
+    },
+    "crashes": [
+      {
+        "service": "inventory",
+        "point": "inventory.reserve",
+        "key": "crash000277",
+        "at": "2026-10-27T14:18:41.214728418Z"
+      },
+      {
+        "service": "inventory",
+        "point": "inventory.reserve",
+        "key": "crash000342",
+        "at": "2026-10-27T14:18:42.076296752Z"
+      },
+      {
+        "service": "order",
+        "point": "order.paid",
+        "key": "crash000214",
+        "at": "2026-10-27T14:18:41.813516793Z"
+      },
+      {
+        "service": "order",
+        "point": "order.create",
+        "key": "crash000817",
+        "at": "2026-10-27T14:18:46.611817212Z"
+      },
+      {
+        "service": "order",
+        "point": "order.create",
+        "key": "crash001190",
+        "at": "2026-10-27T14:18:50.343912172Z"
+      }
+    ],
+    "duplicates_absorbed": {
+      "inventory": 6
     }
   },
   "stock": {

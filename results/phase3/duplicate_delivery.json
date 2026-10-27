@@ -31,13 +31,13 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 20001093583,
+      "wall_ns": 20002695084,
       "ok": 500,
       "fail": 1500,
       "unknown": 0,
-      "generator_cores": 0.047716890880965986,
-      "send_lag_p99_ns": 7466625,
-      "send_lag_max_ns": 37744166
+      "generator_cores": 0.03241988128483337,
+      "send_lag_p99_ns": 2141167,
+      "send_lag_max_ns": 2240167
     },
     "ops": {
       "total": 2000,
@@ -79,16 +79,16 @@
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 2523,
-        "expired": 3,
-        "published": 2526,
-        "published_duplicates": 2526
+        "duplicates_absorbed": 2531,
+        "expired": 0,
+        "published": 2531,
+        "published_duplicates": 2531
       },
       "order": {
         "ambiguous_payments": 29,
-        "duplicates_absorbed": 2526,
-        "published": 2523,
-        "published_duplicates": 2523
+        "duplicates_absorbed": 2531,
+        "published": 2531,
+        "published_duplicates": 2531
       }
     },
     "restarts": {
@@ -96,6 +96,11 @@
       "inventory": 0,
       "order": 0,
       "payment": 0
+    },
+    "crashes": null,
+    "duplicates_absorbed": {
+      "inventory": 2531,
+      "order": 2531
     }
   },
   "stock": {
