@@ -76,11 +76,9 @@ type Counters struct {
 	// it: the window in which another commit makes the read stale.
 	ReadToWrite atomic.Int64
 	Writes      atomic.Int64
-	// Conflicts by cause, for SQLSTATE 40001. Snapshot isolation itself
-	// aborts the second writer of a row ("concurrent update"); SSI also
-	// aborts a transaction in a dangerous structure of two rw-antidependencies,
-	// which may be a false positive
-	// (refs/05_ports_grittner_2012_ssi_postgresql.pdf §2.1, §3.3).
+	// Conflicts by cause, for SQLSTATE 40001: the second writer of a row
+	// ("concurrent update"), or SERIALIZABLE's check of reads against
+	// concurrent writes ("read/write dependencies").
 	ConcurrentUpdate atomic.Int64
 	Dependency       atomic.Int64
 }

@@ -27,7 +27,7 @@ type naiveRun struct {
 func TestNaiveOversellIsCaughtInEveryRun(t *testing.T) {
 	useStrategy(t, "naive")
 	// 1000/s, below naive's knee. At 2000/s, its knee, a run sometimes fell
-	// into the collapsed state of a metastable failure: 4727 of 5000 requests
+	// into a collapse it did not leave: 4727 of 5000 requests
 	// timed out, only 274 orders were confirmed, and there was no oversell
 	// to catch (the checker still failed the run, on units created). The
 	// brief's 50,000-in-a-second burst stays as the last run.

@@ -102,28 +102,26 @@ measures.
 ### Addendum, after Phase 3: two open questions measured
 
 *Why does serializable abort three times as often per success as optimistic
-at the same concurrency?* The guess was SSI false positives: every claim
-reads and writes the same row, so every transaction can sit in a dangerous
-structure of two rw-antidependencies, which SSI aborts whether or not a
-cycle exists (refs/05_ports_grittner_2012_ssi_postgresql.pdf §3.3). Measured
-by splitting SQLSTATE 40001 on its message
+at the same concurrency?* The guess was aborts from SERIALIZABLE's own
+dependency check, beyond the write conflicts any isolation level has.
+Measured by splitting SQLSTATE 40001 on the message Postgres gives
 (`results/phase2/serialization-causes/`): at 250, 500 and 1000/s, every one
-of the serialization failures was "concurrent update", snapshot isolation's
-rule that the second writer of a row aborts (§2.1), and none was "read/write
-dependencies". The guess is refuted; the gap is still unexplained. A
-remaining candidate, not measured: SSI's per-transaction bookkeeping making
-each attempt, and so each lock hold, longer.
+of the serialization failures was "could not serialize access due to
+concurrent update", the second writer of the row aborting, and none was
+"due to read/write dependencies". The guess is refuted; the gap is still
+unexplained. A remaining candidate, not measured: SERIALIZABLE's
+per-transaction bookkeeping making each attempt, and so each lock hold,
+longer.
 
-*What were the two stable states at 1000/s?* A metastable failure
-(refs/06_huang_2022_metastable_failures.pdf §3): a vulnerable system
-(§3.5.2) is tipped into overload by a trigger (§3.2), and a sustaining
-effect, here retries and the pool waits they cause lengthening the stale
-window, keeps it there after the trigger has passed (§3.3, Definitions 3
-and 4). The same run measured in the serialization-causes sweep collapsed at
-1000/s without the contention sampler, delivering 412/s: by then inventory
-also ran the saga's relay and expiry loop against the same database, a
-small, constant extra load. The Phase 2 knees were measured without it and
-are re-measured in Phase 5.
+*What were the two stable states at 1000/s?* The self-feeding loop from
+the Q1 answer, seen from outside: once a burst pushes the pool to its 32
+connections, retries and pool waits lengthen the stale window, which makes
+more conflicts, which keeps the pool full, and the run stays collapsed
+after the burst has passed. The same strategy measured in the
+serialization-causes sweep collapsed at 1000/s without the contention
+sampler, delivering 412/s: by then inventory also ran the saga's relay and
+expiry loop against the same database, a small, constant extra load. The
+Phase 2 knees were measured without it and are re-measured in Phase 5.
 
 ## Phase 3: saga, outbox, idempotent consumers, TTL
 
