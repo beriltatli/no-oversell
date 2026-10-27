@@ -97,7 +97,17 @@ func run() error {
 	})
 	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"strategy": strategy.Name(), "counters": counters.Snapshot()})
+		p := pool.Stat()
+		json.NewEncoder(w).Encode(map[string]any{
+			"strategy": strategy.Name(),
+			"counters": counters.Snapshot(),
+			"pool": map[string]int64{
+				"acquires":        p.AcquireCount(),
+				"acquire_ns":      int64(p.AcquireDuration()),
+				"waited_acquires": p.EmptyAcquireCount(),
+				"canceled":        p.CanceledAcquireCount(),
+			},
+		})
 	})
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := pool.Ping(r.Context()); err != nil {

@@ -47,9 +47,13 @@ type rep struct {
 	Summary loadgen.Summary `json:"summary"`
 	// HostNoise is the CPU used outside the experiment while the
 	// repetition ran, from cumulative CPU times sampled on either side.
-	HostNoise bench.HostNoise   `json:"host_noise_during"`
-	Counters  any               `json:"counters,omitempty"`
-	Verdict   map[string]string `json:"verdict,omitempty"`
+	HostNoise bench.HostNoise  `json:"host_noise_during"`
+	Counters  any              `json:"counters,omitempty"`
+	Pool      *bench.PoolStats `json:"pool,omitempty"`
+	// Contention is sampled only with -contention: the sampling queries are
+	// load on the database being measured.
+	Contention *bench.Contention `json:"contention,omitempty"`
+	Verdict    map[string]string `json:"verdict,omitempty"`
 }
 
 type point struct {
@@ -101,12 +105,13 @@ func main() {
 	reps := flag.Int("reps", 3, "repetitions per point")
 	buckets := flag.Int("buckets", 8, "buckets for the buckets strategy")
 	allowNoise := flag.Bool("allow-noisy-host", false, "measure even when other processes use the host's CPU")
+	contention := flag.Bool("contention", false, "sample open transactions and lock waiters in Postgres during each repetition")
 	quietWait := flag.Duration("quiet-wait", 30*time.Minute, "how long to wait for a busy host to quiet down before giving up")
 	dir := flag.String("dir", "phase2/sweep", "directory under results/ for one file per strategy")
 	force := flag.Bool("force", false, "re-measure strategies that already have a result file")
 	flag.Parse()
 
-	s := sweep{rates: parseRates(*rates), duration: *duration, warmup: *warmup, reps: *reps, buckets: *buckets, allowNoise: *allowNoise, quietWait: *quietWait}
+	s := sweep{rates: parseRates(*rates), duration: *duration, warmup: *warmup, reps: *reps, buckets: *buckets, allowNoise: *allowNoise, quietWait: *quietWait, contention: *contention}
 	if err := s.run(strings.Split(*strategies, ","), *dir, *force); err != nil {
 		fmt.Fprintln(os.Stderr, "sweep:", err)
 		os.Exit(1)
@@ -122,6 +127,7 @@ type sweep struct {
 	buckets    int
 	allowNoise bool
 	quietWait  time.Duration
+	contention bool
 }
 
 func (s *sweep) run(strategies []string, dir string, force bool) error {
@@ -240,12 +246,20 @@ func (s *sweep) point(ctx context.Context, strategy string, rate float64) (point
 			if err := s.h.Reset(ctx, stock); err != nil {
 				return p, err
 			}
-			run, err := s.h.Execute(ctx, strategy, cfg, bench.Generator{}, nil, dir)
+			var during func(context.Context) error
+			var c bench.Contention
+			if s.contention {
+				during = s.h.SampleContention(s.warmup, s.duration, 20*time.Millisecond, &c)
+			}
+			run, err := s.h.Execute(ctx, strategy, cfg, bench.Generator{}, during, dir)
 			if err != nil {
 				return p, err
 			}
 			r = rep{Latency: bench.Measure(run.History, s.warmup, s.duration), Summary: run.Summary,
-				Counters: run.Counters, Verdict: map[string]string{}}
+				Counters: run.Counters, Pool: &run.Pool, Verdict: map[string]string{}}
+			if s.contention {
+				r.Contention = &c
+			}
 			for _, res := range run.Report.Results {
 				r.Verdict[res.Invariant] = string(res.Status)
 				if res.Status == checker.Fail {

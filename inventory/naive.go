@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -57,6 +58,7 @@ func (n *Naive) attempt(ctx context.Context, sku string, record RecordFunc) (Cla
 	var available int
 	var version int64
 	err = tx.QueryRow(ctx, `SELECT available, version FROM stock WHERE sku = $1`, sku).Scan(&available, &version)
+	read := time.Now()
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Claim{}, ErrUnknownSKU
 	}
@@ -75,6 +77,7 @@ func (n *Naive) attempt(ctx context.Context, sku string, record RecordFunc) (Cla
 	// (refs/01_warszawski_bailis_2017_acidrain.pdf §4.2.5, Figure 1b).
 	// Under SERIALIZABLE the same UPDATE fails with 40001 instead.
 	claim := Claim{SKU: sku, StockVersion: version + 1}
+	n.counters.observeWindow(read)
 	if _, err := tx.Exec(ctx,
 		`UPDATE stock SET available = $2, version = $3 WHERE sku = $1`,
 		sku, available-1, claim.StockVersion); err != nil {

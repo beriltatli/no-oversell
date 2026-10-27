@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -31,9 +32,20 @@ func (o *Optimistic) Claim(ctx context.Context, sku, idempotencyKey string, reco
 }
 
 func (o *Optimistic) attempt(ctx context.Context, sku string, record RecordFunc) (Claim, error) {
+	// The read shares the write's connection. Read on a connection of its
+	// own, the version went stale while the claim queued for a second one:
+	// at 1500/s the pool wait (10-14 ms) became the read-to-write window and
+	// capped commits at about one per window (results/phase2/contention/).
+	tx, err := o.pool.Begin(ctx)
+	if err != nil {
+		return Claim{}, err
+	}
+	defer tx.Rollback(ctx)
+
 	var available int
 	var version int64
-	err := o.pool.QueryRow(ctx, `SELECT available, version FROM stock WHERE sku = $1`, sku).Scan(&available, &version)
+	err = tx.QueryRow(ctx, `SELECT available, version FROM stock WHERE sku = $1`, sku).Scan(&available, &version)
+	read := time.Now()
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Claim{}, ErrUnknownSKU
 	}
@@ -44,17 +56,13 @@ func (o *Optimistic) attempt(ctx context.Context, sku string, record RecordFunc)
 		return Claim{}, ErrSoldOut
 	}
 
-	tx, err := o.pool.Begin(ctx)
-	if err != nil {
-		return Claim{}, err
-	}
-	defer tx.Rollback(ctx)
 	// The version predicate turns the stale read into a no-op instead of a
 	// lost update: if anyone committed since the read, no row matches.
 	// Under contention this UPDATE first waits for the current holder's row
 	// lock, then finds the version moved: optimism still queues, it just
 	// queues and then loses.
 	claim := Claim{SKU: sku, StockVersion: version + 1}
+	o.counters.observeWindow(read)
 	tag, err := tx.Exec(ctx,
 		`UPDATE stock SET available = $2, version = $3 WHERE sku = $1 AND version = $4`,
 		sku, available-1, claim.StockVersion, version)

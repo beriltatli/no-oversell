@@ -1,0 +1,889 @@
+{
+  "buckets": 8,
+  "busy_host_rule": "a repetition is discarded and repeated if processes outside the experiment used more than 0.5 cores while it ran",
+  "curve": {
+    "strategy": "optimistic",
+    "points": [
+      {
+        "rate": 250,
+        "goodput_per_s": 250,
+        "p50_ns": 1624750,
+        "p95_ns": 3408208,
+        "p99_ns": 36473834,
+        "max_ns": 143432709,
+        "p99_min_ns": 9134292,
+        "p99_max_ns": 76632708,
+        "generator_cores": 0.0931395218319256,
+        "host_noise": {
+          "cores": 0.47071958584521667,
+          "top_process": "claude",
+          "top_process_cores": 0.06864660641210789
+        },
+        "host_noise_during": {
+          "cores": 0.32827665859148847,
+          "top_process": "claude",
+          "top_process_cores": 0.05616532796889893
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1553000,
+              "p95_ns": 3030458,
+              "p99_ns": 9134292,
+              "max_ns": 39201083,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998097750,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.0931395218319256,
+              "send_lag_p99_ns": 553375,
+              "send_lag_max_ns": 9822375
+            },
+            "host_noise_during": {
+              "cores": 0.20240785458690447,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.017432255410627064
+            },
+            "counters": {
+              "attempts": 2044,
+              "conflicts": 44,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 171136861,
+              "writes": 2044
+            },
+            "pool": {
+              "acquires": 4097,
+              "acquire_ns": 796011,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 0.03333333333333333,
+              "max_open_transactions": 3,
+              "mean_lock_waiters": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1624750,
+              "p95_ns": 3408208,
+              "p99_ns": 76632708,
+              "max_ns": 169059708,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7997384708,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.09138687542052402,
+              "send_lag_p99_ns": 820542,
+              "send_lag_max_ns": 8946917
+            },
+            "host_noise_during": {
+              "cores": 0.2825036591182063,
+              "top_process": "claude",
+              "top_process_cores": 0.038832118065160896
+            },
+            "counters": {
+              "attempts": 2147,
+              "conflicts": 147,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 193778444,
+              "writes": 2147
+            },
+            "pool": {
+              "acquires": 4303,
+              "acquire_ns": 828469,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 299,
+              "mean_open_transactions": 0.12374581939799331,
+              "max_open_transactions": 12,
+              "mean_lock_waiters": 0.05351170568561873
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1923709,
+              "p95_ns": 4367459,
+              "p99_ns": 36473834,
+              "max_ns": 143432709,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998551125,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.08929679748718242,
+              "send_lag_p99_ns": 1115625,
+              "send_lag_max_ns": 18956709
+            },
+            "host_noise_during": {
+              "cores": 0.32827665859148847,
+              "top_process": "claude",
+              "top_process_cores": 0.05616532796889893
+            },
+            "counters": {
+              "attempts": 2143,
+              "conflicts": 143,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 220448764,
+              "writes": 2143
+            },
+            "pool": {
+              "acquires": 4295,
+              "acquire_ns": 944374,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 0.4166666666666667,
+              "max_open_transactions": 11,
+              "mean_lock_waiters": 0.06
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 1.85 cores, mostly Maps (0.41 cores)",
+            "dir": "sweep/optimistic/250/2",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 500,
+        "goodput_per_s": 500,
+        "p50_ns": 1247958,
+        "p95_ns": 2009958,
+        "p99_ns": 5089375,
+        "max_ns": 107209208,
+        "p99_min_ns": 3822125,
+        "p99_max_ns": 9648208,
+        "generator_cores": 0.16157166472904755,
+        "host_noise": {
+          "cores": 0.34747468294458617,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.13112252198958213
+        },
+        "host_noise_during": {
+          "cores": 0.2847780019261019,
+          "top_process": "Brave Browser Helper (Renderer)",
+          "top_process_cores": 0.09783189862087172
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 499.8333333333333,
+              "ok": 2999,
+              "fail": 1,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1247958,
+              "p95_ns": 2009958,
+              "p99_ns": 3822125,
+              "max_ns": 151649083,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999423042,
+              "ok": 3998,
+              "fail": 2,
+              "unknown": 0,
+              "generator_cores": 0.15479653888768544,
+              "send_lag_p99_ns": 322542,
+              "send_lag_max_ns": 4256667
+            },
+            "host_noise_during": {
+              "cores": 0.20879441941436905,
+              "top_process": "claude",
+              "top_process_cores": 0.017399534943142093
+            },
+            "counters": {
+              "attempts": 4298,
+              "conflicts": 300,
+              "exhausted": 2,
+              "stranded": 0,
+              "read_to_write_ns": 296300566,
+              "writes": 4298
+            },
+            "pool": {
+              "acquires": 8605,
+              "acquire_ns": 1492894,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 0.016666666666666666,
+              "max_open_transactions": 2,
+              "mean_lock_waiters": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1166000,
+              "p95_ns": 1920458,
+              "p99_ns": 5089375,
+              "max_ns": 57113750,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7998970625,
+              "ok": 3999,
+              "fail": 1,
+              "unknown": 0,
+              "generator_cores": 0.16157166472904755,
+              "send_lag_p99_ns": 303833,
+              "send_lag_max_ns": 5677125
+            },
+            "host_noise_during": {
+              "cores": 0.19417294235307236,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.01835465625146188
+            },
+            "counters": {
+              "attempts": 4352,
+              "conflicts": 353,
+              "exhausted": 1,
+              "stranded": 0,
+              "read_to_write_ns": 291412130,
+              "writes": 4352
+            },
+            "pool": {
+              "acquires": 8713,
+              "acquire_ns": 1439079,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 0.05,
+              "max_open_transactions": 3,
+              "mean_lock_waiters": 0.01
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1274416,
+              "p95_ns": 3047541,
+              "p99_ns": 9648208,
+              "max_ns": 107209208,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999054625,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.15900854033735265,
+              "send_lag_p99_ns": 715750,
+              "send_lag_max_ns": 17171625
+            },
+            "host_noise_during": {
+              "cores": 0.2847780019261019,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.09783189862087172
+            },
+            "counters": {
+              "attempts": 4573,
+              "conflicts": 573,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 327884181,
+              "writes": 4573
+            },
+            "pool": {
+              "acquires": 9155,
+              "acquire_ns": 1716714,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 0.92,
+              "max_open_transactions": 9,
+              "mean_lock_waiters": 0.04666666666666667
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 1000,
+        "goodput_per_s": 927.1666666666666,
+        "p50_ns": 871667,
+        "p95_ns": 155921750,
+        "p99_ns": 210625958,
+        "max_ns": 286115125,
+        "p99_min_ns": 134476500,
+        "p99_max_ns": 252308750,
+        "generator_cores": 0.26448684279158585,
+        "host_noise": {
+          "cores": 0.27783175870898225,
+          "top_process": "claude",
+          "top_process_cores": 0.11440131254417078
+        },
+        "host_noise_during": {
+          "cores": 0.23960048372127662,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.021169520675578073
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 792.6666666666666,
+              "ok": 4756,
+              "fail": 1244,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1200083,
+              "p95_ns": 210882125,
+              "p99_ns": 252308750,
+              "max_ns": 322697833,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 7999909375,
+              "ok": 6654,
+              "fail": 1346,
+              "unknown": 0,
+              "generator_cores": 0.23929033571083425,
+              "send_lag_p99_ns": 216292,
+              "send_lag_max_ns": 2063458
+            },
+            "host_noise_during": {
+              "cores": 0.17946488925026294,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.017367569927444804
+            },
+            "counters": {
+              "attempts": 27727,
+              "conflicts": 21073,
+              "exhausted": 1346,
+              "stranded": 0,
+              "read_to_write_ns": 22294451856,
+              "writes": 27727
+            },
+            "pool": {
+              "acquires": 55462,
+              "acquire_ns": 49897783230,
+              "waited_acquires": 33460,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 12.023333333333333,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 10.51
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 927.1666666666666,
+              "ok": 5563,
+              "fail": 437,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 866792,
+              "p95_ns": 155921750,
+              "p99_ns": 210625958,
+              "max_ns": 286115125,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 8008776458,
+              "ok": 7553,
+              "fail": 447,
+              "unknown": 0,
+              "generator_cores": 0.26448684279158585,
+              "send_lag_p99_ns": 313125,
+              "send_lag_max_ns": 7214458
+            },
+            "host_noise_during": {
+              "cores": 0.19059051801581534,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.01451196836947226
+            },
+            "counters": {
+              "attempts": 16083,
+              "conflicts": 8530,
+              "exhausted": 447,
+              "stranded": 0,
+              "read_to_write_ns": 6012432115,
+              "writes": 16083
+            },
+            "pool": {
+              "acquires": 32174,
+              "acquire_ns": 10983727649,
+              "waited_acquires": 10482,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 4.926666666666667,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 4.266666666666667
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 985.5,
+              "ok": 5913,
+              "fail": 87,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 871667,
+              "p95_ns": 22571417,
+              "p99_ns": 134476500,
+              "max_ns": 220123709,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 8038705834,
+              "ok": 7761,
+              "fail": 239,
+              "unknown": 0,
+              "generator_cores": 0.24130090589902783,
+              "send_lag_p99_ns": 584834,
+              "send_lag_max_ns": 7306084
+            },
+            "host_noise_during": {
+              "cores": 0.23960048372127662,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.021169520675578073
+            },
+            "counters": {
+              "attempts": 14910,
+              "conflicts": 7149,
+              "exhausted": 239,
+              "stranded": 0,
+              "read_to_write_ns": 1809032674,
+              "writes": 14910
+            },
+            "pool": {
+              "acquires": 29829,
+              "acquire_ns": 1584601960,
+              "waited_acquires": 3662,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 300,
+              "mean_open_transactions": 1.4033333333333333,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 0.8566666666666667
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 1500,
+        "goodput_per_s": 93.5,
+        "p50_ns": 1261368834,
+        "p95_ns": 1815041834,
+        "p99_ns": 1878483709,
+        "max_ns": 1972395667,
+        "p99_min_ns": 461357083,
+        "p99_max_ns": 2106872000,
+        "generator_cores": 0.2525527397041501,
+        "host_noise": {
+          "cores": 0.38944090999692593,
+          "top_process": "Docker Desktop Helper (Renderer)",
+          "top_process_cores": 0.042543964921896146
+        },
+        "host_noise_during": {
+          "cores": 0.3524256920026996,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.08487315979075857
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1500,
+              "goodput_per_s": 101.16666666666667,
+              "ok": 607,
+              "fail": 8393,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 347630208,
+              "p95_ns": 423945583,
+              "p99_ns": 461357083,
+              "max_ns": 521727250,
+              "latency_samples": 9000
+            },
+            "summary": {
+              "count": 12000,
+              "rate": 1500,
+              "wall_ns": 8307243083,
+              "ok": 833,
+              "fail": 11167,
+              "unknown": 0,
+              "generator_cores": 0.2525527397041501,
+              "send_lag_p99_ns": 253500,
+              "send_lag_max_ns": 7682500
+            },
+            "host_noise_during": {
+              "cores": 0.17712955372155437,
+              "top_process": "claude",
+              "top_process_cores": 0.012183514277143944
+            },
+            "counters": {
+              "attempts": 116421,
+              "conflicts": 115588,
+              "exhausted": 11167,
+              "stranded": 0,
+              "read_to_write_ns": 984136832317,
+              "writes": 116421
+            },
+            "pool": {
+              "acquires": 232851,
+              "acquire_ns": 2323618043772,
+              "waited_acquires": 232380,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 286,
+              "mean_open_transactions": 24.125874125874127,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 15.545454545454545
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1500,
+              "goodput_per_s": 93.5,
+              "ok": 561,
+              "fail": 8439,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1382196376,
+              "p95_ns": 2047175875,
+              "p99_ns": 2106872000,
+              "max_ns": 2206145292,
+              "latency_samples": 9000
+            },
+            "summary": {
+              "count": 12000,
+              "rate": 1500,
+              "wall_ns": 9991106458,
+              "ok": 724,
+              "fail": 11276,
+              "unknown": 0,
+              "generator_cores": 0.20597218222534525,
+              "send_lag_p99_ns": 362125,
+              "send_lag_max_ns": 11251625
+            },
+            "host_noise_during": {
+              "cores": 0.3524256920026996,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.08487315979075857
+            },
+            "counters": {
+              "attempts": 116863,
+              "conflicts": 116139,
+              "exhausted": 11276,
+              "stranded": 0,
+              "read_to_write_ns": 1472940109780,
+              "writes": 116863
+            },
+            "pool": {
+              "acquires": 233737,
+              "acquire_ns": 3363875279518,
+              "waited_acquires": 233252,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 269,
+              "mean_open_transactions": 22.2453531598513,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 11.706319702602231
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1500,
+              "goodput_per_s": 93.33333333333333,
+              "ok": 560,
+              "fail": 8440,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1261368834,
+              "p95_ns": 1815041834,
+              "p99_ns": 1878483709,
+              "max_ns": 1972395667,
+              "latency_samples": 9000
+            },
+            "summary": {
+              "count": 12000,
+              "rate": 1500,
+              "wall_ns": 9809509083,
+              "ok": 768,
+              "fail": 11232,
+              "unknown": 0,
+              "generator_cores": 0.21336786400730834,
+              "send_lag_p99_ns": 1454750,
+              "send_lag_max_ns": 31940667
+            },
+            "host_noise_during": {
+              "cores": 0.29023060157342373,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.04522006540095841
+            },
+            "counters": {
+              "attempts": 116489,
+              "conflicts": 115721,
+              "exhausted": 11232,
+              "stranded": 0,
+              "read_to_write_ns": 1371221040380,
+              "writes": 116489
+            },
+            "pool": {
+              "acquires": 232988,
+              "acquire_ns": 3204589289751,
+              "waited_acquires": 232557,
+              "canceled": 0
+            },
+            "contention": {
+              "samples": 261,
+              "mean_open_transactions": 22.471264367816094,
+              "max_open_transactions": 32,
+              "mean_lock_waiters": 12.735632183908047
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      }
+    ],
+    "knee_rate": 1000,
+    "sustained_rate": 500
+  },
+  "duration_ns": 8000000000,
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
+  "host_noise_limit": "refuse to measure while processes outside the experiment use more than 0.5 cores",
+  "knee_rule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms",
+  "paused_host_rule": "a repetition is discarded and repeated if any request left more than 1s after its intended time",
+  "repetitions": 3,
+  "stock": "one SKU, initial stock equal to the number of arrivals, so no run sells out",
+  "warmup_ns": 2000000000
+}

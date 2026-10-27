@@ -115,6 +115,25 @@ func (h *Harness) UseStrategy(ctx context.Context, strategy string) error {
 type serviceStats struct {
 	Strategy string                    `json:"strategy"`
 	Counters inventory.CounterSnapshot `json:"counters"`
+	Pool     PoolStats                 `json:"pool"`
+}
+
+// PoolStats is the inventory service's connection pool: how often a claim
+// had to wait for a connection, and for how long in total.
+type PoolStats struct {
+	Acquires       int64 `json:"acquires"`
+	AcquireNanos   int64 `json:"acquire_ns"`
+	WaitedAcquires int64 `json:"waited_acquires"`
+	Canceled       int64 `json:"canceled"`
+}
+
+func (s PoolStats) Sub(before PoolStats) PoolStats {
+	return PoolStats{
+		Acquires:       s.Acquires - before.Acquires,
+		AcquireNanos:   s.AcquireNanos - before.AcquireNanos,
+		WaitedAcquires: s.WaitedAcquires - before.WaitedAcquires,
+		Canceled:       s.Canceled - before.Canceled,
+	}
 }
 
 func (h *Harness) stats(ctx context.Context) (serviceStats, error) {
@@ -154,6 +173,7 @@ type Run struct {
 	Ops       checker.OpCounts          `json:"ops"`
 	Verdict   map[string]Verdict        `json:"verdict"`
 	Counters  inventory.CounterSnapshot `json:"counters"`
+	Pool      PoolStats                 `json:"pool"`
 	History   []history.Op              `json:"-"`
 	Report    checker.Report            `json:"-"`
 	State     checker.State             `json:"-"`
@@ -214,6 +234,7 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 		return r, err
 	}
 	r.Counters = after.Counters.Sub(before.Counters)
+	r.Pool = after.Pool.Sub(before.Pool)
 
 	if _, err := f.Seek(0, 0); err != nil {
 		return r, err

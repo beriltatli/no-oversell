@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"sync/atomic"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -57,6 +58,16 @@ type Counters struct {
 	// Stranded counts sold-out answers given while another bucket of the
 	// same SKU still held units: the price of sharding.
 	Stranded atomic.Int64
+	// ReadToWrite sums, over attempts that got as far as writing, the time
+	// from reading the stock version to sending the write that depends on
+	// it: the window in which another commit makes the read stale.
+	ReadToWrite atomic.Int64
+	Writes      atomic.Int64
+}
+
+func (c *Counters) observeWindow(read time.Time) {
+	c.ReadToWrite.Add(int64(time.Since(read)))
+	c.Writes.Add(1)
 }
 
 type CounterSnapshot struct {
@@ -64,6 +75,9 @@ type CounterSnapshot struct {
 	Conflicts int64 `json:"conflicts"`
 	Exhausted int64 `json:"exhausted"`
 	Stranded  int64 `json:"stranded"`
+	// ReadToWriteNanos / Writes is the mean stale window.
+	ReadToWriteNanos int64 `json:"read_to_write_ns"`
+	Writes           int64 `json:"writes"`
 }
 
 func (c *Counters) Snapshot() CounterSnapshot {
@@ -72,6 +86,9 @@ func (c *Counters) Snapshot() CounterSnapshot {
 		Conflicts: c.Conflicts.Load(),
 		Exhausted: c.Exhausted.Load(),
 		Stranded:  c.Stranded.Load(),
+
+		ReadToWriteNanos: c.ReadToWrite.Load(),
+		Writes:           c.Writes.Load(),
 	}
 }
 
@@ -81,5 +98,8 @@ func (s CounterSnapshot) Sub(before CounterSnapshot) CounterSnapshot {
 		Conflicts: s.Conflicts - before.Conflicts,
 		Exhausted: s.Exhausted - before.Exhausted,
 		Stranded:  s.Stranded - before.Stranded,
+
+		ReadToWriteNanos: s.ReadToWriteNanos - before.ReadToWriteNanos,
+		Writes:           s.Writes - before.Writes,
 	}
 }
