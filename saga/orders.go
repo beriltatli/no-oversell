@@ -261,38 +261,55 @@ func advance(ctx context.Context, tx pgx.Tx, key string, from, to Status, reason
 }
 
 // RunPayments runs workers that charge held orders and refund refused ones,
-// until ctx is done.
+// until ctx is done. One dispatcher leases work for all of them, so an idle
+// service costs one query per poll, not one per worker.
 func (o *Orders) RunPayments(ctx context.Context, workers int) error {
+	jobs := make(chan payJob)
+	free := make(chan struct{}, workers)
 	var wg sync.WaitGroup
 	for range workers {
+		free <- struct{}{}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			o.payLoop(ctx)
+			for j := range jobs {
+				if err := o.pay(ctx, j); err != nil && ctx.Err() == nil {
+					slog.Warn("payment step failed", "key", j.key, "err", err)
+				}
+				free <- struct{}{}
+			}
 		}()
 	}
-	wg.Wait()
-	return ctx.Err()
-}
-
-func (o *Orders) payLoop(ctx context.Context) {
+	defer wg.Wait()
+	defer close(jobs)
 	for ctx.Err() == nil {
-		job, ok, err := o.take(ctx)
+		n := len(free)
+		if n == 0 {
+			// Every worker is busy: wait for one to finish.
+			select {
+			case <-free:
+				free <- struct{}{}
+			case <-ctx.Done():
+			}
+			continue
+		}
+		batch, err := o.take(ctx, n)
 		if err != nil && ctx.Err() == nil {
 			slog.Warn("taking payment work failed", "err", err)
 		}
-		if !ok {
+		for _, j := range batch {
+			<-free
+			jobs <- j
+		}
+		if len(batch) == 0 {
 			select {
 			case <-o.work:
 			case <-time.After(50 * time.Millisecond):
 			case <-ctx.Done():
 			}
-			continue
-		}
-		if err := o.pay(ctx, job); err != nil && ctx.Err() == nil {
-			slog.Warn("payment step failed", "key", job.key, "err", err)
 		}
 	}
+	return ctx.Err()
 }
 
 type payJob struct {
@@ -301,38 +318,30 @@ type payJob struct {
 	price  int64
 }
 
-// take leases one order that needs a payment call. A held order becomes
-// Charging in the same transaction, before any money moves: from then on a
-// crash leaves a record that a charge may be in flight, and whoever picks
-// the order up next repeats the call under the same key instead of
+// take leases up to n orders that need a payment call. A held order
+// becomes Charging in the same statement, before any money moves: from then
+// on a crash leaves a record that a charge may be in flight, and whoever
+// picks the order up next repeats the call under the same key instead of
 // abandoning it.
-func (o *Orders) take(ctx context.Context) (payJob, bool, error) {
-	tx, err := o.Pool.Begin(ctx)
+func (o *Orders) take(ctx context.Context, n int) ([]payJob, error) {
+	rows, err := o.Pool.Query(ctx, `
+		WITH picked AS (
+			SELECT idempotency_key FROM orders
+			WHERE status IN ('reserved', 'charging', 'refunding')
+			  AND (lease_until IS NULL OR lease_until < clock_timestamp())
+			ORDER BY updated_at LIMIT $1 FOR UPDATE SKIP LOCKED)
+		UPDATE orders o SET
+			status = CASE WHEN o.status = 'reserved' THEN 'charging' ELSE o.status END,
+			lease_until = clock_timestamp() + $2::interval, updated_at = clock_timestamp()
+		FROM picked WHERE o.idempotency_key = picked.idempotency_key
+		RETURNING o.idempotency_key, o.status, o.price_cents`, n, o.Lease.String())
 	if err != nil {
-		return payJob{}, false, err
+		return nil, err
 	}
-	defer tx.Rollback(ctx)
-	var j payJob
-	err = tx.QueryRow(ctx, `
-		SELECT idempotency_key, status, price_cents FROM orders
-		WHERE status IN ('reserved', 'charging', 'refunding')
-		  AND (lease_until IS NULL OR lease_until < clock_timestamp())
-		ORDER BY updated_at LIMIT 1 FOR UPDATE SKIP LOCKED`).Scan(&j.key, &j.status, &j.price)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return payJob{}, false, nil
-	}
-	if err != nil {
-		return payJob{}, false, err
-	}
-	if j.status == OrderHeld {
-		j.status = Charging
-	}
-	if _, err := tx.Exec(ctx, `
-		UPDATE orders SET status = $2, lease_until = clock_timestamp() + $3::interval, updated_at = clock_timestamp()
-		WHERE idempotency_key = $1`, j.key, j.status, o.Lease.String()); err != nil {
-		return payJob{}, false, err
-	}
-	return j, true, tx.Commit(ctx)
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (payJob, error) {
+		var j payJob
+		return j, r.Scan(&j.key, &j.status, &j.price)
+	})
 }
 
 func (o *Orders) pay(ctx context.Context, j payJob) error {
