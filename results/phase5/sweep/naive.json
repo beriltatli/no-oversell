@@ -1,0 +1,1175 @@
+{
+  "buckets": 8,
+  "busy_host_rule": "a repetition is discarded and repeated if processes outside the experiment used more than 0.5 cores while it ran",
+  "curve": {
+    "strategy": "naive",
+    "points": [
+      {
+        "rate": 250,
+        "goodput_per_s": 250,
+        "p50_ns": 1883584,
+        "p95_ns": 3386833,
+        "p99_ns": 4567375,
+        "max_ns": 11877208,
+        "p99_min_ns": 4202167,
+        "p99_max_ns": 22380208,
+        "generator_cores": 0.10140395665094705,
+        "host_noise": {
+          "cores": 0.42029487346558997,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.1444763628666688
+        },
+        "host_noise_during": {
+          "cores": 0.45907651008866845,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.13502250288215709
+        },
+        "checker_passed_every_rep": false,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1816750,
+              "p95_ns": 3819708,
+              "p99_ns": 22380208,
+              "max_ns": 66974417,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998654583,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.09793109476996652,
+              "send_lag_p99_ns": 913417,
+              "send_lag_max_ns": 20460917
+            },
+            "host_noise_during": {
+              "cores": 0.45907651008866845,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13502250288215709
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 327622,
+              "writes": 2000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 1079467,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0097,
+              "inventory": 0.1075,
+              "order": 0.0179,
+              "payment": 0.013000000000000001,
+              "postgres": 0.10640000000000001,
+              "redis": 0.025099999999999997,
+              "redpanda": 0.009300000000000001,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1883584,
+              "p95_ns": 3343709,
+              "p99_ns": 4202167,
+              "max_ns": 11568584,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998997542,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.10140395665094705,
+              "send_lag_p99_ns": 756459,
+              "send_lag_max_ns": 1390917
+            },
+            "host_noise_during": {
+              "cores": 0.3015226530611014,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.1314329513764521
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 318882,
+              "writes": 2000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 915133,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.011699999999999999,
+              "inventory": 0.1116,
+              "order": 0.0172,
+              "payment": 0.0115,
+              "postgres": 0.11359999999999999,
+              "redis": 0.014499999999999999,
+              "redpanda": 0.004,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1898458,
+              "p95_ns": 3386833,
+              "p99_ns": 4567375,
+              "max_ns": 11877208,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7997934333,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.09906432923947339,
+              "send_lag_p99_ns": 817083,
+              "send_lag_max_ns": 5573208
+            },
+            "host_noise_during": {
+              "cores": 0.36020671073003635,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13326682598946837
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 307547,
+              "writes": 2000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 903977,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0104,
+              "inventory": 0.1007,
+              "order": 0.0175,
+              "payment": 0.0109,
+              "postgres": 0.1016,
+              "redis": 0.0147,
+              "redpanda": 0.0454,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 500,
+        "goodput_per_s": 500,
+        "p50_ns": 1240791,
+        "p95_ns": 2580833,
+        "p99_ns": 5039625,
+        "max_ns": 17037709,
+        "p99_min_ns": 4668125,
+        "p99_max_ns": 7251166,
+        "generator_cores": 0.17359187241502336,
+        "host_noise": {
+          "cores": 0.37706526267463275,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.14426844820223472
+        },
+        "host_noise_during": {
+          "cores": 0.37562516945728414,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.1400145232835598
+        },
+        "checker_passed_every_rep": false,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1209791,
+              "p95_ns": 2855000,
+              "p99_ns": 7251166,
+              "max_ns": 35688166,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999132208,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.1588091016584933,
+              "send_lag_p99_ns": 486666,
+              "send_lag_max_ns": 6431750
+            },
+            "host_noise_during": {
+              "cores": 0.2821797617628205,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.12659434525119603
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 556564,
+              "writes": 4000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4009,
+              "acquire_ns": 1267755,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0124,
+              "inventory": 0.1472,
+              "order": 0.02,
+              "payment": 0.0151,
+              "postgres": 0.16920000000000002,
+              "redis": 0.0158,
+              "redpanda": 0.006,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1240791,
+              "p95_ns": 2580833,
+              "p99_ns": 4668125,
+              "max_ns": 15114333,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 8002219625,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.16472092266525362,
+              "send_lag_p99_ns": 561291,
+              "send_lag_max_ns": 6970666
+            },
+            "host_noise_during": {
+              "cores": 0.32878493691577654,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13112830324760333
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 547332,
+              "writes": 4000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4009,
+              "acquire_ns": 1184955635,
+              "waited_acquires": 43,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0115,
+              "inventory": 0.1435,
+              "order": 0.0166,
+              "payment": 0.0108,
+              "postgres": 0.1465,
+              "redis": 0.014199999999999999,
+              "redpanda": 0.0473,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1335292,
+              "p95_ns": 2176500,
+              "p99_ns": 5039625,
+              "max_ns": 17037709,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999890667,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.17359187241502336,
+              "send_lag_p99_ns": 494292,
+              "send_lag_max_ns": 6343042
+            },
+            "host_noise_during": {
+              "cores": 0.37562516945728414,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.1400145232835598
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 557049,
+              "writes": 4000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4009,
+              "acquire_ns": 1082281,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0104,
+              "inventory": 0.1578,
+              "order": 0.0161,
+              "payment": 0.011000000000000001,
+              "postgres": 0.16570000000000001,
+              "redis": 0.0151,
+              "redpanda": 0.0022,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 1000,
+        "goodput_per_s": 1000,
+        "p50_ns": 878959,
+        "p95_ns": 9605375,
+        "p99_ns": 32936125,
+        "max_ns": 100081833,
+        "p99_min_ns": 31259583,
+        "p99_max_ns": 79707917,
+        "generator_cores": 0.29300244189772806,
+        "host_noise": {
+          "cores": 0.4358510950779264,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.15402256766516575
+        },
+        "host_noise_during": {
+          "cores": 0.37186941917330407,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.1387284879817509
+        },
+        "checker_passed_every_rep": false,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 878959,
+              "p95_ns": 35943000,
+              "p99_ns": 79707917,
+              "max_ns": 159106875,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 7999925750,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.27830133298424675,
+              "send_lag_p99_ns": 358792,
+              "send_lag_max_ns": 8589459
+            },
+            "host_noise_during": {
+              "cores": 0.37186941917330407,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.1387284879817509
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 1007681,
+              "writes": 8000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8008,
+              "acquire_ns": 14919672255,
+              "waited_acquires": 599,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0176,
+              "inventory": 0.2498,
+              "order": 0.009000000000000001,
+              "payment": 0.0023,
+              "postgres": 0.3961,
+              "redis": 0.0173,
+              "redpanda": 0.0696,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 906209,
+              "p95_ns": 9605375,
+              "p99_ns": 32936125,
+              "max_ns": 82542209,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 7999934459,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.27802727777322656,
+              "send_lag_p99_ns": 492834,
+              "send_lag_max_ns": 7471667
+            },
+            "host_noise_during": {
+              "cores": 0.31733350078336203,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13558795036180946
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 973886,
+              "writes": 8000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8009,
+              "acquire_ns": 354011565,
+              "waited_acquires": 50,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0108,
+              "inventory": 0.243,
+              "order": 0.0199,
+              "payment": 0.013500000000000002,
+              "postgres": 0.2693,
+              "redis": 0.014499999999999999,
+              "redpanda": 0.0031,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 875708,
+              "p95_ns": 5602792,
+              "p99_ns": 31259583,
+              "max_ns": 100081833,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 7999851417,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.29300244189772806,
+              "send_lag_p99_ns": 612125,
+              "send_lag_max_ns": 12267292
+            },
+            "host_noise_during": {
+              "cores": 0.2929798678523912,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13640374153061544
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 1033246,
+              "writes": 8000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8009,
+              "acquire_ns": 746808619,
+              "waited_acquires": 103,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0143,
+              "inventory": 0.2415,
+              "order": 0.019799999999999998,
+              "payment": 0.0141,
+              "postgres": 0.2608,
+              "redis": 0.015300000000000001,
+              "redpanda": 0.0024,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 2000,
+        "goodput_per_s": 2000,
+        "p50_ns": 1079600000,
+        "p95_ns": 1850713584,
+        "p99_ns": 1887742542,
+        "max_ns": 2035395917,
+        "p99_min_ns": 1560884334,
+        "p99_max_ns": 1938840375,
+        "generator_cores": 0.26476633783258585,
+        "host_noise": {
+          "cores": 0.4281112269270534,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.1481923476684474
+        },
+        "host_noise_during": {
+          "cores": 0.3782016705758202,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.13091596289163016
+        },
+        "checker_passed_every_rep": false,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1050214125,
+              "p95_ns": 1534186292,
+              "p99_ns": 1560884334,
+              "max_ns": 1669573417,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 9547558125,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.26476633783258585,
+              "send_lag_p99_ns": 211709,
+              "send_lag_max_ns": 6113542
+            },
+            "host_noise_during": {
+              "cores": 0.26094908087512375,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.12796541465991626
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2450332,
+              "writes": 16000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16009,
+              "acquire_ns": 4402421247022,
+              "waited_acquires": 15976,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0181,
+              "inventory": 0.5569,
+              "order": 0.022400000000000003,
+              "payment": 0.0206,
+              "postgres": 2.1323,
+              "redis": 0.0187,
+              "redpanda": 0.004,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1079600000,
+              "p95_ns": 1910718750,
+              "p99_ns": 1938840375,
+              "max_ns": 2035395917,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 9925559334,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.2565897713467842,
+              "send_lag_p99_ns": 1086917,
+              "send_lag_max_ns": 10798334
+            },
+            "host_noise_during": {
+              "cores": 0.3782016705758202,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.13091596289163016
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2536232,
+              "writes": 16000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16008,
+              "acquire_ns": 4538150895341,
+              "waited_acquires": 15966,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.019,
+              "inventory": 0.5317000000000001,
+              "order": 0.028999999999999998,
+              "payment": 0.0231,
+              "postgres": 2.0656,
+              "redis": 0.0278,
+              "redpanda": 0.0574,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1379465834,
+              "p95_ns": 1850713584,
+              "p99_ns": 1887742542,
+              "max_ns": 2040392459,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 9883051125,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.2600668525834425,
+              "send_lag_p99_ns": 231417,
+              "send_lag_max_ns": 8782209
+            },
+            "host_noise_during": {
+              "cores": 0.2728017873472107,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.12622172235322085
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2577427,
+              "writes": 16000,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16008,
+              "acquire_ns": 4545765709880,
+              "waited_acquires": 15972,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0166,
+              "inventory": 0.5709000000000001,
+              "order": 0.0329,
+              "payment": 0.0202,
+              "postgres": 2.1454,
+              "redis": 0.021099999999999997,
+              "redpanda": 0.08,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 3000,
+        "goodput_per_s": 1729.1666666666667,
+        "p50_ns": 4593815667,
+        "p95_ns": 5000286417,
+        "p99_ns": 5001399417,
+        "max_ns": 5009716376,
+        "p99_min_ns": 5000480500,
+        "p99_max_ns": 5006218375,
+        "generator_cores": 0.3730242096029382,
+        "host_noise": {
+          "cores": 0.41931902043239927,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.1474168433511041
+        },
+        "host_noise_during": {
+          "cores": 0.40051570597857106,
+          "top_process": "com.apple.WebKit.WebContent",
+          "top_process_cores": 0.12237979909021324
+        },
+        "checker_passed_every_rep": false,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 1760,
+              "ok": 10560,
+              "fail": 0,
+              "unknown": 7440,
+              "no_completion": 0,
+              "p50_ns": 4440805000,
+              "p95_ns": 5000259875,
+              "p99_ns": 5000480500,
+              "max_ns": 5005949375,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 13000137458,
+              "ok": 16560,
+              "fail": 0,
+              "unknown": 7440,
+              "generator_cores": 0.3730242096029382,
+              "send_lag_p99_ns": 175042,
+              "send_lag_max_ns": 7487417
+            },
+            "host_noise_during": {
+              "cores": 0.3579020635728862,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.1238891759387886
+            },
+            "counters": {
+              "attempts": 23915,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2837582,
+              "writes": 16607,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16761,
+              "acquire_ns": 4922424704080,
+              "waited_acquires": 16690,
+              "canceled": 7173
+            },
+            "container_cpu": {
+              "gateway": 0.0311,
+              "inventory": 0.5715,
+              "order": 0.050499999999999996,
+              "payment": 0.03,
+              "postgres": 1.9425,
+              "redis": 0.0385,
+              "redpanda": 0.009399999999999999,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 1729.1666666666667,
+              "ok": 10375,
+              "fail": 0,
+              "unknown": 7625,
+              "no_completion": 0,
+              "p50_ns": 4593815667,
+              "p95_ns": 5000286417,
+              "p99_ns": 5001399417,
+              "max_ns": 5009716376,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 13002763625,
+              "ok": 16375,
+              "fail": 0,
+              "unknown": 7625,
+              "generator_cores": 0.33961211072926817,
+              "send_lag_p99_ns": 730292,
+              "send_lag_max_ns": 7039209
+            },
+            "host_noise_during": {
+              "cores": 0.32183957206527325,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.11870446552554144
+            },
+            "counters": {
+              "attempts": 18529,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2735438,
+              "writes": 16453,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16494,
+              "acquire_ns": 4886052345673,
+              "waited_acquires": 16450,
+              "canceled": 2053
+            },
+            "container_cpu": {
+              "gateway": 0.013300000000000001,
+              "inventory": 0.5353,
+              "order": 0.021400000000000002,
+              "payment": 0.013600000000000001,
+              "postgres": 2.0488,
+              "redis": 0.0168,
+              "redpanda": 0.0049,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 1528.3333333333333,
+              "ok": 9170,
+              "fail": 0,
+              "unknown": 8830,
+              "no_completion": 0,
+              "p50_ns": 4911644459,
+              "p95_ns": 5000336251,
+              "p99_ns": 5006218375,
+              "max_ns": 5022777875,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 12999893667,
+              "ok": 15170,
+              "fail": 0,
+              "unknown": 8830,
+              "generator_cores": 0.3232102590704983,
+              "send_lag_p99_ns": 1942292,
+              "send_lag_max_ns": 20080542
+            },
+            "host_noise_during": {
+              "cores": 0.40051570597857106,
+              "top_process": "com.apple.WebKit.WebContent",
+              "top_process_cores": 0.12237979909021324
+            },
+            "counters": {
+              "attempts": 16194,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 2564951,
+              "writes": 15206,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 15277,
+              "acquire_ns": 4669671330868,
+              "waited_acquires": 15210,
+              "canceled": 947
+            },
+            "container_cpu": {
+              "gateway": 0.0334,
+              "inventory": 0.5650999999999999,
+              "order": 0.0575,
+              "payment": 0.0275,
+              "postgres": 1.9943,
+              "redis": 0.0353,
+              "redpanda": 0.006500000000000001,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "FAIL",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      }
+    ],
+    "knee_rate": 2000,
+    "sustained_rate": 1000
+  },
+  "duration_ns": 8000000000,
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
+  "host_noise_limit": "refuse to measure while processes outside the experiment use more than 0.5 cores",
+  "knee_rule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms",
+  "paused_host_rule": "a repetition is discarded and repeated if any request left more than 1s after its intended time",
+  "repetitions": 3,
+  "stock": "one SKU, initial stock equal to the number of arrivals, so no run sells out",
+  "warmup_ns": 2000000000
+}

@@ -46,9 +46,15 @@ func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, e
 	discarded = map[int]string{}
 	paused, busy := 0, 0
 	for attempt := 0; ; attempt++ {
-		before, err := WaitForQuietHost(ctx, g.QuietWait)
-		if err != nil && !g.AllowNoise {
-			return 0, a, discarded, fmt.Errorf("%w; close it or pass -allow-noisy-host to measure anyway", err)
+		var before HostNoise
+		var err error
+		if g.AllowNoise {
+			before, err = noiseOver(ctx, quietWindow)
+		} else if before, err = WaitForQuietHost(ctx, g.QuietWait); err != nil {
+			err = fmt.Errorf("%w; close it or pass -allow-noisy-host to measure anyway", err)
+		}
+		if err != nil {
+			return 0, a, discarded, err
 		}
 		cpuBefore, err := SampleCPUTimes(ctx)
 		if err != nil {

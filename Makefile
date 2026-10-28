@@ -37,6 +37,12 @@ chaos: up
 
 # Built first and run directly: a compiler still running beside the
 # measurement is host noise like any other.
+# Each step resumes: what already has a result in results/phase5 is not
+# measured again.
 bench: up
 	go build -o deploy/bin/sweep ./bench/cmd/sweep
-	./deploy/bin/sweep
+	go build -o deploy/bin/flashsale ./bench/cmd/flashsale
+	go build -o deploy/bin/sagabench ./bench/cmd/sagabench
+	./deploy/bin/sweep -dir phase5/sweep
+	./deploy/bin/flashsale
+	./deploy/bin/sagabench
