@@ -96,6 +96,9 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 // UseStrategy restarts the inventory service with the named strategy and
 // waits until it reports that strategy back.
 func (h *Harness) UseStrategy(ctx context.Context, strategy string, env ...string) error {
+	if strategy == RedisReconciled {
+		strategy, env = "redis", append(env, "RECONCILE_INTERVAL="+reconcileInterval.String())
+	}
 	cmd := exec.CommandContext(ctx, "docker", "compose", "-f", filepath.Join(h.Root, "deploy", "docker-compose.yml"),
 		"up", "-d", "--wait", "inventory")
 	cmd.Env = append(append(os.Environ(), "STRATEGY="+strategy), env...)
@@ -210,6 +213,11 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	// commit after this point; counters and the snapshot wait for it.
 	if err := h.Settle(ctx); err != nil {
 		return r, err
+	}
+	if strategy == RedisReconciled {
+		if err := h.awaitReconciled(ctx, cfg.SKU); err != nil {
+			return r, err
+		}
 	}
 	after, err := h.stats(ctx)
 	if err != nil {
@@ -346,10 +354,44 @@ func (h *Harness) Transport(ctx context.Context, cfg loadgen.Config, dir string)
 	return sum, ops, err
 }
 
+// RedisReconciled is the redis strategy with its reconciler on, the way it
+// would ship: the dual write between the Redis claim and the Postgres order
+// is closed by rolling orphaned claims forward (services/inventory/reconcile.go).
+// Plain "redis" leaves it open, as the control that shows the violation.
+const RedisReconciled = "redis-reconciled"
+
+const reconcileInterval = 200 * time.Millisecond
+
+// awaitReconciled waits until every claim Redis made for sku has an order,
+// or until the reconciler had ample time to write them. A claim still
+// without one after that is left for the checker to find.
+func (h *Harness) awaitReconciled(ctx context.Context, sku string) error {
+	deadline := time.Now().Add(50 * reconcileInterval)
+	for time.Now().Before(deadline) {
+		claims, err := h.rdb.HLen(ctx, inventory.ClaimsKey(sku)).Result()
+		if err != nil {
+			return err
+		}
+		var orders int64
+		if err := h.pg.QueryRow(ctx, `SELECT count(*) FROM orders WHERE sku = $1`, sku).Scan(&orders); err != nil {
+			return err
+		}
+		if orders >= claims {
+			return nil
+		}
+		select {
+		case <-time.After(reconcileInterval / 4):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	return nil
+}
+
 // StockSourceFor tells the snapshot where a strategy keeps its counts.
 func StockSourceFor(strategy string) snapshot.StockSource {
 	switch strategy {
-	case "redis":
+	case "redis", RedisReconciled:
 		return snapshot.StockInRedis
 	case "buckets":
 		return snapshot.StockInBuckets

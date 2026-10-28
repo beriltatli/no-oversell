@@ -28,7 +28,7 @@ const (
 )
 
 func main() {
-	strategies := flag.String("strategies", "naive-serializable,pessimistic,optimistic,redis,buckets", "strategies for the burst")
+	strategies := flag.String("strategies", "naive-serializable,pessimistic,optimistic,redis,redis-reconciled,buckets", "strategies for the burst")
 	crowd := flag.Int("crowd", 50_000, "buyers in the burst")
 	window := flag.Duration("window", time.Second, "the burst's arrivals are spread over this window")
 	buckets := flag.String("buckets", "1,2,4,8,16,32,64", "bucket counts for the stranded-stock study")
