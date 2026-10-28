@@ -38,7 +38,18 @@ func reconcile(ctx context.Context, pool *pgxpool.Pool, store *inventory.RedisLu
 }
 
 func reconcileOnce(ctx context.Context, pool *pgxpool.Pool, store *inventory.RedisLua) (int, error) {
-	rows, err := pool.Query(ctx, `SELECT sku FROM stock`)
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback(ctx)
+	// Claims read before a reset that empties both stores must not be
+	// written after it: a pass runs whole on one side of the reset, and
+	// across replicas only one pass runs at a time.
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, inventory.ReconcileLock); err != nil {
+		return 0, err
+	}
+	rows, err := tx.Query(ctx, `SELECT sku FROM stock`)
 	if err != nil {
 		return 0, err
 	}
@@ -58,7 +69,7 @@ func reconcileOnce(ctx context.Context, pool *pgxpool.Pool, store *inventory.Red
 			keys = append(keys, key)
 			versions = append(versions, version)
 		}
-		tag, err := pool.Exec(ctx, `
+		tag, err := tx.Exec(ctx, `
 			INSERT INTO orders (idempotency_key, sku, status, bucket, stock_version)
 			SELECT c.key, $1, 'confirmed', 0, c.version
 			FROM unnest($2::text[], $3::bigint[]) AS c(key, version)
@@ -68,6 +79,9 @@ func reconcileOnce(ctx context.Context, pool *pgxpool.Pool, store *inventory.Red
 			return written, err
 		}
 		written += int(tag.RowsAffected())
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, err
 	}
 	return written, nil
 }

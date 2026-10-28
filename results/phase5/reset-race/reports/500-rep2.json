@@ -1,0 +1,141 @@
+{
+ "ops": {
+  "total": 4000,
+  "ok": 4000,
+  "fail": 0,
+  "unknown": 0,
+  "unknown_happened": 0,
+  "unknown_not_happened": 0
+ },
+ "results": [
+  {
+   "invariant": "no-oversell",
+   "status": "FAIL",
+   "violations": [
+    {
+     "kind": "oversell",
+     "sku": "hot-1",
+     "keys": [
+      "sweep-redis-reconciled-500-1-000000",
+      "sweep-redis-reconciled-500-2-000000",
+      "sweep-redis-reconciled-500-1-000001",
+      "sweep-redis-reconciled-500-2-000001",
+      "sweep-redis-reconciled-500-1-000002",
+      "sweep-redis-reconciled-500-2-000002",
+      "sweep-redis-reconciled-500-1-000003",
+      "sweep-redis-reconciled-500-2-000003",
+      "sweep-redis-reconciled-500-1-000004",
+      "sweep-redis-reconciled-500-2-000004"
+     ],
+     "detail": "8000 confirmed orders for 4000 units (4000 oversold)",
+     "trace": [
+      "sku hot-1: initial=4000 available=0 reserved=0 confirmed=8000",
+      "lost update: stock version 1 of bucket 0 installed by 2 orders: sweep-redis-reconciled-500-1-000000, sweep-redis-reconciled-500-2-000000",
+      "  op sweep-redis-reconciled-500-1-000000: never invoked by any client",
+      "  order sweep-redis-reconciled-500-1-000000 sku=hot-1 status=confirmed bucket=0 stock_version=1",
+      "  op sweep-redis-reconciled-500-2-000000 buy sku=hot-1 invoke@0.000ms -> ok@20.889ms",
+      "  order sweep-redis-reconciled-500-2-000000 sku=hot-1 status=confirmed bucket=0 stock_version=1",
+      "lost update: stock version 2 of bucket 0 installed by 2 orders: sweep-redis-reconciled-500-1-000001, sweep-redis-reconciled-500-2-000001",
+      "  op sweep-redis-reconciled-500-1-000001: never invoked by any client",
+      "  order sweep-redis-reconciled-500-1-000001 sku=hot-1 status=confirmed bucket=0 stock_version=2",
+      "  op sweep-redis-reconciled-500-2-000001 buy sku=hot-1 invoke@2.000ms -> ok@24.365ms",
+      "  order sweep-redis-reconciled-500-2-000001 sku=hot-1 status=confirmed bucket=0 stock_version=2",
+      "lost update: stock version 3 of bucket 0 installed by 2 orders: sweep-redis-reconciled-500-1-000002, sweep-redis-reconciled-500-2-000002",
+      "  op sweep-redis-reconciled-500-1-000002: never invoked by any client",
+      "  order sweep-redis-reconciled-500-1-000002 sku=hot-1 status=confirmed bucket=0 stock_version=3",
+      "  op sweep-redis-reconciled-500-2-000002 buy sku=hot-1 invoke@4.000ms -> ok@23.189ms",
+      "  order sweep-redis-reconciled-500-2-000002 sku=hot-1 status=confirmed bucket=0 stock_version=3",
+      "... 3997 more lost-update witnesses"
+     ],
+     "keys_total": 8000
+    }
+   ],
+   "violations_total": 1
+  },
+  {
+   "invariant": "no-lost-order",
+   "status": "FAIL",
+   "violations": [
+    {
+     "kind": "phantom",
+     "sku": "hot-1",
+     "keys": [
+      "sweep-redis-reconciled-500-1-000000"
+     ],
+     "detail": "order exists for a key no client ever sent",
+     "trace": [
+      "op sweep-redis-reconciled-500-1-000000: never invoked by any client",
+      "order sweep-redis-reconciled-500-1-000000 sku=hot-1 status=confirmed bucket=0 stock_version=1"
+     ],
+     "keys_total": 1
+    },
+    {
+     "kind": "phantom",
+     "sku": "hot-1",
+     "keys": [
+      "sweep-redis-reconciled-500-1-000001"
+     ],
+     "detail": "order exists for a key no client ever sent",
+     "trace": [
+      "op sweep-redis-reconciled-500-1-000001: never invoked by any client",
+      "order sweep-redis-reconciled-500-1-000001 sku=hot-1 status=confirmed bucket=0 stock_version=2"
+     ],
+     "keys_total": 1
+    },
+    {
+     "kind": "phantom",
+     "sku": "hot-1",
+     "keys": [
+      "sweep-redis-reconciled-500-1-000002"
+     ],
+     "detail": "order exists for a key no client ever sent",
+     "trace": [
+      "op sweep-redis-reconciled-500-1-000002: never invoked by any client",
+      "order sweep-redis-reconciled-500-1-000002 sku=hot-1 status=confirmed bucket=0 stock_version=3"
+     ],
+     "keys_total": 1
+    }
+   ],
+   "violations_total": 4000
+  },
+  {
+   "invariant": "no-false-failure",
+   "status": "PASS",
+   "violations": null
+  },
+  {
+   "invariant": "no-double-charge",
+   "status": "SKIP",
+   "note": "snapshot has no payment ledger",
+   "violations": null
+  },
+  {
+   "invariant": "money-conservation",
+   "status": "SKIP",
+   "note": "snapshot has no payment ledger",
+   "violations": null
+  },
+  {
+   "invariant": "no-stuck-stock",
+   "status": "FAIL",
+   "violations": [
+    {
+     "kind": "units-created",
+     "sku": "hot-1",
+     "keys": null,
+     "detail": "4000 more units accounted for than exist",
+     "trace": [
+      "sku hot-1: initial=4000 available=0 reserved=0 confirmed=8000"
+     ]
+    }
+   ],
+   "violations_total": 1
+  },
+  {
+   "invariant": "unknown-resolved",
+   "status": "PASS",
+   "note": "0 unknown: 0 happened, 0 did not",
+   "violations": null
+  }
+ ]
+}

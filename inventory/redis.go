@@ -50,6 +50,10 @@ func StockKey(sku string) string    { return "stock:" + sku }
 func ClaimsKey(sku string) string   { return "claims:" + sku }
 func ReleasedKey(sku string) string { return "released:" + sku }
 
+// ReconcileLock is the Postgres advisory lock a reconciliation pass holds,
+// and anything that empties the stores under it.
+const ReconcileLock int64 = 0x6e6f2d6f76657273
+
 // RedisLua keeps stock in Redis and orders in Postgres.
 type RedisLua struct {
 	pool     *pgxpool.Pool

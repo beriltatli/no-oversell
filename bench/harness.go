@@ -73,7 +73,15 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 	if s.Buckets < 1 {
 		s.Buckets = 1
 	}
+	tx, err := h.pg.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
 	batch := &pgx.Batch{}
+	// Held until both stores are reset: a reconciler pass that read the
+	// previous run's claims cannot write them into this one.
+	batch.Queue(`SELECT pg_advisory_xact_lock($1)`, inventory.ReconcileLock)
 	batch.Queue(`TRUNCATE orders, reservations, outbox, processed_messages, stock_bucket, stock`)
 	batch.Queue(`INSERT INTO stock (sku, initial, available, price_cents) VALUES ($1, $2, $2, $3)`, s.SKU, s.Initial, s.PriceCents)
 	for b := range s.Buckets {
@@ -84,13 +92,16 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 		}
 		batch.Queue(`INSERT INTO stock_bucket (sku, bucket, initial, available) VALUES ($1, $2, $3, $3)`, s.SKU, b, n)
 	}
-	if err := h.pg.SendBatch(ctx, batch).Close(); err != nil {
+	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 		return fmt.Errorf("reset postgres: %w", err)
 	}
 	if err := h.rdb.FlushDB(ctx).Err(); err != nil {
 		return fmt.Errorf("reset redis: %w", err)
 	}
-	return h.rdb.HSet(ctx, inventory.StockKey(s.SKU), "available", s.Initial, "version", 0).Err()
+	if err := h.rdb.HSet(ctx, inventory.StockKey(s.SKU), "available", s.Initial, "version", 0).Err(); err != nil {
+		return fmt.Errorf("reset redis: %w", err)
+	}
+	return tx.Commit(ctx)
 }
 
 // UseStrategy restarts the inventory service with the named strategy and
