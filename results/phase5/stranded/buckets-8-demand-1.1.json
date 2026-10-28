@@ -1,0 +1,159 @@
+{
+  "buckets": 8,
+  "buyers": 550,
+  "buyers_per_unit": 1.1,
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "initial": 500,
+  "rate": 2000,
+  "reps": [
+    {
+      "summary": {
+        "count": 550,
+        "rate": 2000,
+        "wall_ns": 284080500,
+        "ok": 500,
+        "fail": 50,
+        "unknown": 0,
+        "generator_cores": 0.38406367209294545,
+        "send_lag_p99_ns": 270542,
+        "send_lag_max_ns": 491833
+      },
+      "units_sold": 500,
+      "units_unsold": 0,
+      "stranded_answers": 45,
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      }
+    },
+    {
+      "summary": {
+        "count": 550,
+        "rate": 2000,
+        "wall_ns": 275856167,
+        "ok": 500,
+        "fail": 50,
+        "unknown": 0,
+        "generator_cores": 0.3327313686628583,
+        "send_lag_p99_ns": 187500,
+        "send_lag_max_ns": 316708
+      },
+      "units_sold": 500,
+      "units_unsold": 0,
+      "stranded_answers": 12,
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      }
+    },
+    {
+      "summary": {
+        "count": 550,
+        "rate": 2000,
+        "wall_ns": 275234584,
+        "ok": 500,
+        "fail": 50,
+        "unknown": 0,
+        "generator_cores": 0.3583888280551255,
+        "send_lag_p99_ns": 188917,
+        "send_lag_max_ns": 378000
+      },
+      "units_sold": 500,
+      "units_unsold": 0,
+      "stranded_answers": 5,
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      }
+    }
+  ],
+  "strategy": "buckets"
+}
