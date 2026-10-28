@@ -25,13 +25,11 @@ func TestClosedLoopHidesTheStall(t *testing.T) {
 	)
 	useStrategy(t, strategy)
 	// The stall makes open-loop p99 large on any machine; a busy host can
-	// also inflate closed-loop p99 and hide the contrast, so record it.
-	noise, err := bench.SampleHostNoise(context.Background())
+	// also inflate closed-loop p99 and hide the contrast, so the test waits
+	// for a quiet one, as every benchmark does.
+	noise, err := bench.WaitForQuietHost(context.Background(), 10*time.Minute)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if noise.Cores > bench.NoiseLimit {
-		t.Logf("host busy outside the experiment: %.2f cores, mostly %s", noise.Cores, noise.Top)
 	}
 	stock := bench.Stock{SKU: sku, Initial: 1_000_000, PriceCents: priceCents, Buckets: buckets}
 

@@ -9,10 +9,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1156792,
-      "p95_ns": 9619958,
-      "p99_ns": 26672750,
-      "max_ns": 1104149041,
+      "p50_ns": 1082250,
+      "p95_ns": 8191583,
+      "p99_ns": 24958000,
+      "max_ns": 1071832292,
       "latency_samples": 4500
     },
     "run": {
@@ -31,13 +31,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999595584,
+        "wall_ns": 9999110709,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.13309948275604183,
-        "send_lag_p99_ns": 38333,
-        "send_lag_max_ns": 335791
+        "generator_cores": 0.12627842982711393,
+        "send_lag_p99_ns": 34917,
+        "send_lag_max_ns": 1104292
       },
       "ops": {
         "total": 5000,
@@ -89,7 +89,7 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 1091378,
+        "acquire_ns": 1110303,
         "waited_acquires": 0,
         "canceled": 0
       }
@@ -108,9 +108,9 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "host_noise": {
-    "cores": 0.18200000000000002,
-    "top_process": "com.apple.WebKit.WebContent",
-    "top_process_cores": 0.042
+    "cores": 0.15815477124003155,
+    "top_process": "claude",
+    "top_process_cores": 0.019769346363817813
   },
   "open_loop": {
     "latency": {
@@ -122,10 +122,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1311042,
-      "p95_ns": 818837917,
-      "p99_ns": 1038070542,
-      "max_ns": 1188041833,
+      "p50_ns": 1420625,
+      "p95_ns": 801909083,
+      "p99_ns": 1040390333,
+      "max_ns": 1194351625,
       "latency_samples": 4500
     },
     "run": {
@@ -144,13 +144,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999308750,
+        "wall_ns": 9999100166,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.15306338050617746,
-        "send_lag_p99_ns": 541958,
-        "send_lag_max_ns": 8308708
+        "generator_cores": 0.15019131472514943,
+        "send_lag_p99_ns": 547375,
+        "send_lag_max_ns": 6836708
       },
       "ops": {
         "total": 5000,
@@ -202,8 +202,8 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 274571881529,
-        "waited_acquires": 770,
+        "acquire_ns": 263365995421,
+        "waited_acquires": 745,
         "canceled": 0
       }
     }

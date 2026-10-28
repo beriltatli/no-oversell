@@ -114,8 +114,14 @@ func TestSagaKeepsInvariantsWithEveryStrategy(t *testing.T) {
 func TestCrashAfterCommitIsRecoveredByTheOutbox(t *testing.T) {
 	s := useSaga(t)
 	f := sagaBaseline
-	f.OrderCrash = "order.create=0.002,order.paid=0.002"
-	f.InventoryCrash = "inventory.reserve=0.002,inventory.confirm=0.002"
+	// On every Nth arrival in a process's life, not at random: about 500
+	// reservations and confirmations succeed and 2000 orders are created,
+	// so each point crashes its service two to four times in every run. At
+	// 0.002 per arrival inventory expects two crashes a run and gets none
+	// in about one run in seven (e^-2); it got none in two runs in a row,
+	// and the test failed for a fault that was never injected.
+	f.OrderCrash = "order.create=#500,order.paid=#200"
+	f.InventoryCrash = "inventory.reserve=#200,inventory.confirm=#200"
 	r := runSaga(t, s, "pessimistic", f, sagaLoad(s, "crash"))
 
 	// For every order whose service died right after committing it, the

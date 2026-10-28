@@ -73,7 +73,7 @@ func databaseURL(base, name string) string {
 // Faults configure the saga services for a run. The zero value injects
 // nothing.
 type Faults struct {
-	// InventoryCrash and OrderCrash are crashpoint specs, name=probability.
+	// InventoryCrash and OrderCrash are crashpoint specs: name=probability or name=#N.
 	InventoryCrash string `json:"inventory_crash,omitempty"`
 	OrderCrash     string `json:"order_crash,omitempty"`
 	// DuplicatePublish makes both relays publish every message twice.

@@ -198,3 +198,117 @@ made conditional on the claim still being live, or a deadline after which
 the request's transaction is guaranteed to have been aborted. With the
 fence in place, roll-back becomes possible; without it, only roll-forward
 is safe (`services/inventory/reconcile.go`).
+
+## Phase 5: benchmarks
+
+Every latency below is open-loop, measured from the intended send time,
+on one Apple M3 (Docker VM 8 CPUs, 3.83 GiB): postgres 2 CPUs 768 MiB,
+inventory 2 CPUs 128 MiB, redis 1 CPU 128 MiB, generator on the host. A
+repetition is thrown away and repeated when the generator paused for more
+than 1 s or other host processes used more than 0.5 cores; a thrown-away
+repetition's checker verdict still counts (`bench/guard.go`).
+
+**Single-service curves** (`results/phase5/sweep`; 8 s windows, first 2 s
+excluded, 3 repetitions, stock never runs out; knee = lowest rate with
+median goodput under 95% of offered or median p99 over 100 ms):
+
+| strategy | sustained | knee | p99 at sustained |
+|---|---|---|---|
+| naive-serializable | 500/s | 1000/s (goodput 406/s) | 43.8 ms |
+| optimistic | 500/s | 1000/s (goodput 780/s) | 45.7 ms |
+| pessimistic | 1000/s | 2000/s (p99 3129.5 ms) | 63.1 ms |
+| buckets, N=8 | 3000/s | 4000/s (p99 948.4 ms) | 53.7 ms |
+| redis | 3000/s | 4000/s (p99 170.8 ms) | 73.2 ms |
+| redis-reconciled | 3000/s | 4000/s (p99 168.3 ms) | 36.1 ms |
+
+Transport alone (no store) held 16000/s with p99 39.4 ms, so every knee
+above belongs to the strategy, not to the generator or HTTP. naive failed
+the checker at every rate, 250/s included.
+
+**The dual write opened by itself.** In a thrown-away attempt of plain
+redis at 6000/s the run collapsed: 30873 of 48000 requests hit the 5 s
+client timeout, and the checker found 1179 units neither available nor
+sold (`results/runs/sweep/redis/6000/1/report.json`). Redis had handed the
+unit out; the request was cancelled before its Postgres insert committed.
+Phase 4 needed a frozen Postgres to show this; overload is enough. The
+three kept repetitions at the same rate did not collapse and passed, which
+is why thrown-away verdicts are kept: the curve point is marked failed.
+redis-reconciled is the same strategy with the reconciler on (every
+200 ms), the way it would ship. None of its runs produced an unknown
+outcome, so these runs show its cost, not its repair; the repair is shown
+by `TestRedisReconciliationRollsOrphanedClaimsForward`.
+
+**The checker caught the harness.** The first redis-reconciled sweep failed
+at 500/s and 6000/s with orders for keys no client of that repetition ever
+sent, 4000 and 48000 "units created". A reconciler pass had read the
+previous repetition's claims from Redis, the harness reset both stores,
+and the pass then wrote those claims into the new run. A pass and a reset
+now hold the same advisory lock (`inventory.ReconcileLock`), which also
+keeps two replicas from reconciling at once. The failing runs are kept in
+`results/phase5/reset-race`; after the fix every point passed.
+
+**Flash sale: 500 units, 50000 buyers within 1 s, 5 s client timeout**
+(`results/phase5/flashsale`, direct inventory path, 3 repetitions). Every
+strategy sold exactly 500 and passed every invariant; they differ in what
+the other 49500 buyers heard:
+
+| strategy | unknown (timeouts) | p99 | sold out after |
+|---|---|---|---|
+| redis | 0 | 2043.9–2457.2 ms | 177.4–454.9 ms |
+| redis-reconciled | 0 | 3344.2–4061.3 ms | 333.2–649.2 ms |
+| optimistic | 0 | 4635.1–4879.3 ms | 1167.5–1476.0 ms |
+| naive-serializable | 7950–17755 | 5054.1–5312.6 ms | 2259.7–2585.2 ms |
+| buckets, N=8 | 11256–19223 | 5007.3–5028.3 ms | 287.5–859.7 ms |
+| pessimistic | 26110–27305 | 5027.3–5044.4 ms | 517.0–894.2 ms |
+
+Once stock is gone, optimistic and redis answer "sold out" from a read with
+no lock; pessimistic and buckets still queue for a row lock to learn it,
+and postgres sat at 1.16–1.24 cores under pessimistic: waiting, not
+working. Under redis the inventory service was the bottleneck at 1.65–1.71
+of its 2 cores, postgres at 0.06.
+
+**Stranded inventory, buckets** (`results/phase5/stranded`; 500 units,
+buyers at 2000/s, 3 repetitions; a buyer is routed by key hash and told
+"sold out" when its bucket is empty, with no fallback). Median stranded
+answers, as a share of all sold-out answers, and units left unsold:
+
+| N | demand 1.1× | demand 2× | demand 10× | unsold at 1.1× |
+|---|---|---|---|---|
+| 1 | 0 (0%) | 0 (0%) | 0 (0%) | 0, 0, 0 |
+| 2 | 0 (0%) | 0 (0%) | 0 (0%) | 0, 0, 0 |
+| 4 | 1 (2.0%) | 0 (0%) | 0 (0%) | 0, 0, 0 |
+| 8 | 12 (24.0%) | 11 (2.2%) | 4 (0.1%) | 0, 0, 0 |
+| 16 | 43 (86.0%) | 40 (8.0%) | 36 (0.8%) | 9, 0, 0 |
+| 32 | 58 (100%) | 81 (16.2%) | 73 (1.6%) | 8, 5, 11 |
+| 64 | 62 (100%) | 160 (32.0%) | 164 (3.6%) | 12, 17, 9 |
+
+Stock is lost only when demand barely exceeds supply: at 2× and 10× every
+unit sold at every N. What grows with N is unfairness, buyers turned away
+while units remained, and at N ≥ 16 with 1.1× demand, units that never
+sell because their bucket's buyers did not come.
+
+**End to end through the saga** (`results/phase5/saga`; gateway, bus, order
+service, payment with no injected faults, 10 s windows, 2 s excluded, 2
+repetitions, same knee rule): sustained 200/s for naive-serializable and
+redis, 150/s for pessimistic, optimistic and buckets; every knee between
+200/s and 300/s. At 300/s postgres used 1.28–1.37 cores and the order
+service 0.61–0.65 whatever the strategy: the saga's own writes, orders,
+outbox and processed messages, bound it, not the inventory claim. With
+only 2 repetitions the p99 near the knee is noisy (pessimistic: 122.0 ms at
+200/s, 111.2 ms at 300/s).
+
+**Missed:** the 50000-buyer burst was measured on the inventory service's
+direct path, not through the saga. Through the saga every buyer, sold out
+or not, costs an order row, an outbox row in each of two databases and two
+bus messages, so a crowd
+far above 200–300/s would hit that knee first; there is no sold-out gate in
+front of the saga.
+
+**A coverage check on a random fault is a flaky test.** The crash-after-
+commit test asserts that both services crashed, and crashed inventory with
+probability 0.002 at points reached only on a successful reservation or
+confirmation, about 1000 times a run: two crashes expected, none in about
+one run in seven (e^-2). It failed that way twice in a row during this
+phase, with every invariant passing. A crash point now also takes `#N`, a
+crash on the process's Nth arrival, and the test uses it; the chaos matrix
+keeps its probabilities, where nothing asserts that a given point fired.
