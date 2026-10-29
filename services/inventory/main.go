@@ -46,6 +46,7 @@ type config struct {
 	// redelivers the command until that write lands. Unset, the dual write
 	// is left open, as the test that shows its violation needs it.
 	reconcileInterval time.Duration
+	decisionLog       logMode
 }
 
 func loadConfig() (config, error) {
@@ -69,6 +70,9 @@ func loadConfig() (config, error) {
 		if c.reconcileInterval, err = time.ParseDuration(v); err != nil {
 			return c, fmt.Errorf("RECONCILE_INTERVAL: %w", err)
 		}
+	}
+	if c.decisionLog, err = parseLogMode(envOr("DECISION_LOG", string(logSync))); err != nil {
+		return c, err
 	}
 	if c.databaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")
@@ -121,16 +125,27 @@ func run() error {
 		return err
 	}
 	srv := &server{strategy: strategy, pool: pool}
-	if len(cfg.brokers) > 0 {
-		cl, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...), kgo.ProducerLinger(0))
+	if len(cfg.brokers) > 0 && cfg.decisionLog != logOff {
+		l := &decisionLog{mode: cfg.decisionLog}
+		// Under async the buffer holds twice a burst's answers, so a slow
+		// broker drops records only past that; the default would drop
+		// them at a fifth of a burst.
+		cl, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...), kgo.MaxBufferedRecords(100_000), kgo.WithHooks(l))
 		if err != nil {
 			return err
 		}
+		l.client = cl
 		defer cl.Close()
+		// Runs before Close: a restart between runs sends what is buffered.
+		defer func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			cl.Flush(ctx)
+		}()
 		if err := bus.EnsureTopics(ctx, cl, 8, decisionsTopic); err != nil {
 			return err
 		}
-		srv.decisions = &decisionLog{client: cl}
+		srv.decisions = l
 	}
 	var reservations *saga.Reservations
 	var relay *outbox.Relay
@@ -172,6 +187,7 @@ func run() error {
 				"canceled":        p.CanceledAcquireCount(),
 			},
 		}
+		stats["decisions"] = srv.decisions.stats()
 		if reservations != nil {
 			stats["saga"] = map[string]int64{
 				"duplicates_absorbed":  reservations.Duplicates.Load(),
@@ -295,34 +311,38 @@ func (s *server) buy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	claim, err := s.strategy.Claim(r.Context(), req.SKU, req.IdempotencyKey, recordOrder(req.IdempotencyKey))
+	// Every answer has a record, not only "sold out": the count of records
+	// against the count of answers is how a lost record shows.
+	var code int
+	var body buyResponse
 	switch {
 	case err == nil:
-		reply(w, http.StatusOK, buyResponse{Status: "confirmed", StockVersion: claim.StockVersion})
+		code, body = http.StatusOK, buyResponse{Status: "confirmed", StockVersion: claim.StockVersion}
 	case errors.Is(err, inventory.ErrSoldOut):
-		if err := s.decisions.soldOut(r.Context(), req.IdempotencyKey, req.SKU, err); err != nil {
-			// Nothing was taken, but a sold-out answer the checker cannot
-			// judge is not given: the client is told the outcome is unknown,
-			// which resolves to "did not happen".
-			slog.Warn("decision not logged", "key", req.IdempotencyKey, "err", err)
-			reply(w, http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "decision not logged"})
-			return
-		}
-		reply(w, http.StatusConflict, buyResponse{Status: "sold_out"})
+		code, body = http.StatusConflict, buyResponse{Status: "sold_out"}
 	case errors.Is(err, inventory.ErrContention):
-		reply(w, http.StatusTooManyRequests, buyResponse{Status: "contention"})
+		code, body = http.StatusTooManyRequests, buyResponse{Status: "contention"}
 	case errors.Is(err, inventory.ErrUnknownSKU):
-		reply(w, http.StatusNotFound, buyResponse{Status: "rejected", Error: "unknown sku"})
+		code, body = http.StatusNotFound, buyResponse{Status: "rejected", Error: "unknown sku"}
 	case isUniqueViolation(err):
 		// A retry of a key already processed. Its transaction rolled back,
 		// so the unit it just claimed went back; answer with the original.
-		s.replayOrder(w, r, req.IdempotencyKey)
+		code, body = s.replayOrder(r, req.IdempotencyKey)
 	default:
 		// The commit may or may not have happened. Saying "failed" here
 		// would be a guess, so the client gets a status it must treat as
 		// unknown.
 		slog.Warn("buy outcome unknown", "key", req.IdempotencyKey, "err", err)
-		reply(w, http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: err.Error()})
+		code, body = http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: err.Error()}
 	}
+	if err := s.decisions.record(r.Context(), req.IdempotencyKey, req.SKU, body.Status, err); err != nil {
+		// Under sync, an answer without its record is not given: the client
+		// is told the outcome is unknown, which the checker resolves from
+		// the final state.
+		slog.Warn("decision not logged", "key", req.IdempotencyKey, "err", err)
+		code, body = http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "decision not logged"}
+	}
+	reply(w, code, body)
 }
 
 func recordOrder(idempotencyKey string) inventory.RecordFunc {
@@ -334,16 +354,15 @@ func recordOrder(idempotencyKey string) inventory.RecordFunc {
 	}
 }
 
-func (s *server) replayOrder(w http.ResponseWriter, r *http.Request, idempotencyKey string) {
+func (s *server) replayOrder(r *http.Request, idempotencyKey string) (int, buyResponse) {
 	var status string
 	var version int64
 	err := s.pool.QueryRow(r.Context(),
 		`SELECT status, stock_version FROM orders WHERE idempotency_key = $1`, idempotencyKey).Scan(&status, &version)
 	if err != nil || status != "confirmed" {
-		reply(w, http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "replay lookup failed"})
-		return
+		return http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "replay lookup failed"}
 	}
-	reply(w, http.StatusOK, buyResponse{Status: "confirmed", StockVersion: version})
+	return http.StatusOK, buyResponse{Status: "confirmed", StockVersion: version}
 }
 
 func isUniqueViolation(err error) bool {

@@ -45,9 +45,14 @@ func (h *Harness) markDecisions(ctx context.Context) (decisionMark, error) {
 
 // decisionsSince reads every decision logged after mark, in log order per
 // partition, and writes them to runDir/decisions.jsonl beside the history.
-// Every sold-out answer was acknowledged by the broker before the client
-// saw it, so once the load has finished, the end offsets cover them all.
+// Inventory answers before its record is acknowledged, so the end offsets
+// are taken only once its producer has nothing left buffered; a record it
+// dropped is missing for good, and the checker reports its answer as
+// unlogged.
 func (h *Harness) decisionsSince(ctx context.Context, mark decisionMark, runDir string) ([]checker.Decision, error) {
+	if err := h.awaitDecisionsFlushed(ctx); err != nil {
+		return nil, err
+	}
 	end, err := h.markDecisions(ctx)
 	if err != nil {
 		return nil, err
@@ -106,6 +111,27 @@ func (h *Harness) decisionsSince(ctx context.Context, mark decisionMark, runDir 
 		}
 	}
 	return decisions, nil
+}
+
+func (h *Harness) awaitDecisionsFlushed(ctx context.Context) error {
+	deadline := time.Now().Add(time.Minute)
+	for {
+		s, err := h.stats(ctx)
+		if err != nil {
+			return err
+		}
+		if s.Decisions.Buffered == 0 {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("inventory still buffers %d decisions after a minute", s.Decisions.Buffered)
+		}
+		select {
+		case <-time.After(50 * time.Millisecond):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
 }
 
 // compact keeps one status and a violation count per check, for results/.

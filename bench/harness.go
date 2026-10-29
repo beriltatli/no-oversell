@@ -138,9 +138,30 @@ func (h *Harness) UseStrategy(ctx context.Context, strategy string, env ...strin
 }
 
 type serviceStats struct {
-	Strategy string                    `json:"strategy"`
-	Counters inventory.CounterSnapshot `json:"counters"`
-	Pool     PoolStats                 `json:"pool"`
+	Strategy  string                    `json:"strategy"`
+	Counters  inventory.CounterSnapshot `json:"counters"`
+	Pool      PoolStats                 `json:"pool"`
+	Decisions DecisionLogStats          `json:"decisions"`
+}
+
+// DecisionLogStats is inventory's decision log producer since the process
+// started: records still buffered, acknowledged and lost, and the produce
+// batches (flushes) written with their uncompressed bytes.
+type DecisionLogStats struct {
+	Mode     string `json:"mode"`
+	Buffered int64  `json:"buffered"`
+	Logged   int64  `json:"logged"`
+	Failed   int64  `json:"failed"`
+	Batches  int64  `json:"batches"`
+	Bytes    int64  `json:"bytes"`
+}
+
+func (s DecisionLogStats) Sub(before DecisionLogStats) DecisionLogStats {
+	return DecisionLogStats{
+		Mode: s.Mode, Buffered: s.Buffered,
+		Logged: s.Logged - before.Logged, Failed: s.Failed - before.Failed,
+		Batches: s.Batches - before.Batches, Bytes: s.Bytes - before.Bytes,
+	}
 }
 
 // PoolStats is the inventory service's connection pool: how often a claim
@@ -202,9 +223,12 @@ type Run struct {
 	Answers  *checker.Answers          `json:"answers"`
 	Counters inventory.CounterSnapshot `json:"counters"`
 	Pool     PoolStats                 `json:"pool"`
-	History  []history.Op              `json:"-"`
-	Report   checker.Report            `json:"-"`
-	State    checker.State             `json:"-"`
+	// DecisionLog is the decision log's producer over the run.
+	DecisionLog DecisionLogStats   `json:"decision_log"`
+	History     []history.Op       `json:"-"`
+	Decisions   []checker.Decision `json:"-"`
+	Report      checker.Report     `json:"-"`
+	State       checker.State      `json:"-"`
 }
 
 // Verdict is the compact per-invariant outcome kept in results/; the full
@@ -254,16 +278,16 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	}
 	r.Counters = after.Counters.Sub(before.Counters)
 	r.Pool = after.Pool.Sub(before.Pool)
+	r.DecisionLog = after.Decisions.Sub(before.Decisions)
 
 	r.State, err = snapshot.Read(ctx, h.pg, h.rdb, snapshot.Options{TTLElapsed: true, StockIn: StockSourceFor(strategy)})
 	if err != nil {
 		return r, err
 	}
-	decisions, err := h.decisionsSince(ctx, mark, runDir)
-	if err != nil {
+	if r.Decisions, err = h.decisionsSince(ctx, mark, runDir); err != nil {
 		return r, err
 	}
-	r.Report, r.Ops, r.Verdict, r.Liveness = verdicts(r.History, r.State, decisions)
+	r.Report, r.Ops, r.Verdict, r.Liveness = verdicts(r.History, r.State, r.Decisions)
 	r.Answers = r.Report.Answers
 	return r, writeReport(runDir, r.Report)
 }

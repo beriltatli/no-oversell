@@ -71,6 +71,8 @@ services:
       RESERVATION_TTL: ${RESERVATION_TTL:-2s}
       CRASH_AFTER_COMMIT: ${INVENTORY_CRASH:-}
       DUPLICATE_PUBLISH: ${DUPLICATE_PUBLISH:-}
+      # off, sync or async: how an answer waits for its decision record.
+      DECISION_LOG: ${DECISION_LOG:-sync}
     ports:
       - "127.0.0.1:8081:8080"
     # An injected crash exits with code 3; the restart is the recovery

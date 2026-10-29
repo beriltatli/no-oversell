@@ -47,10 +47,10 @@ type LivenessConfig struct {
 // at all.
 var DefaultLiveness = LivenessConfig{MaxUnknownFraction: 0.05, LatencyBound: 100 * time.Millisecond}
 
-// Decision is one sold-out answer as the inventory service wrote it to the
-// event log (topic inventory.decisions) before replying. Remaining is the
-// SKU's units on the shelf, across every bucket, as the read that decided
-// saw them.
+// Decision is one answer as the inventory service wrote it to the event
+// log (topic inventory.decisions). Only sold-out decisions are judged; for
+// them, Remaining is the SKU's units on the shelf, across every bucket, as
+// the read that decided saw them.
 type Decision struct {
 	Key       string `json:"idempotency_key"`
 	SKU       string `json:"sku"`
@@ -61,6 +61,9 @@ type Decision struct {
 // SoldOutReply is how a sold-out answer reaches the client: inventory's
 // 409, and the gateway's 409 for a saga inventory rejected.
 const SoldOutReply = "409 Conflict"
+
+// SoldOutDecision is the outcome a sold-out decision is logged with.
+const SoldOutDecision = "sold_out"
 
 // Answers is every request sorted by what the client was told. Each
 // request is in exactly one class, so the four add up to the total.
@@ -191,8 +194,12 @@ func (ix *index) noUndersell(a *Answers, decisions []Decision) Result {
 	// Per key, the last decision is the one answered: an earlier one
 	// belongs to an attempt that failed before its answer was committed.
 	last := make(map[string]Decision, len(decisions))
+	var soldOut int
 	for _, d := range decisions {
-		last[d.Key] = d
+		if d.Outcome == SoldOutDecision {
+			last[d.Key] = d
+			soldOut++
+		}
 	}
 	withStock := Violation{Kind: "sold-out-with-stock"}
 	unlogged := Violation{Kind: "sold-out-unlogged"}
@@ -226,7 +233,7 @@ func (ix *index) noUndersell(a *Answers, decisions []Decision) Result {
 		unlogged.Detail = fmt.Sprintf("%d sold-out answers have no decision in the event log", n)
 		res.Violations = append(res.Violations, unlogged)
 	}
-	res.Note = fmt.Sprintf("%d sold-out answers checked against %d logged decisions", a.SoldOut, len(decisions))
+	res.Note = fmt.Sprintf("%d sold-out answers checked against %d logged sold-out decisions", a.SoldOut, soldOut)
 	return res.settle()
 }
 
