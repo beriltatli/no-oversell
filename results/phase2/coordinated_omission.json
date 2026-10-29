@@ -9,10 +9,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1069125,
-      "p95_ns": 10373292,
-      "p99_ns": 27621708,
-      "max_ns": 1099881250,
+      "p50_ns": 1007625,
+      "p95_ns": 10694625,
+      "p99_ns": 24818583,
+      "max_ns": 1136498667,
       "latency_samples": 4500
     },
     "run": {
@@ -31,13 +31,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999628042,
+        "wall_ns": 9999202834,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.11973665370062372,
-        "send_lag_p99_ns": 39375,
-        "send_lag_max_ns": 1595667
+        "generator_cores": 0.11067782285973378,
+        "send_lag_p99_ns": 44625,
+        "send_lag_max_ns": 1311583
       },
       "ops": {
         "total": 5000,
@@ -77,6 +77,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 5000,
+        "sales": 5000,
+        "sold_out": 0,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 23108500,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "counters": {
         "attempts": 5000,
         "conflicts": 0,
@@ -89,7 +115,7 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 1031701,
+        "acquire_ns": 1547426,
         "waited_acquires": 0,
         "canceled": 0
       }
@@ -108,9 +134,9 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "host_noise": {
-    "cores": 0.2751666509155599,
-    "top_process": "Claude Helper (Renderer)",
-    "top_process_cores": 0.04258531484715721
+    "cores": 0.43475685552384713,
+    "top_process": "claude",
+    "top_process_cores": 0.07904670085462623
   },
   "open_loop": {
     "latency": {
@@ -122,10 +148,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1203166,
-      "p95_ns": 830980166,
-      "p99_ns": 1057022833,
-      "max_ns": 1145017833,
+      "p50_ns": 1316250,
+      "p95_ns": 797799500,
+      "p99_ns": 1028774792,
+      "max_ns": 1168798709,
       "latency_samples": 4500
     },
     "run": {
@@ -144,13 +170,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999040625,
+        "wall_ns": 9999512584,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.14294691396955897,
-        "send_lag_p99_ns": 1840750,
-        "send_lag_max_ns": 10836333
+        "generator_cores": 0.13347740590232754,
+        "send_lag_p99_ns": 729417,
+        "send_lag_max_ns": 6500584
       },
       "ops": {
         "total": 5000,
@@ -190,6 +216,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 5000,
+        "sales": 5000,
+        "sold_out": 0,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1022859000,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "counters": {
         "attempts": 5000,
         "conflicts": 0,
@@ -202,8 +254,8 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 278877057141,
-        "waited_acquires": 816,
+        "acquire_ns": 277134921958,
+        "waited_acquires": 799,
         "canceled": 0
       }
     }

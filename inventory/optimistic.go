@@ -53,7 +53,7 @@ func (o *Optimistic) attempt(ctx context.Context, sku string, record RecordFunc)
 		return Claim{}, err
 	}
 	if available <= 0 {
-		return Claim{}, ErrSoldOut
+		return Claim{}, soldOut(available)
 	}
 
 	// The version predicate turns the stale read into a no-op instead of a

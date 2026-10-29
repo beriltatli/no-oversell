@@ -28,6 +28,9 @@ type Reservations struct {
 	Strategy inventory.Strategy
 	TTL      time.Duration
 	Crash    *crashpoint.Points
+	// LogSoldOut, if set, writes the decision behind a sold-out rejection
+	// to the event log before the rejection is committed.
+	LogSoldOut func(ctx context.Context, key, sku string, soldOut error) error
 
 	// Duplicates counts deliveries recognised as already applied.
 	Duplicates atomic.Int64
@@ -110,6 +113,13 @@ func (s *Reservations) reserve(ctx context.Context, messageID string, msg Messag
 		return nil
 	case errors.Is(err, inventory.ErrSoldOut):
 		reason = "sold_out"
+		if s.LogSoldOut != nil {
+			// Unlogged, the command is redelivered and decided again; the
+			// checker judges the last decision for a key.
+			if err := s.LogSoldOut(ctx, msg.IdempotencyKey, msg.SKU, err); err != nil {
+				return err
+			}
+		}
 	case errors.Is(err, inventory.ErrUnknownSKU):
 		reason = "unknown_sku"
 	case isUniqueViolation(err):

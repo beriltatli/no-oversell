@@ -66,7 +66,7 @@ func (n *Naive) attempt(ctx context.Context, sku string, record RecordFunc) (Cla
 		return Claim{}, err
 	}
 	if available <= 0 {
-		return Claim{}, ErrSoldOut
+		return Claim{}, soldOut(available)
 	}
 
 	// By the time this write lands, the check above may be stale: another

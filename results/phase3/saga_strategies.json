@@ -31,21 +31,21 @@
       "summary": {
         "count": 2000,
         "rate": 100,
-        "wall_ns": 19994866959,
+        "wall_ns": 20016912334,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
-        "generator_cores": 0.03560813890184584,
-        "send_lag_p99_ns": 1415417,
-        "send_lag_max_ns": 28378500
+        "fail": 1488,
+        "unknown": 12,
+        "generator_cores": 0.06823420002095115,
+        "send_lag_p99_ns": 52611000,
+        "send_lag_max_ns": 158283500
       },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
+        "fail": 1488,
+        "unknown": 12,
         "unknown_happened": 0,
-        "unknown_not_happened": 0
+        "unknown_not_happened": 12
       },
       "verdict": {
         "money-conservation": {
@@ -77,17 +77,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1098,
+        "errors": 390,
+        "unknown": 12,
+        "no_reply": 0,
+        "p99_ns": 7662244834,
+        "sold_out_with_stock": 102,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 1,
-          "published": 2529,
+          "expired": 378,
+          "published": 3169,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 22,
+          "ambiguous_payments": 60,
           "duplicates_absorbed": 0,
-          "published": 2528,
+          "published": 2791,
           "published_duplicates": 0
         }
       },
@@ -120,18 +146,18 @@
       "summary": {
         "count": 2000,
         "rate": 1000,
-        "wall_ns": 11603979750,
-        "ok": 1366,
-        "fail": 634,
+        "wall_ns": 8502977459,
+        "ok": 1113,
+        "fail": 887,
         "unknown": 0,
-        "generator_cores": 0.07458096434544363,
-        "send_lag_p99_ns": 868417,
-        "send_lag_max_ns": 7651000
+        "generator_cores": 0.06314235249814978,
+        "send_lag_p99_ns": 1447292,
+        "send_lag_max_ns": 14465292
       },
       "ops": {
         "total": 2000,
-        "ok": 1366,
-        "fail": 634,
+        "ok": 1113,
+        "fail": 887,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -166,17 +192,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 1113,
+        "sold_out": 599,
+        "errors": 288,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 5498133959,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 481,
-          "published": 4141,
+          "expired": 228,
+          "published": 3496,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 103,
+          "ambiguous_payments": 73,
           "duplicates_absorbed": 0,
-          "published": 3660,
+          "published": 3268,
           "published_duplicates": 0
         }
       },
@@ -209,13 +261,13 @@
       "summary": {
         "count": 2000,
         "rate": 100,
-        "wall_ns": 19995269042,
+        "wall_ns": 19999586792,
         "ok": 500,
         "fail": 1500,
         "unknown": 0,
-        "generator_cores": 0.03259456017476076,
-        "send_lag_p99_ns": 1385250,
-        "send_lag_max_ns": 8590792
+        "generator_cores": 0.034543963692107466,
+        "send_lag_p99_ns": 1536209,
+        "send_lag_max_ns": 10272292
       },
       "ops": {
         "total": 2000,
@@ -255,17 +307,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1475,
+        "errors": 25,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1247617417,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 2,
-          "published": 2531,
+          "expired": 0,
+          "published": 2525,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 25,
+          "ambiguous_payments": 30,
           "duplicates_absorbed": 0,
-          "published": 2529,
+          "published": 2525,
           "published_duplicates": 0
         }
       },
@@ -298,13 +376,13 @@
       "summary": {
         "count": 2000,
         "rate": 100,
-        "wall_ns": 19996394917,
+        "wall_ns": 20003509250,
         "ok": 500,
         "fail": 1500,
         "unknown": 0,
-        "generator_cores": 0.036133763260782874,
-        "send_lag_p99_ns": 1508083,
-        "send_lag_max_ns": 23681542
+        "generator_cores": 0.06175886363538937,
+        "send_lag_p99_ns": 43325208,
+        "send_lag_max_ns": 220376042
       },
       "ops": {
         "total": 2000,
@@ -344,17 +422,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1466,
+        "errors": 34,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 3994568167,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 3,
-          "published": 2536,
+          "expired": 10,
+          "published": 2544,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 31,
+          "ambiguous_payments": 33,
           "duplicates_absorbed": 0,
-          "published": 2533,
+          "published": 2534,
           "published_duplicates": 0
         }
       },
@@ -387,13 +491,13 @@
       "summary": {
         "count": 2000,
         "rate": 100,
-        "wall_ns": 20010394167,
+        "wall_ns": 20004038500,
         "ok": 500,
         "fail": 1500,
         "unknown": 0,
-        "generator_cores": 0.03670047645593687,
-        "send_lag_p99_ns": 1714917,
-        "send_lag_max_ns": 20144042
+        "generator_cores": 0.04815847559981451,
+        "send_lag_p99_ns": 61363667,
+        "send_lag_max_ns": 131654959
       },
       "ops": {
         "total": 2000,
@@ -433,17 +537,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1479,
+        "errors": 21,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 3683485292,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
           "expired": 0,
-          "published": 2527,
+          "published": 2521,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 25,
+          "ambiguous_payments": 28,
           "duplicates_absorbed": 0,
-          "published": 2527,
+          "published": 2521,
           "published_duplicates": 0
         }
       },
@@ -476,21 +606,21 @@
       "summary": {
         "count": 2000,
         "rate": 100,
-        "wall_ns": 20008608000,
+        "wall_ns": 30009119042,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
-        "generator_cores": 0.039117713736008024,
-        "send_lag_p99_ns": 2206125,
-        "send_lag_max_ns": 55069417
+        "fail": 598,
+        "unknown": 902,
+        "generator_cores": 0.05249231068047426,
+        "send_lag_p99_ns": 37278084,
+        "send_lag_max_ns": 164149084
       },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
+        "fail": 598,
+        "unknown": 902,
         "unknown_happened": 0,
-        "unknown_not_happened": 0
+        "unknown_not_happened": 902
       },
       "verdict": {
         "money-conservation": {
@@ -522,17 +652,43 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 562,
+        "errors": 36,
+        "unknown": 902,
+        "no_reply": 0,
+        "p99_ns": 10021622375,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "stats": {
         "inventory": {
           "duplicates_absorbed": 0,
-          "expired": 2,
-          "published": 2530,
+          "expired": 1,
+          "published": 2537,
           "published_duplicates": 0
         },
         "order": {
-          "ambiguous_payments": 30,
+          "ambiguous_payments": 23,
           "duplicates_absorbed": 0,
-          "published": 2528,
+          "published": 2536,
           "published_duplicates": 0
         }
       },

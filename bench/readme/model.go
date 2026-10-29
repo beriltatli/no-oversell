@@ -21,6 +21,7 @@ type Data struct {
 
 	Naive        NaiveSummary
 	Serializable SerializableSummary
+	Live         LiveSummary
 	CO           COSummary
 	DualWrite    DualWriteSummary
 	Outbox       OutboxSummary
@@ -68,6 +69,38 @@ type RetryLoad struct {
 
 type SerializableSummary struct {
 	Serializable, Optimistic []RetryLoad
+}
+
+// LiveRow is the liveness of one strategy's correctness runs at one load.
+type LiveRow struct {
+	Strategy  string
+	Rate      float64
+	Count     int
+	Runs      int
+	Unknown   string
+	P99       string
+	WithStock string
+	Unsold    string
+	// Failed is every liveness check that failed in any of the runs.
+	Failed []string
+}
+
+type LiveSummary struct {
+	Stock      int
+	MaxUnknown float64
+	Bound      time.Duration
+	Rows       []LiveRow
+	// The highest load, and the strategies that failed a liveness check
+	// there or at a lower one.
+	TopRate              float64
+	FailedTop, FailedLow []string
+	// Strategies whose sold-out answers were all decided on an empty
+	// shelf; Unlogged counts sold-out answers missing from the event log.
+	NeverWithStock []string
+	Unlogged       int
+	// StrandedAgree: in every run, the sold-out answers the checker found
+	// decided with stock equal the strategy's own stranded counter.
+	StrandedAgree bool
 }
 
 type COSummary struct {
@@ -250,7 +283,7 @@ func build(r *results) (Data, error) {
 		return d, err
 	}
 	for _, f := range []func(*Data, *results) error{
-		naiveSummary, serializable, coordinated, dualWriteSummary, outboxSummary,
+		naiveSummary, serializable, liveSummary, coordinated, dualWriteSummary, outboxSummary,
 		chaosSummary, sweepSummary, flashSummary, strandedSummary, sagaSummary,
 	} {
 		if err := f(&d, r); err != nil {
@@ -398,6 +431,86 @@ func retryLoads(r *results, strategy string) ([]RetryLoad, error) {
 		})
 	}
 	return out, nil
+}
+
+// liveSummary groups every correctness run by strategy and load, as
+// retryLoads does, and reads its liveness verdict and answers.
+func liveSummary(d *Data, r *results) error {
+	c := r.live
+	if c.Liveness.LatencyBound == 0 {
+		return fmt.Errorf("correctness_sync_decision_log.json has no liveness_config")
+	}
+	l := LiveSummary{Stock: c.Stock.Initial, MaxUnknown: c.Liveness.MaxUnknownFraction, Bound: c.Liveness.LatencyBound, StrandedAgree: true}
+	type load struct {
+		rate  float64
+		count int
+	}
+	failedTop, failedLow := map[string]bool{}, map[string]bool{}
+	for _, strategy := range ordered(c.Runs) {
+		var order []load
+		unknown, p99, withStock, unsold := map[load][]float64{}, map[load][]float64{}, map[load][]float64{}, map[load][]float64{}
+		unbounded := map[load]bool{}
+		failed := map[load]map[string]bool{}
+		everWithStock := false
+		for _, run := range c.Runs[strategy] {
+			a := run.Answers
+			if a == nil || run.Liveness == nil {
+				return fmt.Errorf("%s correctness run has no liveness verdict", strategy)
+			}
+			k := load{run.Load.Rate, run.Load.Count}
+			if _, seen := unknown[k]; !seen {
+				order = append(order, k)
+				failed[k] = map[string]bool{}
+			}
+			unknown[k] = append(unknown[k], 100*float64(a.Unknown)/float64(a.Total))
+			p99[k] = append(p99[k], msf(a.P99))
+			unbounded[k] = unbounded[k] || a.P99Unbounded
+			withStock[k] = append(withStock[k], float64(a.SoldOutWithStock))
+			unsold[k] = append(unsold[k], float64(a.Unsold))
+			everWithStock = everWithStock || a.SoldOutWithStock > 0
+			l.StrandedAgree = l.StrandedAgree && a.SoldOutWithStock == run.Counters.Stranded
+			l.Unlogged += a.Unlogged
+			for _, check := range run.Liveness.failed() {
+				failed[k][check] = true
+			}
+			l.TopRate = max(l.TopRate, run.Load.Rate)
+		}
+		if !everWithStock {
+			l.NeverWithStock = append(l.NeverWithStock, strategy)
+		}
+		for _, k := range order {
+			row := LiveRow{
+				Strategy: strategy, Rate: k.rate, Count: k.count, Runs: len(unknown[k]),
+				Unknown: span(unknown[k], "%.1f", "%"), P99: span(p99[k], "%.1f", " ms"),
+				WithStock: span(withStock[k], "%.0f", ""), Unsold: span(unsold[k], "%.0f", ""),
+				Failed: slices.Sorted(mapKeys(failed[k])),
+			}
+			if unbounded[k] {
+				row.P99 = "unbounded"
+			}
+			l.Rows = append(l.Rows, row)
+		}
+	}
+	for _, row := range l.Rows {
+		if len(row.Failed) == 0 {
+			continue
+		}
+		if row.Rate == l.TopRate {
+			failedTop[row.Strategy] = true
+		} else {
+			failedLow[row.Strategy] = true
+		}
+	}
+	for _, s := range strategyOrder {
+		if failedTop[s] {
+			l.FailedTop = append(l.FailedTop, s)
+		}
+		if failedLow[s] {
+			l.FailedLow = append(l.FailedLow, s)
+		}
+	}
+	d.Live = l
+	return nil
 }
 
 func coordinated(d *Data, r *results) error {

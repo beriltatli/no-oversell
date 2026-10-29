@@ -385,3 +385,29 @@ blind spots.
 the integration tests, and the integration tests rewrite results/phase1–4.
 A green `make check` therefore leaves the README stale until `make readme`
 runs; the phase commit includes both.
+
+**Q1.** The checker checks safety, not liveness: a system that answers
+every request with a timeout, or sells nothing, passes every invariant.
+What would catch it, and why can that check not be an invariant over the
+final state like the others?
+
+*Answered correctly.* Safety says nothing bad happens and is refuted by
+one state (sold ≤ stock); liveness says something good eventually happens
+and is a property of behaviour over time. Doing nothing is always safe: a
+final state with nothing sold means both "no one asked" and "everyone was
+stalled into a timeout", and only the inputs and their timing tell them
+apart (how many asked, when, whether stock existed then, what each was
+told), which is the history and the event log. Pure liveness cannot be
+refuted on a finite trace, so it is made bounded ("within T") to become
+testable.
+
+**Q2.** The drift test already compares the README byte for byte with what
+the results render. Why does the template also need a test that it types
+no number, and what would pass with the drift test alone?
+
+*Answered correctly.* The drift test asks whether the README is the render
+of template and results; a number typed into the template is copied by the
+render, so the README still matches and the test stays green after the
+measurement changes (a retry rate re-measured at 71% still reads 69%). The
+literal-number test asks whether every number on the page comes from a
+measurement. Both are needed.

@@ -91,17 +91,34 @@ type naiveOversell struct {
 	} `json:"runs"`
 }
 
+type answers struct {
+	Total            int           `json:"total"`
+	Unknown          int           `json:"unknown"`
+	P99              time.Duration `json:"p99_ns"`
+	P99Unbounded     bool          `json:"p99_unbounded"`
+	SoldOutWithStock int           `json:"sold_out_with_stock"`
+	Unlogged         int           `json:"sold_out_unlogged"`
+	Unsold           int           `json:"unsold_with_demand"`
+}
+
 type correctness struct {
-	Stock stock `json:"stock"`
-	Runs  map[string][]struct {
+	Stock    stock `json:"stock"`
+	Liveness struct {
+		MaxUnknownFraction float64       `json:"max_unknown_fraction"`
+		LatencyBound       time.Duration `json:"latency_bound_ns"`
+	} `json:"liveness_config"`
+	Runs map[string][]struct {
 		Load      loadConfig `json:"load"`
 		Ops       ops        `json:"ops"`
 		Verdict   verdict    `json:"verdict"`
+		Liveness  verdict    `json:"liveness"`
+		Answers   *answers   `json:"answers"`
 		RetryRate float64    `json:"retry_rate"`
 		Counters  struct {
 			Attempts  int `json:"attempts"`
 			Conflicts int `json:"conflicts"`
 			Exhausted int `json:"exhausted"`
+			Stranded  int `json:"stranded"`
 		} `json:"counters"`
 	} `json:"runs"`
 }
@@ -277,8 +294,11 @@ type sagaSweep struct {
 
 // results is every file the README draws on, decoded.
 type results struct {
-	naive      naiveOversell
-	correct    correctness
+	naive   naiveOversell
+	correct correctness
+	// live is the correctness runs repeated once inventory logged its
+	// sold-out decisions, the only ones with a liveness verdict.
+	live       correctness
 	co         coordinatedOmission
 	dualWrite  dualWrite
 	reconciled dualWrite
@@ -301,6 +321,7 @@ func readResults(root string) (*results, error) {
 	}{
 		{"phase1/naive_oversell.json", &r.naive},
 		{"phase2/correctness.json", &r.correct},
+		{"phase6/correctness_sync_decision_log.json", &r.live},
 		{"phase2/coordinated_omission.json", &r.co},
 		{"phase2/redis_dual_write.json", &r.dualWrite},
 		{"phase4/redis_reconciled.json", &r.reconciled},

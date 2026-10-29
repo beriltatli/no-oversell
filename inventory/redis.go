@@ -75,7 +75,8 @@ func (r *RedisLua) Claim(ctx context.Context, sku, idempotencyKey string, record
 	}
 	switch version {
 	case -1:
-		return Claim{}, ErrSoldOut
+		// The script answers -1 only after reading available <= 0.
+		return Claim{}, soldOut(0)
 	case -2:
 		return Claim{}, ErrUnknownSKU
 	}

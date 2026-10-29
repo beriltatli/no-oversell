@@ -6,10 +6,11 @@
 
 On one laptop, for 5 inventory strategies under 7 injected faults: yes, with one exception that the checker found and then saw fixed, and one limit that is not solved. The checker was first shown to catch hand-built violations of every invariant, then to catch the deliberately broken strategy.
 
-- **The broken strategy is caught.** The naive read–check–write oversold in 6 of 6 Phase 1 runs, each flagged with lost-update witnesses; the worst confirmed 6128 orders for 500 units at 50000/s. In the chaos matrix it was flagged in 6 of 8 cells. In the others (broker-restart, duplicates) the race did not reach the final state; rerun, it oversold and was flagged in 9 of 10 runs.
+- **The broken strategy is caught.** The naive read–check–write oversold in 6 of 6 Phase 1 runs, each flagged with lost-update witnesses; the worst confirmed 7011 orders for 500 units at 50000/s. In the chaos matrix it was flagged in 6 of 8 cells. In the others (broker-restart, duplicates) the race did not reach the final state; rerun, it oversold and was flagged in 9 of 10 runs.
 - **The correct strategies hold under chaos.** 0 invariant violations in 40 cells: naive-serializable, pessimistic, optimistic, redis, buckets, each under every fault and the control, 2000 purchases at 100/s per cell. All 9722 purchases whose client timed out resolved to exactly one of "happened" or "did not happen".
-- **The exception: the Redis/Postgres dual write.** With Postgres paused, the Redis strategy took 1434 units out of Redis with no order behind them, and `no-stuck-stock` failed. A reconciler that rolls orphaned claims forward, every 200 ms, made the same scenario pass.
+- **The exception: the Redis/Postgres dual write.** With Postgres paused, the Redis strategy took 1478 units out of Redis with no order behind them, and `no-stuck-stock` failed. A reconciler that rolls orphaned claims forward, every 200 ms, made the same scenario pass.
 - **What I would ship for this sale: `redis-reconciled`.** In 3 bursts of 50000 buyers within 1 s it sold exactly 500 every time, told all 49500 others "sold out" with 0 timeouts, and was sold out after 333.2–649.2 ms; pessimistic locking left 26110–27305 buyers per burst without an answer. Sustained, it held 3000/s at p99 36.1 ms, pessimistic 1000/s.
+- **Safe is not served.** Every invariant above is safety, which a system that does nothing passes. Three liveness checks now run beside them, reading inventory's sold-out decisions from the event log: every request answered, no undersell, bounded p99. On inventory's own endpoint naive-serializable, pessimistic, optimistic, redis, buckets failed at least one at 50000/s, and naive-serializable, pessimistic, optimistic, redis, buckets also at the lower load.
 - **The limit: the saga.** That burst was measured on the inventory service's own endpoint. Through the full saga every strategy's knee lies between 200/s and 300/s, bounded by the saga's own writes, and nothing in front of it turns sold-out buyers away.
 
 Measured on Apple M3, 8 GiB; Docker VM 8 CPUs, 3.83 GiB; postgres 2 CPUs, 768 MiB; inventory 2 CPUs, 128 MiB; redis 1 CPU, 128 MiB; inventory pool 32 connections; load generator on the host, outside Docker, same machine. Every number on this page is read from `results/`.
@@ -44,6 +45,7 @@ flowchart LR
   inv -->|outbox, relay| evt[("Redpanda<br/>inventory events")]
   evt --> ord
   ord -->|charge, refund<br/>idempotency key| pay["payment mock<br/>declines, ambiguous timeouts"]
+  inv -->|"sold-out decisions,<br/>before the answer"| dec[("Redpanda<br/>inventory.decisions")]
   inv --- invdb[("Postgres shop<br/>stock, reservations, outbox")]
   inv --- redis[("Redis<br/>stock, Redis strategy only")]
   ord --- orddb[("Postgres orders<br/>orders, outbox, processed messages")]
@@ -53,12 +55,14 @@ flowchart LR
   chk -.-> orddb
   chk -.-> paydb
   chk -.-> redis
+  chk -.->|event log| dec
 ```
 
 - **Transactional outbox** (`outbox/`). A service writes its state change and the message it owes in one transaction; a relay publishes afterwards. A crash between commit and publish delays the message instead of losing it.
 - **Idempotent consumers.** Each consumer records the message it applied in the same transaction as the effect, so a redelivery finds the record and does nothing. The Redis strategy's effect lives outside that transaction, so its Lua scripts are idempotent per key instead.
 - **Saga with compensation** (`saga/`). Reserve, create order, charge, confirm. A declined charge releases the reservation; an ambiguous one is repeated under the same idempotency key until the provider answers definitely. Every order transition is a conditional update from one named status, so two events racing for the same order cannot both apply.
 - **Reservation TTL.** An unpaid reservation expires and returns its unit. Confirmation is conditional on the reservation still being held: when the TTL wins, inventory answers `confirm_refused` and the order is refunded, never confirmed on a unit that went back to the shelf.
+- **Decision log** (`services/inventory/decisions.go`). Every "sold out" is written to `inventory.decisions` with the stock the deciding read saw, and answered only once the broker has acknowledged it; if the write fails, the buyer is told the outcome is unknown instead. A "sold out" with no record behind it cannot be given.
 - **The strategies behind one interface** (`inventory/`): naive, the same code under `SERIALIZABLE`, `SELECT … FOR UPDATE`, a version column with compare-and-set, a Lua decrement in Redis, and stock split into buckets. `redis-reconciled` is the Redis strategy with its reconciler on (`services/inventory/reconcile.go`).
 
 ## The checker
@@ -75,11 +79,21 @@ The checker (`checker/`) shares no code with the services. It reads the client h
 | `no-stuck-stock` | available + reserved + sold equals the initial stock, and once every TTL has passed nothing is reserved and no order is pending |
 | `unknown-resolved` | every purchase whose client timed out ended as exactly one of "happened" or "did not happen" |
 
+Safety is not enough: a system that answers every request with a timeout, or "sold out" while units sit on the shelf, passes all seven. Three liveness checks are reported beside them, never inside them, because a fault injected on purpose may break them without anything being sold twice:
+
+| check | holds when |
+|---|---|
+| `every-request-answered` | requests = sales + "sold out" + errors + unknown, and at most 5% are unknown |
+| `no-undersell` | a SKU asked for at least as often as it has units sells every unit, and every "sold out" was decided by a read that saw an empty shelf, according to the event log |
+| `bounded-latency` | p99, from each request's intended send time, is at most 100.0 ms; a request with no reply counts as slower than any bound |
+
+"Eventually answered" cannot be refuted by a finite history, so each check carries a bound. The defaults are the sweep's: the knee rule below calls a rate sustained only if p99 is within the same 100.0 ms and goodput within the same margin, so a run inside the measured capacity passes and one past it fails, for one reason in both places. Both bounds are flags of `checker/cmd/check`. The final state alone cannot tell a buyer turned away from a full shelf from one turned away from an empty one, which is why the decision log exists: a strategy that refuses early buyers with stock left and then sells every unit to later ones ends exactly like a correct one.
+
 A timeout is recorded as **unknown**, not as a failure: the purchase may have committed after the client stopped waiting. Recording it as a failure would make the checker accuse a correct system, and ignoring it would let a system that charges on timeout and loses the order go unseen.
 
-It was tested before the system was trusted: hand-built histories with a known violation of each invariant (`tests/checker/known_violations_test.go`), random correct histories with one fault injected into each (`tests/checker/mutation_test.go`), then the naive strategy under load. Like Elle it treats the system as a black box; unlike Elle, which infers a dependency graph between transactions and searches it for cycles (refs/04 §6), it evaluates domain invariants over the final state. What that misses is listed under [How the checker could still be fooled](#how-the-checker-could-still-be-fooled).
+It was tested before the system was trusted: hand-built histories with a known violation of each invariant (`tests/checker/known_violations_test.go`), random correct histories with one fault injected into each (`tests/checker/mutation_test.go`), then the naive strategy under load. The liveness checks were tested the same way, against fake shops driven by the real load generator (`tests/checker/liveness_test.go`): one that never answers and one that always says "sold out" pass every safety invariant and are both caught, one that refuses early buyers while it has stock is caught only through its decisions, and a correct one passes everything. Like Elle it treats the system as a black box; unlike Elle, which infers a dependency graph between transactions and searches it for cycles (refs/04 §6), it evaluates domain invariants over the final state. What that misses is listed under [How the checker could still be fooled](#how-the-checker-could-still-be-fooled).
 
-**The outbox and the idempotent consumer, seen by the checker** (`results/phase3`). With crash points firing after commit and before acknowledgement, inventory and order restarted (inventory 2 times and order 5 times), 3 orders committed by a process that then died were published by its successor 0.5–1.7 s later, and every invariant passed. With every message published twice, inventory absorbed 2518 duplicates and order 2518, and every invariant passed.
+**The outbox and the idempotent consumer, seen by the checker** (`results/phase3`). With crash points firing after commit and before acknowledgement, inventory and order restarted (inventory 3 times and order 4 times), 2 orders committed by a process that then died were published by its successor 0.7–1.0 s later, and every invariant passed. With every message published twice, inventory absorbed 2524 duplicates and order 2525, and every invariant passed.
 
 ## Chaos matrix
 
@@ -124,7 +138,26 @@ Each FAIL names the invariant and its violation count; `redis` runs without its 
 
 Both kinds have one root cause, the lost update: naive writes back an absolute value computed from its read. Two claims that read the same stock both write it minus one and both record an order, so units are oversold, and the checker names the orders that installed the same stock version. A claim that read the stock before a concurrent release, which adds one in place, writes its stale value over the release, so the returned unit vanishes. Under ambiguous payments and the TTL race, where many reservations are released, the checker found units missing rather than oversold.
 
-**The Redis dual write, which this matrix does not show.** Redis decrements the stock and Postgres records the order, two writes with no shared transaction. Pausing Postgres (docker pause of postgres for 6s starting 1s into the run, `results/phase2/redis_dual_write.json`) left 1434 units decremented in Redis with no order behind them; the checker failed no-stuck-stock. Rolling the orphaned claims forward into orders, rather than giving the units back, cannot race a slow insert: a late insert hits the primary key. With the reconciler on, the same scenario passed every invariant, and all 1479 timed-out purchases resolved as having happened (`results/phase4/redis_reconciled.json`).
+**The Redis dual write, which this matrix does not show.** Redis decrements the stock and Postgres records the order, two writes with no shared transaction. Pausing Postgres (docker pause of postgres for 6s starting 1s into the run, `results/phase2/redis_dual_write.json`) left 1478 units decremented in Redis with no order behind them; the checker failed no-stuck-stock. Rolling the orphaned claims forward into orders, rather than giving the units back, cannot race a slow insert: a late insert hits the primary key. With the reconciler on, the same scenario passed every invariant, and all 1479 timed-out purchases resolved as having happened (`results/phase4/redis_reconciled.json`).
+
+## Liveness
+
+The correctness runs repeated once inventory logged its sold-out decisions, the answer waiting for the broker's acknowledgement (`results/phase6/correctness_sync_decision_log.json`: 500 units, inventory's own endpoint, the loads `make check` runs), judged for liveness as well. The tests record liveness rather than require it: whether a strategy answers a load in time is a measurement.
+
+| strategy | load | runs | unknown | p99 | "sold out" with stock | unsold | failed |
+|---|---|---|---|---|---|---|---|
+| naive-serializable | 5000 at 2000/s | 2 | 0.0% | 1392.9–1914.9 ms | 0 | 0 | bounded-latency |
+| naive-serializable | 50000 at 50000/s | 1 | 41.1% | 5165.8 ms | 0 | 0 | bounded-latency, every-request-answered |
+| pessimistic | 5000 at 2000/s | 2 | 0.0% | 381.3–730.6 ms | 0 | 0 | bounded-latency |
+| pessimistic | 50000 at 50000/s | 1 | 94.7% | 7818.3 ms | 0 | 0 | bounded-latency, every-request-answered |
+| optimistic | 5000 at 2000/s | 2 | 0.0% | 1908.0–3220.8 ms | 0 | 0 | bounded-latency |
+| optimistic | 50000 at 50000/s | 1 | 95.0% | 7113.7 ms | 0 | 0 | bounded-latency, every-request-answered |
+| redis | 5000 at 2000/s | 2 | 0.0% | 132.7–681.4 ms | 0 | 0 | bounded-latency |
+| redis | 50000 at 50000/s | 1 | 0.0% | 4157.5 ms | 0 | 0 | bounded-latency |
+| buckets | 5000 at 2000/s | 2 | 0.0% | 209.9–231.6 ms | 59–72 | 0 | bounded-latency, no-undersell |
+| buckets | 50000 at 50000/s | 1 | 56.4% | 5321.0 ms | 58 | 0 | bounded-latency, every-request-answered, no-undersell |
+
+naive-serializable, pessimistic, optimistic, redis never said "sold out" while the deciding read saw units on the shelf. buckets' "sold out" with stock are its stranded answers: the checker counted them from the event log, the strategy counts them itself, and the two agree in every run. No "sold out" was missing from the event log.
 
 ## Latency
 
@@ -144,7 +177,7 @@ Open-loop load: requests leave at a fixed arrival rate whatever the replies, and
 
 Throughput counts successful purchases only. The transport alone, the same HTTP path with no store behind it, held 16000/s at p99 39.4 ms, so every knee above belongs to its strategy; the generator never used more than 1.29 cores. naive is not plotted: its latency is that of wrong answers. A repetition is discarded and repeated when the host was busy, but its verdict is kept: redis at 6000/s (no-stuck-stock) failed in a discarded repetition, when overload cancelled requests between the Redis decrement and the Postgres insert, which is why that point is drawn hollow and why `redis-reconciled` is the variant to ship.
 
-**Coordinated omission** (`results/phase2/coordinated_omission.json`). Same system, pessimistic at 500/s, docker pause of postgres for 1s starting 4s into the run. A closed-loop generator with 16 users, each waiting for its reply before sending again, reported p99 **27.6 ms**; the open-loop generator reported **1057.0 ms**, 38× more. The generators used 0.12 and 0.14 cores. The closed loop never sent the requests that would have arrived during the stall, so it measured one slow request per user. Both saw the same stall in their maximum (1099.9 ms and 1145.0 ms): coordinated omission hides how many requests met the stall, which is what a percentile counts.
+**Coordinated omission** (`results/phase2/coordinated_omission.json`). Same system, pessimistic at 500/s, docker pause of postgres for 1s starting 4s into the run. A closed-loop generator with 16 users, each waiting for its reply before sending again, reported p99 **24.8 ms**; the open-loop generator reported **1028.8 ms**, 41× more. The generators used 0.11 and 0.13 cores. The closed loop never sent the requests that would have arrived during the stall, so it measured one slow request per user. Both saw the same stall in their maximum (1136.5 ms and 1168.8 ms): coordinated omission hides how many requests met the stall, which is what a percentile counts.
 
 **SERIALIZABLE** (`results/phase2/correctness.json`). The naive code under `SERIALIZABLE`, with a retry loop for serialization failures, against 500 units:
 
@@ -200,9 +233,11 @@ At 300/s postgres used 1.28–1.42 cores and the order service 0.61–0.65, what
 
 ## How the checker could still be fooled
 
-- **It only sees the final state.** An anomaly that leaves the final state looking correct is invisible: a unit sold twice and one sale later compensated and refunded, or a buyer shown a wrong intermediate answer. Elle finds such anomalies from what transactions observed along the way; this checker does not try.
-- **It checks safety, not liveness.** A system that answers every request with a timeout passes every invariant, because "unknown" accepts either outcome, and so does one that sells nothing: available + reserved + sold still equals the initial stock. The stranded-stock runs above pass while turning buyers away from units that remained.
-- **It does not read the event log.** It reads the databases and Redis after the harness has waited for the system to go quiet: outboxes published, consumer lag zero, no reservation inside its TTL, order statuses unchanged for a while. The stores are read in separate transactions, which is consistent only because nothing is moving. A run that never goes quiet is recorded as such, not judged on a moving state.
+- **It only sees the final state, and the sold-out decisions.** An anomaly that leaves the final state looking correct is invisible: a unit sold twice and one sale later compensated and refunded, or a buyer shown a wrong intermediate answer. Elle finds such anomalies from what transactions observed along the way; this checker reads only one kind of observation, the sold-out decision.
+- **It reads the event log only for those decisions.** Reservations, confirmations and releases are judged from the databases and Redis, read after the harness has waited for the system to go quiet: outboxes published, consumer lag zero, no reservation inside its TTL, order statuses unchanged for a while. The stores are read in separate transactions, which is consistent only because nothing is moving. A run that never goes quiet is recorded as such, not judged on a moving state.
+- **Liveness is bounded, so its bounds are what it promises.** Up to 5% of requests may go unanswered, and a p99 within 100.0 ms says nothing about the requests slower than it, which may never be answered at all. A system that degrades only below those bounds passes.
+- **The decision log trusts the strategy's own reading.** The stock a decision records is what the deciding read saw, reported by the strategy that decided. One that misreads the stock and decides consistently on its misreading passes. For buckets the reading is a second statement after the failed claim: on inventory's own endpoint stock only falls, so it can undercount the shelf but not invent stock, but in the saga a unit released between the two statements would be counted as still there.
+- **Undersell is judged by count, not by fairness.** Demand is every request, including buyers whose payment was declined, so a saga run whose declines put units back after the last buyer reports them unsold. And a buyer refused at an empty shelf, whose unit later came back from an expired reservation and went to someone who asked later, is no violation.
 - **It trusts the records it reads.** The ledger is the mock payment provider's own table, and initial stock and price come from the stock table in the database under test. A provider whose books disagreed with ours, or a bug that rewrote `initial`, would not be noticed.
 - **The idempotency key is the buyer.** Two clicks that carry two keys are two purchases. A double charge to one person through two keys is invisible.
 - **Its coverage is the runs it was given.** One SKU at one price; one run per chaos cell, so a race that fires less often than once per run passes, as naive's own green cells show; crashes fire only at the points the code was instrumented with.
@@ -213,6 +248,7 @@ At 300/s postgres used 1.28–1.42 cores and the order service 0.61–0.65, what
 - **Mock payment provider.** Declines, latency and ambiguous timeouts are injected at configured rates; a real provider's failure modes, and its own idempotency semantics, are not modelled.
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
+- **Liveness verdicts exist only for the runs `make check` makes.** The chaos matrix and every Phase 5 benchmark were measured before inventory logged its decisions. Their sold-out answers did not wait for a broker acknowledgement, which the code now does, and they were not measured again; they have no liveness verdict, and their latencies are those of the code without the log.
 - **Missed: the saga under the burst.** The flash sale was measured on the inventory service's endpoint, not through the saga, which has no sold-out gate.
 - **refs/03, the sagas paper, was not available**, so the saga here is not checked against it.
 

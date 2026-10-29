@@ -70,6 +70,11 @@ type OpCounts struct {
 type Report struct {
 	Ops     OpCounts `json:"ops"`
 	Results []Result `json:"results"`
+	// Liveness, Answers and LivenessConfig are set by CheckLiveness and
+	// never count towards Passed.
+	Liveness       []Result        `json:"liveness,omitempty"`
+	Answers        *Answers        `json:"answers,omitempty"`
+	LivenessConfig *LivenessConfig `json:"liveness_config,omitempty"`
 }
 
 // Passed reports whether no invariant failed. Skipped invariants do not

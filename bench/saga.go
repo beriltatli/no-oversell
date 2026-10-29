@@ -243,6 +243,8 @@ type SagaRun struct {
 	Summary  loadgen.Summary    `json:"summary"`
 	Ops      checker.OpCounts   `json:"ops"`
 	Verdict  map[string]Verdict `json:"verdict"`
+	Liveness map[string]Verdict `json:"liveness"`
+	Answers  *checker.Answers   `json:"answers"`
 	// Stats are the services' counters over the run; Restarts are container
 	// restarts over the run, which is how an injected crash shows up.
 	Stats    SagaStats      `json:"stats"`
@@ -289,6 +291,10 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	if err != nil {
 		return r, err
 	}
+	mark, err := s.h.markDecisions(ctx)
+	if err != nil {
+		return r, err
+	}
 	started := time.Now()
 	if r.Summary, r.History, err = record(ctx, cfg, Generator{}, during, runDir); err != nil {
 		return r, err
@@ -322,7 +328,12 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	if err != nil {
 		return r, err
 	}
-	r.Report, r.Ops, r.Verdict = verdicts(r.History, r.State)
+	decisions, err := s.h.decisionsSince(ctx, mark, runDir)
+	if err != nil {
+		return r, err
+	}
+	r.Report, r.Ops, r.Verdict, r.Liveness = verdicts(r.History, r.State, decisions)
+	r.Answers = r.Report.Answers
 	return r, writeReport(runDir, r.Report)
 }
 

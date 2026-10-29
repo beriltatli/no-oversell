@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/beriltatli/no-oversell/bench"
+	"github.com/beriltatli/no-oversell/checker"
 )
 
 type strategyRun struct {
@@ -30,6 +31,14 @@ func TestCorrectStrategiesPassFlashSale(t *testing.T) {
 				if !r.Report.Passed() {
 					t.Fatalf("run %d (%.0f/s x %d) failed %v\n%s", i, cfg.Rate, cfg.Count, failing(r.Report), reportText(r.Report))
 				}
+				// Liveness is recorded, not required: whether a strategy
+				// answers this load in time is a measurement. A sold-out
+				// answer missing from the event log is a defect of the
+				// decision log itself, and is required.
+				if r.Answers.Unlogged > 0 {
+					t.Fatalf("run %d: %d sold-out answers have no decision in the event log", i, r.Answers.Unlogged)
+				}
+				t.Logf("run %d liveness: %v  %+v", i, r.Liveness, *r.Answers)
 				sr := strategyRun{Run: r, LeftOver: r.State.SKUs[0].Available}
 				if r.Counters.Attempts > 0 {
 					sr.RetryRate = float64(r.Counters.Conflicts) / float64(r.Counters.Attempts)
@@ -53,8 +62,9 @@ func TestCorrectStrategiesPassFlashSale(t *testing.T) {
 		t.Errorf("naive-serializable passed without a single serialization failure: the control showed nothing")
 	}
 	writeResult(t, "phase2/correctness.json", map[string]any{
-		"environment": environment(t),
-		"stock":       flashSale(),
-		"runs":        results,
+		"environment":     environment(t),
+		"stock":           flashSale(),
+		"liveness_config": checker.DefaultLiveness,
+		"runs":            results,
 	})
 }

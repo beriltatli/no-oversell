@@ -27,13 +27,13 @@
     "summary": {
       "count": 2000,
       "rate": 500,
-      "wall_ns": 5998643333,
+      "wall_ns": 5998603167,
       "ok": 521,
       "fail": 0,
       "unknown": 1479,
-      "generator_cores": 0.20713300175134783,
-      "send_lag_p99_ns": 1182625,
-      "send_lag_max_ns": 11220417
+      "generator_cores": 0.175204955343898,
+      "send_lag_p99_ns": 24348542,
+      "send_lag_max_ns": 56282417
     },
     "ops": {
       "total": 2000,
@@ -73,6 +73,32 @@
         "violations": 0
       }
     },
+    "liveness": {
+      "bounded-latency": {
+        "status": "FAIL",
+        "violations": 1
+      },
+      "every-request-answered": {
+        "status": "FAIL",
+        "violations": 1
+      },
+      "no-undersell": {
+        "status": "PASS",
+        "violations": 0
+      }
+    },
+    "answers": {
+      "total": 2000,
+      "sales": 521,
+      "sold_out": 0,
+      "errors": 0,
+      "unknown": 1479,
+      "no_reply": 0,
+      "p99_ns": 2030441542,
+      "sold_out_with_stock": 0,
+      "sold_out_unlogged": 0,
+      "unsold_with_demand": 0
+    },
     "counters": {
       "attempts": 2000,
       "conflicts": 0,
@@ -85,9 +111,9 @@
     },
     "pool": {
       "acquires": 557,
-      "acquire_ns": 1583295618,
+      "acquire_ns": 1563997206,
       "waited_acquires": 1,
-      "canceled": 1475
+      "canceled": 1474
     }
   },
   "stall": "docker pause of postgres for 6s starting 1s into the run",

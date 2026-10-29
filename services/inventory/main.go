@@ -121,6 +121,17 @@ func run() error {
 		return err
 	}
 	srv := &server{strategy: strategy, pool: pool}
+	if len(cfg.brokers) > 0 {
+		cl, err := kgo.NewClient(kgo.SeedBrokers(cfg.brokers...), kgo.ProducerLinger(0))
+		if err != nil {
+			return err
+		}
+		defer cl.Close()
+		if err := bus.EnsureTopics(ctx, cl, 8, decisionsTopic); err != nil {
+			return err
+		}
+		srv.decisions = &decisionLog{client: cl}
+	}
 	var reservations *saga.Reservations
 	var relay *outbox.Relay
 	errc := make(chan error, 8)
@@ -135,7 +146,7 @@ func run() error {
 		}()
 	}
 	if len(cfg.brokers) > 0 {
-		if reservations, relay, err = startSaga(ctx, cfg, strategy, errc); err != nil {
+		if reservations, relay, err = startSaga(ctx, cfg, strategy, srv.decisions, errc); err != nil {
 			return err
 		}
 	}
@@ -193,7 +204,8 @@ func run() error {
 // startSaga runs the relay, the command consumer and the expiry loop. They
 // get a pool of their own, so they take no connections from the claims
 // measured in phase 2.
-func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, errc chan<- error) (*saga.Reservations, *outbox.Relay, error) {
+func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, decisions *decisionLog,
+	errc chan<- error) (*saga.Reservations, *outbox.Relay, error) {
 	crash, err := crashpoint.Parse(cfg.crash)
 	if err != nil {
 		return nil, nil, err
@@ -216,7 +228,8 @@ func startSaga(ctx context.Context, cfg config, strategy inventory.Strategy, err
 	if err != nil {
 		return nil, nil, err
 	}
-	reservations := &saga.Reservations{Pool: sagaPool, Strategy: strategy, TTL: cfg.reservationTTL, Crash: crash}
+	reservations := &saga.Reservations{Pool: sagaPool, Strategy: strategy, TTL: cfg.reservationTTL, Crash: crash,
+		LogSoldOut: decisions.soldOut}
 	relay := &outbox.Relay{Pool: sagaPool, Client: producer, Source: "inventory", Duplicate: cfg.duplicate, Crash: crash}
 	go func() { errc <- fmt.Errorf("relay: %w", relay.Run(ctx)) }()
 	go func() { errc <- fmt.Errorf("consumer: %w", bus.Consume(ctx, consumer, reservations.Handle)) }()
@@ -259,8 +272,9 @@ func newStrategy(cfg config, pool *pgxpool.Pool, counters *inventory.Counters) (
 }
 
 type server struct {
-	strategy inventory.Strategy
-	pool     *pgxpool.Pool
+	strategy  inventory.Strategy
+	pool      *pgxpool.Pool
+	decisions *decisionLog
 }
 
 type buyRequest struct {
@@ -285,6 +299,14 @@ func (s *server) buy(w http.ResponseWriter, r *http.Request) {
 	case err == nil:
 		reply(w, http.StatusOK, buyResponse{Status: "confirmed", StockVersion: claim.StockVersion})
 	case errors.Is(err, inventory.ErrSoldOut):
+		if err := s.decisions.soldOut(r.Context(), req.IdempotencyKey, req.SKU, err); err != nil {
+			// Nothing was taken, but a sold-out answer the checker cannot
+			// judge is not given: the client is told the outcome is unknown,
+			// which resolves to "did not happen".
+			slog.Warn("decision not logged", "key", req.IdempotencyKey, "err", err)
+			reply(w, http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "decision not logged"})
+			return
+		}
 		reply(w, http.StatusConflict, buyResponse{Status: "sold_out"})
 	case errors.Is(err, inventory.ErrContention):
 		reply(w, http.StatusTooManyRequests, buyResponse{Status: "contention"})

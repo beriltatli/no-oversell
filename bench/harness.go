@@ -19,6 +19,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/redis/go-redis/v9"
+	"github.com/twmb/franz-go/pkg/kadm"
+	"github.com/twmb/franz-go/pkg/kgo"
 
 	"github.com/beriltatli/no-oversell/checker"
 	"github.com/beriltatli/no-oversell/checker/history"
@@ -32,8 +34,10 @@ type Harness struct {
 	PGURL      string
 	RedisAddr  string
 	ServiceURL string
+	Brokers    string
 	pg         *pgx.Conn
 	rdb        *redis.Client
+	admin      *kadm.Client
 }
 
 func New(ctx context.Context) (*Harness, error) {
@@ -46,17 +50,24 @@ func New(ctx context.Context) (*Harness, error) {
 		PGURL:      envOr("NO_OVERSELL_PG", "postgres://shop:shop@127.0.0.1:55432/shop?sslmode=disable"),
 		RedisAddr:  envOr("NO_OVERSELL_REDIS", "127.0.0.1:56379"),
 		ServiceURL: envOr("NO_OVERSELL_INVENTORY", "http://127.0.0.1:8081"),
+		Brokers:    envOr("NO_OVERSELL_BROKERS", "127.0.0.1:19092"),
 	}
 	if h.pg, err = pgx.Connect(ctx, h.PGURL); err != nil {
 		return nil, fmt.Errorf("connect postgres (is the stack up? make up): %w", err)
 	}
 	h.rdb = redis.NewClient(&redis.Options{Addr: h.RedisAddr})
+	cl, err := kgo.NewClient(kgo.SeedBrokers(h.Brokers))
+	if err != nil {
+		return nil, err
+	}
+	h.admin = kadm.NewClient(cl)
 	return h, h.rdb.Ping(ctx).Err()
 }
 
 func (h *Harness) Close() {
 	h.pg.Close(context.Background())
 	h.rdb.Close()
+	h.admin.Close()
 }
 
 // Stock is the starting inventory of a run: one SKU, optionally sharded.
@@ -180,17 +191,20 @@ func (g Generator) String() string {
 
 // Run is one reset-free load → snapshot → check cycle.
 type Run struct {
-	Strategy  string                    `json:"strategy"`
-	Generator string                    `json:"generator"`
-	Load      loadgen.Config            `json:"load"`
-	Summary   loadgen.Summary           `json:"summary"`
-	Ops       checker.OpCounts          `json:"ops"`
-	Verdict   map[string]Verdict        `json:"verdict"`
-	Counters  inventory.CounterSnapshot `json:"counters"`
-	Pool      PoolStats                 `json:"pool"`
-	History   []history.Op              `json:"-"`
-	Report    checker.Report            `json:"-"`
-	State     checker.State             `json:"-"`
+	Strategy  string             `json:"strategy"`
+	Generator string             `json:"generator"`
+	Load      loadgen.Config     `json:"load"`
+	Summary   loadgen.Summary    `json:"summary"`
+	Ops       checker.OpCounts   `json:"ops"`
+	Verdict   map[string]Verdict `json:"verdict"`
+	// Liveness is reported beside the safety verdict, never inside it.
+	Liveness map[string]Verdict        `json:"liveness"`
+	Answers  *checker.Answers          `json:"answers"`
+	Counters inventory.CounterSnapshot `json:"counters"`
+	Pool     PoolStats                 `json:"pool"`
+	History  []history.Op              `json:"-"`
+	Report   checker.Report            `json:"-"`
+	State    checker.State             `json:"-"`
 }
 
 // Verdict is the compact per-invariant outcome kept in results/; the full
@@ -214,6 +228,10 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 		return r, err
 	}
 	before, err := h.stats(ctx)
+	if err != nil {
+		return r, err
+	}
+	mark, err := h.markDecisions(ctx)
 	if err != nil {
 		return r, err
 	}
@@ -241,7 +259,12 @@ func (h *Harness) Execute(ctx context.Context, strategy string, cfg loadgen.Conf
 	if err != nil {
 		return r, err
 	}
-	r.Report, r.Ops, r.Verdict = verdicts(r.History, r.State)
+	decisions, err := h.decisionsSince(ctx, mark, runDir)
+	if err != nil {
+		return r, err
+	}
+	r.Report, r.Ops, r.Verdict, r.Liveness = verdicts(r.History, r.State, decisions)
+	r.Answers = r.Report.Answers
 	return r, writeReport(runDir, r.Report)
 }
 
@@ -282,13 +305,13 @@ func record(ctx context.Context, cfg loadgen.Config, gen Generator, during func(
 	return sum, ops, err
 }
 
-func verdicts(ops []history.Op, s checker.State) (checker.Report, checker.OpCounts, map[string]Verdict) {
+// verdicts runs the safety invariants and, with the run's decision log,
+// the liveness checks at their default bounds.
+func verdicts(ops []history.Op, s checker.State, decisions []checker.Decision) (
+	checker.Report, checker.OpCounts, map[string]Verdict, map[string]Verdict) {
 	rep := checker.Check(ops, s)
-	v := make(map[string]Verdict)
-	for _, res := range rep.Results {
-		v[res.Invariant] = Verdict{Status: res.Status, Violations: len(res.Violations)}
-	}
-	return rep, rep.Ops, v
+	checker.CheckLiveness(&rep, ops, s, decisions, checker.DefaultLiveness)
+	return rep, rep.Ops, compact(rep.Results), compact(rep.Liveness)
 }
 
 func writeReport(runDir string, rep checker.Report) error {

@@ -44,7 +44,7 @@ func (p *Pessimistic) Claim(ctx context.Context, sku, idempotencyKey string, rec
 		return Claim{}, err
 	}
 	if available <= 0 {
-		return Claim{}, ErrSoldOut
+		return Claim{}, soldOut(available)
 	}
 	claim := Claim{SKU: sku, StockVersion: version + 1, Attempts: 1}
 	if _, err := tx.Exec(ctx,

@@ -78,7 +78,7 @@ func (b *Buckets) empty(ctx context.Context, tx pgx.Tx, sku string) error {
 	if remaining > 0 {
 		b.counters.Stranded.Add(1)
 	}
-	return ErrSoldOut
+	return soldOut(int(remaining))
 }
 
 func route(idempotencyKey string) uint32 {

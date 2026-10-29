@@ -3,6 +3,7 @@ package checker
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -15,7 +16,13 @@ func (r Report) WriteText(w io.Writer, shown int) {
 	for _, res := range r.Results {
 		fmt.Fprintf(w, "%-20s %-6s %10d  %s\n", res.Invariant, res.Status, len(res.Violations), res.Note)
 	}
-	for _, res := range r.Results {
+	if len(r.Liveness) > 0 {
+		fmt.Fprintf(w, "\n%-22s %-6s %10s  %s\n", "liveness", "status", "violations", "note")
+		for _, res := range r.Liveness {
+			fmt.Fprintf(w, "%-22s %-6s %10d  %s\n", res.Invariant, res.Status, len(res.Violations), res.Note)
+		}
+	}
+	for _, res := range slices.Concat(r.Results, r.Liveness) {
 		for i, v := range res.Violations {
 			if i == shown {
 				fmt.Fprintf(w, "\n... %d more %s violations\n", len(res.Violations)-shown, res.Invariant)

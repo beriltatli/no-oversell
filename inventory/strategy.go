@@ -5,6 +5,7 @@ package inventory
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync/atomic"
 	"time"
 
@@ -20,6 +21,19 @@ var (
 	// concurrent writer and rolled back, and the retry budget ran out.
 	ErrContention = errors.New("gave up after repeated conflicts")
 )
+
+// SoldOut is ErrSoldOut carrying what the deciding read saw: the SKU's
+// units on the shelf across every bucket. It is written to the event log
+// before the answer, so the checker can tell an empty shelf from a buyer
+// turned away while units remained.
+type SoldOut struct {
+	Remaining int64
+}
+
+func (e *SoldOut) Error() string        { return fmt.Sprintf("sold out (%d remaining)", e.Remaining) }
+func (e *SoldOut) Is(target error) bool { return target == ErrSoldOut }
+
+func soldOut(remaining int) error { return &SoldOut{Remaining: int64(remaining)} }
 
 // Claim is one unit taken from stock.
 type Claim struct {
