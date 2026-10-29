@@ -411,3 +411,56 @@ render, so the README still matches and the test stays green after the
 measurement changes (a retry rate re-measured at 71% still reads 69%). The
 literal-number test asks whether every number on the page comes from a
 measurement. Both are needed.
+
+## After Phase 6: what the decision log costs
+
+Liveness needs the sold-out decisions, so inventory writes them to
+Redpanda (`inventory.decisions`). First written synchronously (the answer
+waits for the broker), then asynchronously, after one comparison of a run
+at the previous commit (6182 timeouts for optimistic at 50000/s) with one
+at the new code (47525). That comparison was not controlled: run-to-run
+spread on this machine turned out larger than the effect (the synchronous
+code gave 30938 and 24075 back to back, the asynchronous 35893), and the
+conclusion "the synchronous log multiplied the timeouts" was withdrawn.
+The measurement below replaces it.
+
+**Rule, fixed before measuring.**
+
+- *Conditions:* `off` (no log), `sync` (answer after the broker
+  acknowledges the record), `async` (record queued, answer at once).
+  Selected by inventory's `DECISION_LOG`.
+- *Workload:* optimistic, whose sold-out answer is a plain read, so a cost
+  added to it is least hidden; 500 units; 10 s per run, the first 2 s
+  excluded. Stock sells out inside those 2 s, so the measured window is
+  sold-out answers only, the path the log is on. Every run uses the same
+  keys and the same arrival schedule (the generator has no randomness to
+  seed), the inventory container is restarted before it, and stock is
+  reset.
+- *Rates:* from a pilot with the log `off` and the sweep's knee rule
+  (median goodput < 95% of offered or p99 > 100 ms): "below" is the
+  highest pilot rate at or under half the knee, "near" the highest pilot
+  rate the rule calls sustained.
+- *Runs:* 5 per condition per rate, order rotated A-B-C, B-C-A, C-A-B,
+  A-B-C, B-C-A; 45 s cooldown between runs; a run starts only once
+  processes outside the experiment use at most 0.5 cores (`bench.NoiseLimit`).
+  CPU frequency and temperature need `sudo powermetrics`, which this
+  session cannot run; `pmset -g therm` (thermal and performance warning
+  levels) is recorded before and after every run.
+- *Metrics, in the window:* p50 and p99 from intended send time (a timeout
+  counts at its timeout), goodput = definite answers per second (sales,
+  sold out, refusals), the generator's CPU, and the log's bytes and
+  produce batches (flushes).
+- *Difference:* at a rate, a condition differs from `off` in a metric only
+  if |median − median(off)| > max(range, range(off)), range being max − min
+  over the runs. Otherwise: no difference.
+- *Durability gate:* the log is what the checker reads, so a mode that
+  loses records is out however fast it is. Every request inventory
+  answers over HTTP must have a record, checked per key in every run, and
+  in 3 runs per mode the inventory container is killed (SIGKILL) under
+  load; one answered request without a record eliminates the mode.
+- *Choice:* of the modes through the gate: if `sync` shows no difference
+  from `off` at both rates, ship `sync`, the only mode under which no
+  answer exists without its record; if `sync` differs and `async` does
+  not, ship `async`; if both differ, ship the one with the lower median
+  p99 at the near rate and state its cost; if `async` fails the gate,
+  ship `sync` and state its cost, whatever it is.
