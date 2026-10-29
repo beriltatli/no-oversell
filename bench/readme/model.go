@@ -1,0 +1,683 @@
+package readme
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Data is what the template sees. Everything in it is derived from
+// results; nothing is a constant of this package except strategy order.
+type Data struct {
+	Stock      int
+	UnitAfter  int
+	Crowd      int
+	Window     time.Duration
+	PriceCents int64
+	Env        Env
+
+	Naive        NaiveSummary
+	Serializable SerializableSummary
+	CO           COSummary
+	DualWrite    DualWriteSummary
+	Outbox       OutboxSummary
+	Chaos        ChaosSummary
+	Sweep        SweepSummary
+	Flash        FlashSummary
+	Stranded     StrandedSummary
+	Saga         SagaSummary
+}
+
+type Env struct {
+	Host, VM, Limits, Generator string
+	Pool                        string
+}
+
+type NaiveRun struct {
+	Rate        float64
+	Count       int
+	Confirmed   int
+	LostUpdates int
+	Caught      bool
+}
+
+type NaiveSummary struct {
+	Runs  []NaiveRun
+	Worst NaiveRun
+	// Every Phase 1 run oversold and was flagged.
+	Caught, Total int
+	// Chaos cells: the matrix runs, then the reruns of the cells that
+	// passed.
+	ChaosCaught, ChaosTotal   int
+	ChaosPassed               []string
+	RerunsCaught, RerunsTotal int
+}
+
+type SerializableSummary struct {
+	Runs, Count, Oversold int
+	Rate                  float64
+	RetryRate             string
+	Exhausted             string
+	OptimisticRetryRate   string
+}
+
+type COSummary struct {
+	Strategy, Stall        string
+	Rate                   float64
+	Users                  int
+	Closed, Open           latency
+	Ratio                  float64
+	ClosedCores, OpenCores float64
+}
+
+type DualWriteSummary struct {
+	Stall              string
+	Count              int
+	Missing            int
+	Unknown            int
+	FailedInvariants   []string
+	Interval           string
+	ReconciledHappened int
+	ReconciledUnknown  int
+	ReconciledPassed   bool
+}
+
+type OutboxSummary struct {
+	Recovered    int
+	Delays       string
+	Restarts     string
+	CrashPassed  bool
+	DupInventory int
+	DupOrder     int
+	DupPassed    bool
+}
+
+type Scenario struct{ Name, Description string }
+
+type Cell struct {
+	Pass bool
+	Text string
+}
+
+type ChaosRow struct {
+	Scenario Scenario
+	Cells    []Cell
+}
+
+type ChaosSummary struct {
+	Strategies        []string
+	Rows              []ChaosRow
+	Rate              float64
+	Count             int
+	Decline           float64
+	Ambiguous         float64
+	TTL               time.Duration
+	Correct           []string
+	CorrectCells      int
+	CorrectViolations int
+	Unknowns          int
+	UnknownsResolved  int
+}
+
+type SweepRow struct {
+	Strategy     string
+	Sustained    float64
+	Knee         float64
+	KneeWhy      string
+	P99          time.Duration
+	CheckerFails []float64
+}
+
+type Series struct {
+	Strategy string
+	Points   []sweepPoint
+}
+
+type SweepSummary struct {
+	Rows              []SweepRow
+	Series            []Series
+	Transport         SweepRow
+	Duration, Warmup  time.Duration
+	Repetitions       int
+	Buckets           int
+	KneeRule          string
+	MaxGeneratorCores float64
+	DiscardedFailures []string
+}
+
+type FlashRow struct {
+	Strategy     string
+	Sold         string
+	Unknown      string
+	UnknownMax   int
+	P99          string
+	SoldOutAfter string
+	Postgres     string
+	Inventory    string
+	Passed       bool
+}
+
+type FlashSummary struct {
+	Rows    []FlashRow
+	Reps    int
+	AllSold bool
+	// GeneratorCores is the most CPU the generator used in any burst.
+	GeneratorCores float64
+	AllPassed      bool
+	Ship           FlashRow
+	Pessimist      FlashRow
+	Losers         int
+}
+
+type StrandedCell struct {
+	Answers int
+	Share   float64
+}
+
+type StrandedRow struct {
+	Buckets int
+	Cells   []StrandedCell
+	Unsold  string
+}
+
+type StrandedSummary struct {
+	Demands []float64
+	Rows    []StrandedRow
+	Rate    float64
+	Initial int
+	Reps    int
+	Passed  bool
+}
+
+type SagaRow struct {
+	Strategy  string
+	Sustained float64
+	Knee      float64
+	P99       time.Duration
+}
+
+type SagaSummary struct {
+	Rows                  []SagaRow
+	MinKnee, MaxKnee      float64
+	Duration, Warmup      time.Duration
+	Repetitions           int
+	TTL                   time.Duration
+	TopRate               float64
+	PostgresCPU, OrderCPU string
+	Passed                bool
+}
+
+// strategyOrder is the brief's order: the broken baseline, its control,
+// then the four correct strategies and the shipped variant of one.
+var strategyOrder = []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "redis-reconciled", "buckets"}
+
+func ordered[T any](m map[string]T) []string {
+	var names []string
+	for _, s := range strategyOrder {
+		if _, ok := m[s]; ok {
+			names = append(names, s)
+		}
+	}
+	return names
+}
+
+func build(r *results) (Data, error) {
+	d := Data{
+		Stock:      r.chaos.Stock.Initial,
+		UnitAfter:  r.chaos.Stock.Initial + 1,
+		PriceCents: r.chaos.Stock.PriceCents,
+	}
+	var err error
+	if d.Env, err = env(r.chaos.Environment); err != nil {
+		return d, err
+	}
+	for _, f := range []func(*Data, *results) error{
+		naiveSummary, serializable, coordinated, dualWriteSummary, outboxSummary,
+		chaosSummary, sweepSummary, flashSummary, strandedSummary, sagaSummary,
+	} {
+		if err := f(&d, r); err != nil {
+			return d, err
+		}
+	}
+	return d, nil
+}
+
+func env(e environment) (Env, error) {
+	out := Env{Generator: e.Generator, Pool: e.PoolSize}
+	host := strings.SplitN(e.Host, ", ", 2)
+	if len(host) != 2 {
+		return out, fmt.Errorf("host %q", e.Host)
+	}
+	b, err := bytesIn(host[1])
+	if err != nil {
+		return out, err
+	}
+	out.Host = fmt.Sprintf("%s, %s", host[0], gib(b))
+	vm := strings.SplitN(e.DockerVM, ", ", 2)
+	if len(vm) != 2 {
+		return out, fmt.Errorf("docker vm %q", e.DockerVM)
+	}
+	if b, err = bytesIn(vm[1]); err != nil {
+		return out, err
+	}
+	out.VM = fmt.Sprintf("%s, %s", strings.Replace(vm[0], "cpus", "CPUs", 1), gib(b))
+	var limits []string
+	for _, name := range []string{"postgres", "inventory", "redis"} {
+		f := map[string]string{}
+		for _, kv := range strings.Fields(e.Containers[name]) {
+			k, v, _ := strings.Cut(kv, "=")
+			f[k] = v
+		}
+		mem, err1 := strconv.ParseInt(f["mem"], 10, 64)
+		cpus, err2 := strconv.ParseInt(f["nanocpus"], 10, 64)
+		if err1 != nil || err2 != nil {
+			return out, fmt.Errorf("container %s: %q", name, e.Containers[name])
+		}
+		limits = append(limits, fmt.Sprintf("%s %s, %d MiB", name, cpuCount(float64(cpus)/1e9), mem>>20))
+	}
+	out.Limits = strings.Join(limits, "; ")
+	return out, nil
+}
+
+func bytesIn(s string) (int64, error) {
+	return strconv.ParseInt(strings.TrimSuffix(s, " bytes"), 10, 64)
+}
+
+func gib(b int64) string {
+	g := float64(b) / (1 << 30)
+	if g == float64(int64(g)) {
+		return fmt.Sprintf("%d GiB", int64(g))
+	}
+	return fmt.Sprintf("%.2f GiB", g)
+}
+
+func cpuCount(n float64) string {
+	if n == 1 {
+		return "1 CPU"
+	}
+	return fmt.Sprintf("%g CPUs", n)
+}
+
+func naiveSummary(d *Data, r *results) error {
+	n := &d.Naive
+	for _, run := range r.naive.Runs {
+		nr := NaiveRun{
+			Rate: run.Load.Rate, Count: run.Load.Count, Confirmed: run.Confirmed,
+			LostUpdates: run.LostUpdates, Caught: slices.Contains(run.Verdict.failed(), "no-oversell"),
+		}
+		n.Runs = append(n.Runs, nr)
+		n.Total++
+		if nr.Caught {
+			n.Caught++
+		}
+		if run.Confirmed > n.Worst.Confirmed {
+			n.Worst = nr
+		}
+	}
+	for _, c := range r.chaos.Cells {
+		if c.Strategy != "naive" {
+			continue
+		}
+		n.ChaosTotal++
+		if slices.Contains(c.Verdict.failed(), "no-oversell") {
+			n.ChaosCaught++
+		} else {
+			n.ChaosPassed = append(n.ChaosPassed, c.Scenario.Name)
+		}
+	}
+	for _, c := range r.naiveReruns {
+		n.RerunsTotal++
+		if slices.Contains(c.Verdict.failed(), "no-oversell") {
+			n.RerunsCaught++
+		}
+	}
+	if n.Total == 0 || n.ChaosTotal == 0 {
+		return fmt.Errorf("no naive runs")
+	}
+	return nil
+}
+
+func serializable(d *Data, r *results) error {
+	runs := r.correct.Runs["naive-serializable"]
+	if len(runs) == 0 {
+		return fmt.Errorf("no naive-serializable correctness runs")
+	}
+	s := &d.Serializable
+	var rates, exhausted []float64
+	for _, run := range runs {
+		s.Runs++
+		s.Count, s.Rate = run.Load.Count, run.Load.Rate
+		if slices.Contains(run.Verdict.failed(), "no-oversell") {
+			s.Oversold++
+		}
+		rates = append(rates, 100*float64(run.Counters.Conflicts)/float64(run.Counters.Attempts))
+		exhausted = append(exhausted, float64(run.Counters.Exhausted))
+	}
+	s.RetryRate = span(rates, "%.1f", "%")
+	s.Exhausted = span(exhausted, "%.0f", "")
+	var opt []float64
+	for _, run := range r.correct.Runs["optimistic"] {
+		opt = append(opt, 100*float64(run.Counters.Conflicts)/float64(run.Counters.Attempts))
+	}
+	s.OptimisticRetryRate = span(opt, "%.1f", "%")
+	return nil
+}
+
+func coordinated(d *Data, r *results) error {
+	c := r.co
+	if c.Closed.Latency.P99 == 0 || c.Open.Latency.P99 == 0 {
+		return fmt.Errorf("coordinated omission: missing p99")
+	}
+	d.CO = COSummary{
+		Strategy: c.Strategy, Stall: c.Stall, Rate: c.Open.Run.Load.Rate, Users: c.Users,
+		Closed: c.Closed.Latency, Open: c.Open.Latency,
+		Ratio:       float64(c.Open.Latency.P99) / float64(c.Closed.Latency.P99),
+		ClosedCores: c.Closed.Run.Summary.GeneratorCores, OpenCores: c.Open.Run.Summary.GeneratorCores,
+	}
+	return nil
+}
+
+func dualWriteSummary(d *Data, r *results) error {
+	w, rc := r.dualWrite, r.reconciled
+	d.DualWrite = DualWriteSummary{
+		Stall: w.Stall, Count: w.Run.Load.Count, Missing: w.UnitsMissing, Unknown: w.Run.Ops.Unknown,
+		FailedInvariants: w.Run.Verdict.failed(),
+		Interval:         rc.Interval, ReconciledHappened: rc.Run.Ops.UnknownHappened,
+		ReconciledUnknown: rc.Run.Ops.Unknown, ReconciledPassed: len(rc.Run.Verdict.failed()) == 0,
+	}
+	if w.UnitsMissing == 0 || !d.DualWrite.ReconciledPassed {
+		return fmt.Errorf("dual write results no longer show the failure and the fix")
+	}
+	return nil
+}
+
+func outboxSummary(d *Data, r *results) error {
+	var delays []float64
+	for _, c := range r.crash.Recovered {
+		delays = append(delays, c.Published.Sub(c.Created).Seconds())
+	}
+	var restarts []string
+	for _, s := range []string{"inventory", "order"} {
+		restarts = append(restarts, fmt.Sprintf("%s %d", s, r.crash.Run.Restarts[s]))
+	}
+	d.Outbox = OutboxSummary{
+		Recovered: len(r.crash.Recovered), Delays: span(delays, "%.1f", " s"),
+		Restarts:     strings.Join(restarts, ", "),
+		CrashPassed:  len(r.crash.Run.Verdict.failed()) == 0,
+		DupInventory: r.duplicates.Run.Absorbed["inventory"], DupOrder: r.duplicates.Run.Absorbed["order"],
+		DupPassed: len(r.duplicates.Run.Verdict.failed()) == 0,
+	}
+	return nil
+}
+
+func chaosSummary(d *Data, r *results) error {
+	m := r.chaos
+	c := &d.Chaos
+	c.Decline, c.Ambiguous, c.TTL = m.Baseline.Decline, m.Baseline.Ambiguous, m.Baseline.TTL
+	type key struct{ strategy, scenario string }
+	cells := map[key]Cell{}
+	present := map[string]bool{}
+	for _, cell := range m.Cells {
+		present[cell.Strategy] = true
+		c.Rate, c.Count = cell.Load.Rate, cell.Load.Count
+		failed := cell.Verdict.failed()
+		text := "pass"
+		if len(failed) > 0 {
+			var parts []string
+			for _, f := range failed {
+				parts = append(parts, fmt.Sprintf("%s %d", f, cell.Verdict[f].Violations))
+			}
+			text = "**FAIL** " + strings.Join(parts, ", ")
+		}
+		cells[key{cell.Strategy, cell.Scenario.Name}] = Cell{Pass: len(failed) == 0, Text: text}
+		if cell.Strategy != "naive" {
+			c.CorrectCells++
+			c.CorrectViolations += cell.Verdict.violations()
+			c.Unknowns += cell.Ops.Unknown
+			c.UnknownsResolved += cell.Ops.UnknownHappened + cell.Ops.UnknownNotHappened
+		}
+	}
+	c.Strategies = ordered(present)
+	for _, s := range c.Strategies {
+		if s != "naive" {
+			c.Correct = append(c.Correct, s)
+		}
+	}
+	for _, s := range m.Scenarios {
+		row := ChaosRow{Scenario: Scenario{s.Name, s.Description}}
+		for _, strategy := range c.Strategies {
+			cell, ok := cells[key{strategy, s.Name}]
+			if !ok {
+				return fmt.Errorf("chaos matrix: no cell for %s × %s", strategy, s.Name)
+			}
+			row.Cells = append(row.Cells, cell)
+		}
+		c.Rows = append(c.Rows, row)
+	}
+	return nil
+}
+
+func sweepSummary(d *Data, r *results) error {
+	s := &d.Sweep
+	for _, name := range append(ordered(r.sweeps), "transport") {
+		sw, ok := r.sweeps[name]
+		if !ok {
+			return fmt.Errorf("no sweep for %s", name)
+		}
+		s.Duration, s.Warmup, s.Repetitions, s.Buckets, s.KneeRule = sw.Duration, sw.Warmup, sw.Repetitions, sw.Buckets, sw.KneeRule
+		row := SweepRow{Strategy: name, Sustained: sw.Curve.Sustained, Knee: sw.Curve.Knee}
+		for _, p := range sw.Curve.Points {
+			s.MaxGeneratorCores = max(s.MaxGeneratorCores, p.GeneratorCores)
+			if p.Rate == row.Sustained {
+				row.P99 = p.P99
+			}
+			if p.Rate == row.Knee {
+				if p.Goodput < 0.95*p.Rate {
+					row.KneeWhy = fmt.Sprintf("goodput %.0f/s", p.Goodput)
+				} else {
+					row.KneeWhy = "p99 " + ms(p.P99)
+				}
+			}
+			if !p.CheckerPassed {
+				row.CheckerFails = append(row.CheckerFails, p.Rate)
+			}
+			for _, x := range p.Discarded {
+				for _, inv := range slices.Sorted(mapKeys(x.Verdict)) {
+					if x.Verdict[inv] == "FAIL" && name != "naive" {
+						s.DiscardedFailures = append(s.DiscardedFailures,
+							fmt.Sprintf("%s at %g/s (%s)", name, p.Rate, inv))
+					}
+				}
+			}
+		}
+		if row.P99 == 0 {
+			return fmt.Errorf("sweep %s: no point at its sustained rate", name)
+		}
+		if name == "transport" {
+			s.Transport = row
+			continue
+		}
+		s.Rows = append(s.Rows, row)
+		s.Series = append(s.Series, Series{Strategy: name, Points: sw.Curve.Points})
+	}
+	return nil
+}
+
+func flashSummary(d *Data, r *results) error {
+	f := &d.Flash
+	f.AllSold, f.AllPassed = true, true
+	for _, name := range ordered(r.flash) {
+		fs := r.flash[name]
+		d.Crowd, d.Window = fs.Crowd, fs.Window
+		var sold, unknown, p99, soldOut, pg, inv []float64
+		row := FlashRow{Strategy: name, Passed: true}
+		for _, rep := range fs.Reps {
+			sold = append(sold, float64(rep.Sold))
+			unknown = append(unknown, float64(rep.Load.Unknown))
+			row.UnknownMax = max(row.UnknownMax, rep.Load.Unknown)
+			p99 = append(p99, msf(rep.Load.P99))
+			soldOut = append(soldOut, msf(rep.SoldOutAfter))
+			f.GeneratorCores = max(f.GeneratorCores, rep.Summary.GeneratorCores)
+			pg = append(pg, rep.ContainerCPU["postgres"])
+			inv = append(inv, rep.ContainerCPU["inventory"])
+			if rep.Sold != fs.Initial {
+				f.AllSold = false
+			}
+			if len(rep.Verdict.failed()) > 0 {
+				row.Passed, f.AllPassed = false, false
+			}
+		}
+		f.Reps = len(fs.Reps)
+		row.Sold = span(sold, "%.0f", "")
+		row.Unknown = span(unknown, "%.0f", "")
+		row.P99 = span(p99, "%.1f", " ms")
+		row.SoldOutAfter = span(soldOut, "%.1f", " ms")
+		row.Postgres = span(pg, "%.2f", "")
+		row.Inventory = span(inv, "%.2f", "")
+		f.Rows = append(f.Rows, row)
+		switch name {
+		case "redis-reconciled":
+			f.Ship = row
+		case "pessimistic":
+			f.Pessimist = row
+		}
+	}
+	// Ranked as a buyer would rank them: fewest left without an answer,
+	// then the shortest wait.
+	slices.SortStableFunc(f.Rows, func(a, b FlashRow) int { return a.UnknownMax - b.UnknownMax })
+	f.Losers = d.Crowd - d.Stock
+	if f.Ship.Strategy == "" || f.Pessimist.Strategy == "" {
+		return fmt.Errorf("flash sale: redis-reconciled or pessimistic missing")
+	}
+	return nil
+}
+
+func strandedSummary(d *Data, r *results) error {
+	s := &d.Stranded
+	s.Passed = true
+	byN := map[int]map[float64]stranded{}
+	for _, st := range r.stranded {
+		if byN[st.Buckets] == nil {
+			byN[st.Buckets] = map[float64]stranded{}
+		}
+		byN[st.Buckets][st.BuyersPerUnit] = st
+		if !slices.Contains(s.Demands, st.BuyersPerUnit) {
+			s.Demands = append(s.Demands, st.BuyersPerUnit)
+		}
+		s.Rate, s.Initial, s.Reps = st.Rate, st.Initial, len(st.Reps)
+	}
+	slices.Sort(s.Demands)
+	ns := slices.Sorted(mapKeys(byN))
+	for _, n := range ns {
+		row := StrandedRow{Buckets: n}
+		for _, demand := range s.Demands {
+			st, ok := byN[n][demand]
+			if !ok {
+				return fmt.Errorf("stranded: no run for N=%d at %g×", n, demand)
+			}
+			var answers, fails []float64
+			var unsold []string
+			for _, rep := range st.Reps {
+				answers = append(answers, float64(rep.Stranded))
+				fails = append(fails, float64(rep.Summary.Fail))
+				unsold = append(unsold, strconv.Itoa(rep.Unsold))
+				if len(rep.Verdict.failed()) > 0 {
+					s.Passed = false
+				}
+			}
+			cell := StrandedCell{Answers: int(median(answers))}
+			if f := median(fails); f > 0 {
+				cell.Share = 100 * median(answers) / f
+			}
+			row.Cells = append(row.Cells, cell)
+			if demand == s.Demands[0] {
+				row.Unsold = strings.Join(unsold, ", ")
+			}
+		}
+		s.Rows = append(s.Rows, row)
+	}
+	return nil
+}
+
+func sagaSummary(d *Data, r *results) error {
+	s := &d.Saga
+	s.Passed = true
+	var pg, order []float64
+	for _, name := range ordered(r.saga) {
+		sw := r.saga[name]
+		s.Duration, s.Warmup, s.Repetitions, s.TTL = sw.Duration, sw.Warmup, sw.Repetitions, sw.Faults.TTL
+		row := SagaRow{Strategy: name, Sustained: sw.Sustained, Knee: sw.Knee}
+		for _, p := range sw.Points {
+			if p.Rate == sw.Sustained {
+				row.P99 = p.P99
+			}
+			for _, rep := range p.Reps {
+				if len(rep.Verdict.failed()) > 0 {
+					s.Passed = false
+				}
+			}
+		}
+		if s.MinKnee == 0 || sw.Knee < s.MinKnee {
+			s.MinKnee = sw.Knee
+		}
+		s.MaxKnee = max(s.MaxKnee, sw.Knee)
+		s.Rows = append(s.Rows, row)
+	}
+	// The CPU at the highest rate every strategy reached shows what bounds
+	// the saga whatever the strategy.
+	s.TopRate = s.MaxKnee
+	for _, name := range ordered(r.saga) {
+		for _, p := range r.saga[name].Points {
+			if p.Rate != s.TopRate {
+				continue
+			}
+			for _, rep := range p.Reps {
+				pg = append(pg, rep.ContainerCPU["postgres"])
+				order = append(order, rep.ContainerCPU["order"])
+			}
+		}
+	}
+	if len(pg) == 0 {
+		return fmt.Errorf("saga: no repetition at %g/s", s.TopRate)
+	}
+	s.PostgresCPU = span(pg, "%.2f", "")
+	s.OrderCPU = span(order, "%.2f", "")
+	return nil
+}
+
+// span renders the range of xs, or the single value when they agree.
+func span(xs []float64, format, unit string) string {
+	if len(xs) == 0 {
+		return ""
+	}
+	lo, hi := slices.Min(xs), slices.Max(xs)
+	a, b := fmt.Sprintf(format, lo), fmt.Sprintf(format, hi)
+	if a == b {
+		return a + unit
+	}
+	return a + "–" + b + unit
+}
+
+func median(xs []float64) float64 {
+	s := slices.Sorted(slices.Values(xs))
+	if len(s)%2 == 1 {
+		return s[len(s)/2]
+	}
+	return (s[len(s)/2-1] + s[len(s)/2]) / 2
+}
+
+func msf(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
+
+func ms(d time.Duration) string { return fmt.Sprintf("%.1f ms", msf(d)) }
+
+func mapKeys[K comparable, V any](m map[K]V) func(func(K) bool) {
+	return func(yield func(K) bool) {
+		for k := range m {
+			if !yield(k) {
+				return
+			}
+		}
+	}
+}
