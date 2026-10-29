@@ -201,6 +201,43 @@ is safe (`services/inventory/reconcile.go`).
 
 ## Phase 5: benchmarks
 
+GO was given without answers to either question. Reference answers are
+recorded.
+
+**Q1.** In the sustained sweep optimistic held half the rate pessimistic
+did (500/s against 1000/s), yet in the 50000-buyer burst optimistic left
+no buyer unanswered while pessimistic timed out 26110–27305. What explains
+the reversal?
+
+*Unanswered.* Reference answer: the two experiments ask different
+questions. The sweep never sells out, so every request writes the hot row,
+and optimistic pays for conflicts with aborts and retries. In the burst,
+500 requests buy and 49500 learn that stock is gone, and the strategies
+answer those two ways. Optimistic reads `available` with a plain SELECT and
+returns "sold out" without writing (`inventory/optimistic.go`), so once
+stock is gone its answers run in parallel. Pessimistic takes `SELECT … FOR
+UPDATE` before it can see zero, so every sold-out answer still waits its
+turn for the row lock; with the queue past the client's patience the
+buyers time out, and postgres sat at 1.16–1.24 cores, waiting rather than
+working. The fast path is the one most requests take, and in a flash sale
+that is "sold out".
+
+**Q2.** For buckets at N=64, 32% of "sold out" answers came while another
+bucket held stock, yet at 2× demand nothing stayed unsold; at 1.1×, 9–17
+units did. Why does unsold stock appear only when demand barely exceeds
+supply, and what would falling back to another bucket cost?
+
+*Unanswered.* Reference answer: buyers are routed by key hash, so the
+number reaching a bucket varies around its mean. At N=64 a bucket holds
+about 8 units; at 1.1× about 9 buyers arrive at it on average, and many
+buckets get fewer than 8, so their units never sell. At 2× the mean is
+about 16 and almost no bucket falls short. Falling back on an empty bucket
+would recover the units but changes the sold-out path: near the end each
+buyer probes bucket after bucket, so a "sold out" costs up to N statements
+instead of one, and buyers converge on the last non-empty buckets,
+recreating the hot row the buckets were meant to remove. Keeping a count
+of non-empty buckets instead is one more hot key. Not measured.
+
 Every latency below is open-loop, measured from the intended send time,
 on one Apple M3 (Docker VM 8 CPUs, 3.83 GiB): postgres 2 CPUs 768 MiB,
 inventory 2 CPUs 128 MiB, redis 1 CPU 128 MiB, generator on the host. A
@@ -312,3 +349,39 @@ one run in seven (e^-2). It failed that way twice in a row during this
 phase, with every invariant passing. A crash point now also takes `#N`, a
 crash on the process's Nth arrival, and the test uses it; the chaos matrix
 keeps its probabilities, where nothing asserts that a given point fired.
+
+## Phase 6: the README
+
+The README is generated (`make readme`, `bench/readme/`): every number on
+it is read from `results/`, `TestReadmeMatchesResults` fails when the
+committed README or plot differs from what the results produce, and
+`TestTemplateStatesNoNumbers` fails when the template's prose types a digit
+of its own. Writing it from the files rather than from these notes found
+four things the notes had wrong or had not said.
+
+- **Naive's chaos cells fail two ways, not one.** Under ambiguous payments
+  and the TTL race the checker found no oversell but 150 and 459 units
+  missing. Naive writes back an absolute value computed from its read, and
+  a release adds one in place, so a claim that read before a concurrent
+  release erases it. The Phase 4 write-up called every red cell an oversell.
+- **Naive was flagged in 6 of 8 chaos cells, not 4.** Counting only
+  `no-oversell` missed the two cells above.
+- **The SERIALIZABLE retry rates came from two loads.** 69.3–69.6% of
+  attempts aborted at 2000/s, 19.2% at 50000/s (the runs of the final
+  `make check`); one range across both would have been a number no load
+  produced.
+- **"Buckets queue for a row lock once sold out" was not measured.** Its
+  claim is a conditional UPDATE on the routed bucket, which on an empty
+  bucket need not wait for a lock. The README states only the pessimistic
+  case and leaves buckets' and naive-serializable's flash-sale timeouts
+  unexplained.
+
+The checker does not read the event log, which the brief asked for; it
+reads the stores after the harness has waited for outboxes to drain and
+consumer lag to reach zero. The README lists this under the checker's
+blind spots.
+
+`make check` runs the unit tests, the README drift test among them, before
+the integration tests, and the integration tests rewrite results/phase1–4.
+A green `make check` therefore leaves the README stale until `make readme`
+runs; the phase commit includes both.

@@ -9,10 +9,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1082250,
-      "p95_ns": 8191583,
-      "p99_ns": 24958000,
-      "max_ns": 1071832292,
+      "p50_ns": 1069125,
+      "p95_ns": 10373292,
+      "p99_ns": 27621708,
+      "max_ns": 1099881250,
       "latency_samples": 4500
     },
     "run": {
@@ -31,13 +31,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999110709,
+        "wall_ns": 9999628042,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.12627842982711393,
-        "send_lag_p99_ns": 34917,
-        "send_lag_max_ns": 1104292
+        "generator_cores": 0.11973665370062372,
+        "send_lag_p99_ns": 39375,
+        "send_lag_max_ns": 1595667
       },
       "ops": {
         "total": 5000,
@@ -89,7 +89,7 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 1110303,
+        "acquire_ns": 1031701,
         "waited_acquires": 0,
         "canceled": 0
       }
@@ -108,9 +108,9 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "host_noise": {
-    "cores": 0.15815477124003155,
-    "top_process": "claude",
-    "top_process_cores": 0.019769346363817813
+    "cores": 0.2751666509155599,
+    "top_process": "Claude Helper (Renderer)",
+    "top_process_cores": 0.04258531484715721
   },
   "open_loop": {
     "latency": {
@@ -122,10 +122,10 @@
       "fail": 0,
       "unknown": 0,
       "no_completion": 0,
-      "p50_ns": 1420625,
-      "p95_ns": 801909083,
-      "p99_ns": 1040390333,
-      "max_ns": 1194351625,
+      "p50_ns": 1203166,
+      "p95_ns": 830980166,
+      "p99_ns": 1057022833,
+      "max_ns": 1145017833,
       "latency_samples": 4500
     },
     "run": {
@@ -144,13 +144,13 @@
       "summary": {
         "count": 5000,
         "rate": 500,
-        "wall_ns": 9999100166,
+        "wall_ns": 9999040625,
         "ok": 5000,
         "fail": 0,
         "unknown": 0,
-        "generator_cores": 0.15019131472514943,
-        "send_lag_p99_ns": 547375,
-        "send_lag_max_ns": 6836708
+        "generator_cores": 0.14294691396955897,
+        "send_lag_p99_ns": 1840750,
+        "send_lag_max_ns": 10836333
       },
       "ops": {
         "total": 5000,
@@ -202,8 +202,8 @@
       },
       "pool": {
         "acquires": 5010,
-        "acquire_ns": 263365995421,
-        "waited_acquires": 745,
+        "acquire_ns": 278877057141,
+        "waited_acquires": 816,
         "canceled": 0
       }
     }

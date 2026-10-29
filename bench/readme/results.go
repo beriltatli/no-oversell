@@ -178,9 +178,13 @@ type chaosCell struct {
 	Scenario struct {
 		Name string `json:"name"`
 	} `json:"scenario"`
-	Load    loadConfig `json:"load"`
-	Verdict verdict    `json:"verdict"`
-	Ops     ops        `json:"ops"`
+	Load       loadConfig `json:"load"`
+	Verdict    verdict    `json:"verdict"`
+	Ops        ops        `json:"ops"`
+	Violations map[string]struct {
+		Kind   string `json:"kind"`
+		Detail string `json:"detail"`
+	} `json:"violations"`
 }
 
 type sweepPoint struct {

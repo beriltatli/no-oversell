@@ -75,10 +75,10 @@ func sloP99(rule string) (time.Duration, error) {
 }
 
 var funcs = template.FuncMap{
-	"ms":   ms,
-	"rate": func(r float64) string { return fmt.Sprintf("%g/s", r) },
-	"pct":  func(f float64) string { return fmt.Sprintf("%.1f%%", f) },
-	"frac": func(f float64) string { return fmt.Sprintf("%g%%", 100*f) },
+	"ms":    ms,
+	"rate":  func(r float64) string { return fmt.Sprintf("%g/s", r) },
+	"pct":   func(f float64) string { return fmt.Sprintf("%.1f%%", f) },
+	"frac":  func(f float64) string { return fmt.Sprintf("%g%%", 100*f) },
 	"times": func(f float64) string { return fmt.Sprintf("%g×", f) },
 	"secs": func(d time.Duration) string {
 		return fmt.Sprintf("%g s", d.Seconds())
@@ -86,9 +86,6 @@ var funcs = template.FuncMap{
 	"cores": func(c float64) string { return fmt.Sprintf("%.2f", c) },
 	"ratio": func(f float64) string { return fmt.Sprintf("%.0f×", f) },
 	"join":  strings.Join,
-	"add":   func(a, b int) int { return a + b },
-	"sub":   func(a, b int) int { return a - b },
-	"len1":  func(n int) bool { return n == 1 },
 	"rates": func(rs []float64) string {
 		var parts []string
 		for _, r := range rs {

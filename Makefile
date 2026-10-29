@@ -3,7 +3,7 @@ SERVICES := inventory order payment gateway
 GOOS_VM  := linux
 GOARCH_VM := $(shell go env GOARCH)
 
-.PHONY: check unit integration build up down logs chaos bench
+.PHONY: check unit integration build up down logs chaos bench readme
 
 check: unit integration
 
@@ -46,3 +46,8 @@ bench: up
 	./deploy/bin/sweep -dir phase5/sweep
 	./deploy/bin/flashsale
 	./deploy/bin/sagabench
+
+# README.md and bench/plots are generated from results/; `make unit` fails
+# when the committed copies differ from what this writes.
+readme:
+	go run ./bench/cmd/readme

@@ -2,6 +2,7 @@ package readme
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -55,12 +56,18 @@ type NaiveSummary struct {
 	RerunsCaught, RerunsTotal int
 }
 
+// RetryLoad is the runs of one strategy at one load.
+type RetryLoad struct {
+	Rate      float64
+	Count     int
+	Runs      int
+	Oversold  int
+	RetryRate string
+	Exhausted string
+}
+
 type SerializableSummary struct {
-	Runs, Count, Oversold int
-	Rate                  float64
-	RetryRate             string
-	Exhausted             string
-	OptimisticRetryRate   string
+	Serializable, Optimistic []RetryLoad
 }
 
 type COSummary struct {
@@ -106,8 +113,17 @@ type ChaosRow struct {
 	Cells    []Cell
 }
 
+// Finding is what the checker reported for one failed invariant of a cell.
+type Finding struct {
+	Scenario, Invariant, Kind, Detail string
+}
+
 type ChaosSummary struct {
-	Strategies        []string
+	Strategies []string
+	// Faults counts the scenarios that inject something; one row is the
+	// fault-free control.
+	Faults            int
+	NaiveFindings     []Finding
 	Rows              []ChaosRow
 	Rate              float64
 	Count             int
@@ -321,7 +337,7 @@ func naiveSummary(d *Data, r *results) error {
 			continue
 		}
 		n.ChaosTotal++
-		if slices.Contains(c.Verdict.failed(), "no-oversell") {
+		if len(c.Verdict.failed()) > 0 {
 			n.ChaosCaught++
 		} else {
 			n.ChaosPassed = append(n.ChaosPassed, c.Scenario.Name)
@@ -340,29 +356,48 @@ func naiveSummary(d *Data, r *results) error {
 }
 
 func serializable(d *Data, r *results) error {
-	runs := r.correct.Runs["naive-serializable"]
+	var err error
+	if d.Serializable.Serializable, err = retryLoads(r, "naive-serializable"); err != nil {
+		return err
+	}
+	d.Serializable.Optimistic, err = retryLoads(r, "optimistic")
+	return err
+}
+
+// retryLoads groups a strategy's correctness runs by load, in the order the
+// loads first appear: aborts per attempt depend on the arrival rate, so runs
+// at different rates are not one range.
+func retryLoads(r *results, strategy string) ([]RetryLoad, error) {
+	runs := r.correct.Runs[strategy]
 	if len(runs) == 0 {
-		return fmt.Errorf("no naive-serializable correctness runs")
+		return nil, fmt.Errorf("no %s correctness runs", strategy)
 	}
-	s := &d.Serializable
-	var rates, exhausted []float64
+	type load struct {
+		rate  float64
+		count int
+	}
+	var order []load
+	retries, exhausted := map[load][]float64{}, map[load][]float64{}
+	oversold := map[load]int{}
 	for _, run := range runs {
-		s.Runs++
-		s.Count, s.Rate = run.Load.Count, run.Load.Rate
-		if slices.Contains(run.Verdict.failed(), "no-oversell") {
-			s.Oversold++
+		l := load{run.Load.Rate, run.Load.Count}
+		if _, seen := retries[l]; !seen {
+			order = append(order, l)
 		}
-		rates = append(rates, 100*float64(run.Counters.Conflicts)/float64(run.Counters.Attempts))
-		exhausted = append(exhausted, float64(run.Counters.Exhausted))
+		retries[l] = append(retries[l], 100*float64(run.Counters.Conflicts)/float64(run.Counters.Attempts))
+		exhausted[l] = append(exhausted[l], float64(run.Counters.Exhausted))
+		if slices.Contains(run.Verdict.failed(), "no-oversell") {
+			oversold[l]++
+		}
 	}
-	s.RetryRate = span(rates, "%.1f", "%")
-	s.Exhausted = span(exhausted, "%.0f", "")
-	var opt []float64
-	for _, run := range r.correct.Runs["optimistic"] {
-		opt = append(opt, 100*float64(run.Counters.Conflicts)/float64(run.Counters.Attempts))
+	var out []RetryLoad
+	for _, l := range order {
+		out = append(out, RetryLoad{
+			Rate: l.rate, Count: l.count, Runs: len(retries[l]), Oversold: oversold[l],
+			RetryRate: span(retries[l], "%.1f", "%"), Exhausted: span(exhausted[l], "%.0f", ""),
+		})
 	}
-	s.OptimisticRetryRate = span(opt, "%.1f", "%")
-	return nil
+	return out, nil
 }
 
 func coordinated(d *Data, r *results) error {
@@ -387,6 +422,11 @@ func dualWriteSummary(d *Data, r *results) error {
 		Interval:         rc.Interval, ReconciledHappened: rc.Run.Ops.UnknownHappened,
 		ReconciledUnknown: rc.Run.Ops.Unknown, ReconciledPassed: len(rc.Run.Verdict.failed()) == 0,
 	}
+	interval, err := time.ParseDuration(rc.Interval)
+	if err != nil {
+		return fmt.Errorf("reconcile interval: %w", err)
+	}
+	d.DualWrite.Interval = fmt.Sprintf("%g ms", msf(interval))
 	if w.UnitsMissing == 0 || !d.DualWrite.ReconciledPassed {
 		return fmt.Errorf("dual write results no longer show the failure and the fix")
 	}
@@ -400,11 +440,11 @@ func outboxSummary(d *Data, r *results) error {
 	}
 	var restarts []string
 	for _, s := range []string{"inventory", "order"} {
-		restarts = append(restarts, fmt.Sprintf("%s %d", s, r.crash.Run.Restarts[s]))
+		restarts = append(restarts, fmt.Sprintf("%s %d times", s, r.crash.Run.Restarts[s]))
 	}
 	d.Outbox = OutboxSummary{
 		Recovered: len(r.crash.Recovered), Delays: span(delays, "%.1f", " s"),
-		Restarts:     strings.Join(restarts, ", "),
+		Restarts:     strings.Join(restarts, " and "),
 		CrashPassed:  len(r.crash.Run.Verdict.failed()) == 0,
 		DupInventory: r.duplicates.Run.Absorbed["inventory"], DupOrder: r.duplicates.Run.Absorbed["order"],
 		DupPassed: len(r.duplicates.Run.Verdict.failed()) == 0,
@@ -419,6 +459,7 @@ func chaosSummary(d *Data, r *results) error {
 	type key struct{ strategy, scenario string }
 	cells := map[key]Cell{}
 	present := map[string]bool{}
+	findings := map[string][]Finding{}
 	for _, cell := range m.Cells {
 		present[cell.Strategy] = true
 		c.Rate, c.Count = cell.Load.Rate, cell.Load.Count
@@ -432,7 +473,13 @@ func chaosSummary(d *Data, r *results) error {
 			text = "**FAIL** " + strings.Join(parts, ", ")
 		}
 		cells[key{cell.Strategy, cell.Scenario.Name}] = Cell{Pass: len(failed) == 0, Text: text}
-		if cell.Strategy != "naive" {
+		if cell.Strategy == "naive" {
+			for _, f := range failed {
+				v := cell.Violations[f]
+				findings[cell.Scenario.Name] = append(findings[cell.Scenario.Name],
+					Finding{cell.Scenario.Name, f, v.Kind, v.Detail})
+			}
+		} else {
 			c.CorrectCells++
 			c.CorrectViolations += cell.Verdict.violations()
 			c.Unknowns += cell.Ops.Unknown
@@ -446,6 +493,10 @@ func chaosSummary(d *Data, r *results) error {
 		}
 	}
 	for _, s := range m.Scenarios {
+		if s.Name != "none" {
+			c.Faults++
+		}
+		c.NaiveFindings = append(c.NaiveFindings, findings[s.Name]...)
 		row := ChaosRow{Scenario: Scenario{s.Name, s.Description}}
 		for _, strategy := range c.Strategies {
 			cell, ok := cells[key{strategy, s.Name}]
@@ -461,12 +512,17 @@ func chaosSummary(d *Data, r *results) error {
 
 func sweepSummary(d *Data, r *results) error {
 	s := &d.Sweep
+	var goodput float64
 	for _, name := range append(ordered(r.sweeps), "transport") {
 		sw, ok := r.sweeps[name]
 		if !ok {
 			return fmt.Errorf("no sweep for %s", name)
 		}
 		s.Duration, s.Warmup, s.Repetitions, s.Buckets, s.KneeRule = sw.Duration, sw.Warmup, sw.Repetitions, sw.Buckets, sw.KneeRule
+		var err error
+		if goodput, err = goodputBound(sw.KneeRule); err != nil {
+			return err
+		}
 		row := SweepRow{Strategy: name, Sustained: sw.Curve.Sustained, Knee: sw.Curve.Knee}
 		for _, p := range sw.Curve.Points {
 			s.MaxGeneratorCores = max(s.MaxGeneratorCores, p.GeneratorCores)
@@ -474,7 +530,7 @@ func sweepSummary(d *Data, r *results) error {
 				row.P99 = p.P99
 			}
 			if p.Rate == row.Knee {
-				if p.Goodput < 0.95*p.Rate {
+				if p.Goodput < goodput*p.Rate {
 					row.KneeWhy = fmt.Sprintf("goodput %.0f/s", p.Goodput)
 				} else {
 					row.KneeWhy = "p99 " + ms(p.P99)
@@ -625,9 +681,17 @@ func sagaSummary(d *Data, r *results) error {
 		s.MaxKnee = max(s.MaxKnee, sw.Knee)
 		s.Rows = append(s.Rows, row)
 	}
-	// The CPU at the highest rate every strategy reached shows what bounds
-	// the saga whatever the strategy.
-	s.TopRate = s.MaxKnee
+	// The CPU at the highest rate every strategy was measured at shows what
+	// bounds the saga whatever the strategy.
+	for i, name := range ordered(r.saga) {
+		var top float64
+		for _, p := range r.saga[name].Points {
+			top = max(top, p.Rate)
+		}
+		if i == 0 || top < s.TopRate {
+			s.TopRate = top
+		}
+	}
 	for _, name := range ordered(r.saga) {
 		for _, p := range r.saga[name].Points {
 			if p.Rate != s.TopRate {
@@ -645,6 +709,29 @@ func sagaSummary(d *Data, r *results) error {
 	s.PostgresCPU = span(pg, "%.2f", "")
 	s.OrderCPU = span(order, "%.2f", "")
 	return nil
+}
+
+var goodputRule = regexp.MustCompile(`goodput < (\d+)% of offered`)
+
+// goodputBound takes the goodput fraction from the knee rule the sweep
+// recorded, so a knee is explained by the rule that found it.
+func goodputBound(rule string) (float64, error) {
+	m := goodputRule.FindStringSubmatch(rule)
+	if m == nil {
+		return 0, fmt.Errorf("knee rule %q names no goodput bound", rule)
+	}
+	pct, err := strconv.Atoi(m[1])
+	return float64(pct) / 100, err
+}
+
+// Of returns the row for strategy, or the zero row.
+func (s SweepSummary) Of(strategy string) SweepRow {
+	for _, r := range append(s.Rows, s.Transport) {
+		if r.Strategy == strategy {
+			return r
+		}
+	}
+	return SweepRow{}
 }
 
 // span renders the range of xs, or the single value when they agree.

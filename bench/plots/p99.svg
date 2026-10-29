@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 430" width="936" height="430" role="img" aria-labelledby="t d">
+<title id="t">p99 latency against open-loop arrival rate, one panel per inventory strategy</title>
+<desc id="d">Median p99 of 3 repetitions per rate; dashed line at the 100 ms p99 bound of the knee rule. Grey lines are the other strategies.</desc>
+<style>
+.ink{fill:#0b0b0b}.ink2{fill:#52514e}.mute{fill:#898781}
+.grid{stroke:#e1e0d9;stroke-width:1}.axis{stroke:#c3c2b7;stroke-width:1}
+.slo{stroke:#898781;stroke-width:1;stroke-dasharray:4 3}
+.ctx{stroke:#c3c2b7;stroke-width:1.5;fill:none}
+.ser{stroke:#2a78d6;stroke-width:2;fill:none}.dot{fill:#2a78d6;stroke:#fcfcfb;stroke-width:1}
+.bad{fill:#fcfcfb;stroke:#2a78d6;stroke-width:2.5}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme: dark){
+.ink{fill:#f0efec}.ink2{fill:#c3c2b7}
+.grid{stroke:#2c2c2a}.axis{stroke:#383835}.ctx{stroke:#4a4a46}
+.ser{stroke:#3987e5}.dot{fill:#3987e5;stroke:#1a1a19}.bad{fill:#1a1a19;stroke:#3987e5}}
+</style>
+<text class="ink" x="46" y="16" font-size="13" font-weight="600">naive-serializable</text>
+<line class="grid" x1="46" x2="288" y1="156.0" y2="156.0"/>
+<text class="mute" x="40" y="159.0" font-size="10" text-anchor="end">1 ms</text>
+<line class="grid" x1="46" x2="288" y1="124.5" y2="124.5"/>
+<text class="mute" x="40" y="127.5" font-size="10" text-anchor="end">10 ms</text>
+<line class="grid" x1="46" x2="288" y1="93.0" y2="93.0"/>
+<text class="mute" x="40" y="96.0" font-size="10" text-anchor="end">100 ms</text>
+<line class="grid" x1="46" x2="288" y1="61.5" y2="61.5"/>
+<text class="mute" x="40" y="64.5" font-size="10" text-anchor="end">1 s</text>
+<line class="grid" x1="46" x2="288" y1="30.0" y2="30.0"/>
+<text class="mute" x="40" y="33.0" font-size="10" text-anchor="end">10 s</text>
+<line class="axis" x1="46" x2="288" y1="156.0" y2="156.0"/>
+<text class="mute" x="46.0" y="170.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="98.8" y="170.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="151.6" y="170.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="204.3" y="170.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="235.2" y="170.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="257.1" y="170.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="288.0" y="170.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="46" x2="288" y1="93.0" y2="93.0"/>
+<polyline class="ctx" points="46.0,134.7 98.8,130.2 151.6,99.3 204.3,45.9 235.2,39.5"/>
+<polyline class="ctx" points="46.0,127.0 98.8,103.7 151.6,58.8 204.3,39.5"/>
+<polyline class="ctx" points="46.0,126.0 98.8,114.3 151.6,118.9 204.3,105.1 235.2,97.3 257.1,85.7 288.0,63.6"/>
+<polyline class="ctx" points="46.0,133.8 98.8,131.2 151.6,122.2 204.3,112.8 235.2,107.0 257.1,85.9 288.0,56.1"/>
+<polyline class="ctx" points="46.0,120.5 98.8,123.6 151.6,126.9 204.3,108.9 235.2,101.5 257.1,62.2 288.0,39.5"/>
+<polyline class="ser" points="46.0,130.8 98.8,104.3 151.6,48.8 204.3,39.5"/>
+<circle class="dot" cx="46.0" cy="130.8" r="4.5"><title>naive-serializable at 250/s: p99 6.3 ms, goodput 250/s</title></circle>
+<circle class="dot" cx="98.8" cy="104.3" r="4.5"><title>naive-serializable at 500/s: p99 43.8 ms, goodput 500/s</title></circle>
+<circle class="dot" cx="151.6" cy="48.8" r="4.5"><title>naive-serializable at 1000/s: p99 2521.3 ms, goodput 406/s</title></circle>
+<circle class="dot" cx="204.3" cy="39.5" r="4.5"><title>naive-serializable at 2000/s: p99 5007.3 ms, goodput 121/s</title></circle>
+<text class="ink" x="364" y="16" font-size="13" font-weight="600">pessimistic</text>
+<line class="grid" x1="364" x2="606" y1="156.0" y2="156.0"/>
+<line class="grid" x1="364" x2="606" y1="124.5" y2="124.5"/>
+<line class="grid" x1="364" x2="606" y1="93.0" y2="93.0"/>
+<line class="grid" x1="364" x2="606" y1="61.5" y2="61.5"/>
+<line class="grid" x1="364" x2="606" y1="30.0" y2="30.0"/>
+<line class="axis" x1="364" x2="606" y1="156.0" y2="156.0"/>
+<text class="mute" x="364.0" y="170.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="416.8" y="170.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="469.6" y="170.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="522.3" y="170.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="553.2" y="170.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="575.1" y="170.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="606.0" y="170.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="364" x2="606" y1="93.0" y2="93.0"/>
+<polyline class="ctx" points="364.0,130.8 416.8,104.3 469.6,48.8 522.3,39.5"/>
+<polyline class="ctx" points="364.0,127.0 416.8,103.7 469.6,58.8 522.3,39.5"/>
+<polyline class="ctx" points="364.0,126.0 416.8,114.3 469.6,118.9 522.3,105.1 553.2,97.3 575.1,85.7 606.0,63.6"/>
+<polyline class="ctx" points="364.0,133.8 416.8,131.2 469.6,122.2 522.3,112.8 553.2,107.0 575.1,85.9 606.0,56.1"/>
+<polyline class="ctx" points="364.0,120.5 416.8,123.6 469.6,126.9 522.3,108.9 553.2,101.5 575.1,62.2 606.0,39.5"/>
+<polyline class="ser" points="364.0,134.7 416.8,130.2 469.6,99.3 522.3,45.9 553.2,39.5"/>
+<circle class="dot" cx="364.0" cy="134.7" r="4.5"><title>pessimistic at 250/s: p99 4.7 ms, goodput 250/s</title></circle>
+<circle class="dot" cx="416.8" cy="130.2" r="4.5"><title>pessimistic at 500/s: p99 6.6 ms, goodput 500/s</title></circle>
+<circle class="dot" cx="469.6" cy="99.3" r="4.5"><title>pessimistic at 1000/s: p99 63.1 ms, goodput 1000/s</title></circle>
+<circle class="dot" cx="522.3" cy="45.9" r="4.5"><title>pessimistic at 2000/s: p99 3129.5 ms, goodput 2000/s</title></circle>
+<circle class="dot" cx="553.2" cy="39.5" r="4.5"><title>pessimistic at 3000/s: p99 5005.0 ms, goodput 1186/s</title></circle>
+<text class="ink" x="682" y="16" font-size="13" font-weight="600">optimistic</text>
+<line class="grid" x1="682" x2="924" y1="156.0" y2="156.0"/>
+<line class="grid" x1="682" x2="924" y1="124.5" y2="124.5"/>
+<line class="grid" x1="682" x2="924" y1="93.0" y2="93.0"/>
+<line class="grid" x1="682" x2="924" y1="61.5" y2="61.5"/>
+<line class="grid" x1="682" x2="924" y1="30.0" y2="30.0"/>
+<line class="axis" x1="682" x2="924" y1="156.0" y2="156.0"/>
+<text class="mute" x="682.0" y="170.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="734.8" y="170.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="787.6" y="170.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="840.3" y="170.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="871.2" y="170.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="893.1" y="170.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="924.0" y="170.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="682" x2="924" y1="93.0" y2="93.0"/>
+<polyline class="ctx" points="682.0,130.8 734.8,104.3 787.6,48.8 840.3,39.5"/>
+<polyline class="ctx" points="682.0,134.7 734.8,130.2 787.6,99.3 840.3,45.9 871.2,39.5"/>
+<polyline class="ctx" points="682.0,126.0 734.8,114.3 787.6,118.9 840.3,105.1 871.2,97.3 893.1,85.7 924.0,63.6"/>
+<polyline class="ctx" points="682.0,133.8 734.8,131.2 787.6,122.2 840.3,112.8 871.2,107.0 893.1,85.9 924.0,56.1"/>
+<polyline class="ctx" points="682.0,120.5 734.8,123.6 787.6,126.9 840.3,108.9 871.2,101.5 893.1,62.2 924.0,39.5"/>
+<polyline class="ser" points="682.0,127.0 734.8,103.7 787.6,58.8 840.3,39.5"/>
+<circle class="dot" cx="682.0" cy="127.0" r="4.5"><title>optimistic at 250/s: p99 8.3 ms, goodput 250/s</title></circle>
+<circle class="dot" cx="734.8" cy="103.7" r="4.5"><title>optimistic at 500/s: p99 45.7 ms, goodput 499/s</title></circle>
+<circle class="dot" cx="787.6" cy="58.8" r="4.5"><title>optimistic at 1000/s: p99 1217.7 ms, goodput 780/s</title></circle>
+<circle class="dot" cx="840.3" cy="39.5" r="4.5"><title>optimistic at 2000/s: p99 5004.1 ms, goodput 612/s</title></circle>
+<text class="ink" x="46" y="228" font-size="13" font-weight="600">redis</text>
+<line class="grid" x1="46" x2="288" y1="368.0" y2="368.0"/>
+<text class="mute" x="40" y="371.0" font-size="10" text-anchor="end">1 ms</text>
+<line class="grid" x1="46" x2="288" y1="336.5" y2="336.5"/>
+<text class="mute" x="40" y="339.5" font-size="10" text-anchor="end">10 ms</text>
+<line class="grid" x1="46" x2="288" y1="305.0" y2="305.0"/>
+<text class="mute" x="40" y="308.0" font-size="10" text-anchor="end">100 ms</text>
+<line class="grid" x1="46" x2="288" y1="273.5" y2="273.5"/>
+<text class="mute" x="40" y="276.5" font-size="10" text-anchor="end">1 s</text>
+<line class="grid" x1="46" x2="288" y1="242.0" y2="242.0"/>
+<text class="mute" x="40" y="245.0" font-size="10" text-anchor="end">10 s</text>
+<line class="axis" x1="46" x2="288" y1="368.0" y2="368.0"/>
+<text class="mute" x="46.0" y="382.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="98.8" y="382.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="151.6" y="382.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="204.3" y="382.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="235.2" y="382.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="257.1" y="382.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="288.0" y="382.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="46" x2="288" y1="305.0" y2="305.0"/>
+<polyline class="ctx" points="46.0,342.8 98.8,316.3 151.6,260.8 204.3,251.5"/>
+<polyline class="ctx" points="46.0,346.7 98.8,342.2 151.6,311.3 204.3,257.9 235.2,251.5"/>
+<polyline class="ctx" points="46.0,339.0 98.8,315.7 151.6,270.8 204.3,251.5"/>
+<polyline class="ctx" points="46.0,345.8 98.8,343.2 151.6,334.2 204.3,324.8 235.2,319.0 257.1,297.9 288.0,268.1"/>
+<polyline class="ctx" points="46.0,332.5 98.8,335.6 151.6,338.9 204.3,320.9 235.2,313.5 257.1,274.2 288.0,251.5"/>
+<polyline class="ser" points="46.0,338.0 98.8,326.3 151.6,330.9 204.3,317.1 235.2,309.3 257.1,297.7 288.0,275.6"/>
+<circle class="dot" cx="46.0" cy="338.0" r="4.5"><title>redis at 250/s: p99 8.9 ms, goodput 250/s</title></circle>
+<circle class="dot" cx="98.8" cy="326.3" r="4.5"><title>redis at 500/s: p99 21.1 ms, goodput 500/s</title></circle>
+<circle class="dot" cx="151.6" cy="330.9" r="4.5"><title>redis at 1000/s: p99 15.1 ms, goodput 1000/s</title></circle>
+<circle class="dot" cx="204.3" cy="317.1" r="4.5"><title>redis at 2000/s: p99 41.2 ms, goodput 2000/s</title></circle>
+<circle class="dot" cx="235.2" cy="309.3" r="4.5"><title>redis at 3000/s: p99 73.2 ms, goodput 3000/s</title></circle>
+<circle class="dot" cx="257.1" cy="297.7" r="4.5"><title>redis at 4000/s: p99 170.8 ms, goodput 4000/s</title></circle>
+<circle class="bad" cx="288.0" cy="275.6" r="4.5"><title>redis at 6000/s: p99 856.7 ms, goodput 6000/s</title></circle>
+<text class="ink" x="364" y="228" font-size="13" font-weight="600">redis-reconciled</text>
+<line class="grid" x1="364" x2="606" y1="368.0" y2="368.0"/>
+<line class="grid" x1="364" x2="606" y1="336.5" y2="336.5"/>
+<line class="grid" x1="364" x2="606" y1="305.0" y2="305.0"/>
+<line class="grid" x1="364" x2="606" y1="273.5" y2="273.5"/>
+<line class="grid" x1="364" x2="606" y1="242.0" y2="242.0"/>
+<line class="axis" x1="364" x2="606" y1="368.0" y2="368.0"/>
+<text class="mute" x="364.0" y="382.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="416.8" y="382.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="469.6" y="382.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="522.3" y="382.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="553.2" y="382.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="575.1" y="382.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="606.0" y="382.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="364" x2="606" y1="305.0" y2="305.0"/>
+<polyline class="ctx" points="364.0,342.8 416.8,316.3 469.6,260.8 522.3,251.5"/>
+<polyline class="ctx" points="364.0,346.7 416.8,342.2 469.6,311.3 522.3,257.9 553.2,251.5"/>
+<polyline class="ctx" points="364.0,339.0 416.8,315.7 469.6,270.8 522.3,251.5"/>
+<polyline class="ctx" points="364.0,338.0 416.8,326.3 469.6,330.9 522.3,317.1 553.2,309.3 575.1,297.7 606.0,275.6"/>
+<polyline class="ctx" points="364.0,332.5 416.8,335.6 469.6,338.9 522.3,320.9 553.2,313.5 575.1,274.2 606.0,251.5"/>
+<polyline class="ser" points="364.0,345.8 416.8,343.2 469.6,334.2 522.3,324.8 553.2,319.0 575.1,297.9 606.0,268.1"/>
+<circle class="dot" cx="364.0" cy="345.8" r="4.5"><title>redis-reconciled at 250/s: p99 5.1 ms, goodput 250/s</title></circle>
+<circle class="dot" cx="416.8" cy="343.2" r="4.5"><title>redis-reconciled at 500/s: p99 6.1 ms, goodput 500/s</title></circle>
+<circle class="dot" cx="469.6" cy="334.2" r="4.5"><title>redis-reconciled at 1000/s: p99 11.8 ms, goodput 1000/s</title></circle>
+<circle class="dot" cx="522.3" cy="324.8" r="4.5"><title>redis-reconciled at 2000/s: p99 23.5 ms, goodput 2000/s</title></circle>
+<circle class="dot" cx="553.2" cy="319.0" r="4.5"><title>redis-reconciled at 3000/s: p99 36.1 ms, goodput 3000/s</title></circle>
+<circle class="dot" cx="575.1" cy="297.9" r="4.5"><title>redis-reconciled at 4000/s: p99 168.3 ms, goodput 4000/s</title></circle>
+<circle class="dot" cx="606.0" cy="268.1" r="4.5"><title>redis-reconciled at 6000/s: p99 1484.9 ms, goodput 6000/s</title></circle>
+<text class="ink" x="682" y="228" font-size="13" font-weight="600">buckets</text>
+<line class="grid" x1="682" x2="924" y1="368.0" y2="368.0"/>
+<line class="grid" x1="682" x2="924" y1="336.5" y2="336.5"/>
+<line class="grid" x1="682" x2="924" y1="305.0" y2="305.0"/>
+<line class="grid" x1="682" x2="924" y1="273.5" y2="273.5"/>
+<line class="grid" x1="682" x2="924" y1="242.0" y2="242.0"/>
+<line class="axis" x1="682" x2="924" y1="368.0" y2="368.0"/>
+<text class="mute" x="682.0" y="382.0" font-size="10" text-anchor="middle">250</text>
+<text class="mute" x="734.8" y="382.0" font-size="10" text-anchor="middle">500</text>
+<text class="mute" x="787.6" y="382.0" font-size="10" text-anchor="middle">1k</text>
+<text class="mute" x="840.3" y="382.0" font-size="10" text-anchor="middle">2k</text>
+<text class="mute" x="871.2" y="382.0" font-size="10" text-anchor="middle">3k</text>
+<text class="mute" x="893.1" y="382.0" font-size="10" text-anchor="middle">4k</text>
+<text class="mute" x="924.0" y="382.0" font-size="10" text-anchor="middle">6k</text>
+<line class="slo" x1="682" x2="924" y1="305.0" y2="305.0"/>
+<polyline class="ctx" points="682.0,342.8 734.8,316.3 787.6,260.8 840.3,251.5"/>
+<polyline class="ctx" points="682.0,346.7 734.8,342.2 787.6,311.3 840.3,257.9 871.2,251.5"/>
+<polyline class="ctx" points="682.0,339.0 734.8,315.7 787.6,270.8 840.3,251.5"/>
+<polyline class="ctx" points="682.0,338.0 734.8,326.3 787.6,330.9 840.3,317.1 871.2,309.3 893.1,297.7 924.0,275.6"/>
+<polyline class="ctx" points="682.0,345.8 734.8,343.2 787.6,334.2 840.3,324.8 871.2,319.0 893.1,297.9 924.0,268.1"/>
+<polyline class="ser" points="682.0,332.5 734.8,335.6 787.6,338.9 840.3,320.9 871.2,313.5 893.1,274.2 924.0,251.5"/>
+<circle class="dot" cx="682.0" cy="332.5" r="4.5"><title>buckets at 250/s: p99 13.4 ms, goodput 249/s</title></circle>
+<circle class="dot" cx="734.8" cy="335.6" r="4.5"><title>buckets at 500/s: p99 10.7 ms, goodput 499/s</title></circle>
+<circle class="dot" cx="787.6" cy="338.9" r="4.5"><title>buckets at 1000/s: p99 8.4 ms, goodput 1000/s</title></circle>
+<circle class="dot" cx="840.3" cy="320.9" r="4.5"><title>buckets at 2000/s: p99 31.4 ms, goodput 1999/s</title></circle>
+<circle class="dot" cx="871.2" cy="313.5" r="4.5"><title>buckets at 3000/s: p99 53.7 ms, goodput 2999/s</title></circle>
+<circle class="dot" cx="893.1" cy="274.2" r="4.5"><title>buckets at 4000/s: p99 948.4 ms, goodput 3999/s</title></circle>
+<circle class="dot" cx="924.0" cy="251.5" r="4.5"><title>buckets at 6000/s: p99 5001.9 ms, goodput 4237/s</title></circle>
+<text class="ink2" x="46" y="424" font-size="11">arrival rate, requests/s (log)  ·  p99 latency from intended send time (log)  ·  dashed: 100 ms  ·  hollow: a repetition failed the checker</text>
+</svg>

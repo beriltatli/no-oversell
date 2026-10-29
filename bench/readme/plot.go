@@ -41,14 +41,14 @@ func latencyPlot(s SweepSummary, slo time.Duration) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" role="img" aria-labelledby="t d">`+"\n", width, height, width, height)
 	fmt.Fprintf(&b, `<title id="t">p99 latency against open-loop arrival rate, one panel per inventory strategy</title>`+"\n")
-	fmt.Fprintf(&b, `<desc id="d">Median p99 of %d repetitions per rate; dashed line at the %s p99 bound of the knee rule. Grey lines are the other strategies.</desc>`+"\n", s.Repetitions, ms(slo))
+	fmt.Fprintf(&b, `<desc id="d">Median p99 of %d repetitions per rate; dashed line at the %s p99 bound of the knee rule. Grey lines are the other strategies.</desc>`+"\n", s.Repetitions, msTick(msf(slo)))
 	b.WriteString(`<style>
 .ink{fill:#0b0b0b}.ink2{fill:#52514e}.mute{fill:#898781}
 .grid{stroke:#e1e0d9;stroke-width:1}.axis{stroke:#c3c2b7;stroke-width:1}
 .slo{stroke:#898781;stroke-width:1;stroke-dasharray:4 3}
 .ctx{stroke:#c3c2b7;stroke-width:1.5;fill:none}
-.ser{stroke:#2a78d6;stroke-width:2;fill:none}.dot{fill:#2a78d6;stroke:#fcfcfb;stroke-width:2}
-.bad{fill:#fcfcfb;stroke:#2a78d6;stroke-width:2}
+.ser{stroke:#2a78d6;stroke-width:2;fill:none}.dot{fill:#2a78d6;stroke:#fcfcfb;stroke-width:1}
+.bad{fill:#fcfcfb;stroke:#2a78d6;stroke-width:2.5}
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme: dark){
 .ink{fill:#f0efec}.ink2{fill:#c3c2b7}
@@ -92,12 +92,12 @@ text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-nume
 			if !p.CheckerPassed {
 				class = "bad"
 			}
-			fmt.Fprintf(&b, `<circle class="%s" cx="%.1f" cy="%.1f" r="4"><title>%s at %g/s: p99 %s, goodput %.0f/s</title></circle>`+"\n",
+			fmt.Fprintf(&b, `<circle class="%s" cx="%.1f" cy="%.1f" r="4.5"><title>%s at %g/s: p99 %s, goodput %.0f/s</title></circle>`+"\n",
 				class, px(p.Rate), py(p.P99), se.Strategy, p.Rate, ms(p.P99), p.Goodput)
 		}
 	}
 	fmt.Fprintf(&b, `<text class="ink2" x="%d" y="%d" font-size="11">arrival rate, requests/s (log)  ·  p99 latency from intended send time (log)  ·  dashed: %s  ·  hollow: a repetition failed the checker</text>`+"\n",
-		padL, height-6, ms(slo))
+		padL, height-6, msTick(msf(slo)))
 	b.WriteString("</svg>\n")
 	return b.String()
 }

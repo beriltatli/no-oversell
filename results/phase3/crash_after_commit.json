@@ -11,19 +11,19 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "recovered_by_outbox": {
-    "crash000959": {
-      "created": "2026-10-28T18:58:03.690609+03:00",
-      "published": "2026-10-28T18:58:04.451917+03:00",
+    "crash000951": {
+      "created": "2026-10-29T14:23:29.653169+03:00",
+      "published": "2026-10-29T14:23:30.179048+03:00",
       "status": "rejected"
     },
-    "crash001458": {
-      "created": "2026-10-28T18:58:08.679512+03:00",
-      "published": "2026-10-28T18:58:09.741141+03:00",
+    "crash001450": {
+      "created": "2026-10-29T14:23:34.643218+03:00",
+      "published": "2026-10-29T14:23:35.577281+03:00",
       "status": "rejected"
     },
-    "crash001957": {
-      "created": "2026-10-28T18:58:13.670892+03:00",
-      "published": "2026-10-28T18:58:15.473204+03:00",
+    "crash001949": {
+      "created": "2026-10-29T14:23:39.633979+03:00",
+      "published": "2026-10-29T14:23:41.368056+03:00",
       "status": "rejected"
     }
   },
@@ -49,21 +49,21 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 21918490750,
+      "wall_ns": 21347074166,
       "ok": 500,
-      "fail": 1495,
-      "unknown": 5,
-      "generator_cores": 0.04435492439186307,
-      "send_lag_p99_ns": 3185958,
-      "send_lag_max_ns": 11974208
+      "fail": 1500,
+      "unknown": 0,
+      "generator_cores": 0.03478799924641626,
+      "send_lag_p99_ns": 1220583,
+      "send_lag_max_ns": 5102416
     },
     "ops": {
       "total": 2000,
       "ok": 500,
-      "fail": 1495,
-      "unknown": 5,
+      "fail": 1500,
+      "unknown": 0,
       "unknown_happened": 0,
-      "unknown_not_happened": 5
+      "unknown_not_happened": 0
     },
     "verdict": {
       "money-conservation": {
@@ -97,15 +97,15 @@
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 1,
-        "expired": 26,
-        "published": 1811,
+        "duplicates_absorbed": 3,
+        "expired": 25,
+        "published": 1799,
         "published_duplicates": 0
       },
       "order": {
         "ambiguous_payments": 0,
         "duplicates_absorbed": 0,
-        "published": 43,
+        "published": 51,
         "published_duplicates": 0
       }
     },
@@ -120,48 +120,48 @@
         "service": "inventory",
         "point": "inventory.reserve",
         "key": "crash000199",
-        "at": "2026-10-28T15:57:56.096708714Z"
+        "at": "2026-10-29T11:23:22.135709045Z"
       },
       {
         "service": "inventory",
         "point": "inventory.reserve",
         "key": "crash000399",
-        "at": "2026-10-28T15:57:58.097383257Z"
+        "at": "2026-10-29T11:23:24.145081462Z"
       },
       {
         "service": "order",
         "point": "order.paid",
-        "key": "crash000203",
-        "at": "2026-10-28T15:57:56.633654048Z"
+        "key": "crash000211",
+        "at": "2026-10-29T11:23:22.58812542Z"
       },
       {
         "service": "order",
         "point": "order.paid",
-        "key": "crash000336",
-        "at": "2026-10-28T15:57:58.696151924Z"
+        "key": "crash000435",
+        "at": "2026-10-29T11:23:24.657736671Z"
       },
       {
         "service": "order",
         "point": "order.create",
-        "key": "crash000959",
-        "at": "2026-10-28T15:58:03.691070135Z"
+        "key": "crash000951",
+        "at": "2026-10-29T11:23:29.653510382Z"
       },
       {
         "service": "order",
         "point": "order.create",
-        "key": "crash001458",
-        "at": "2026-10-28T15:58:08.679978012Z"
+        "key": "crash001450",
+        "at": "2026-10-29T11:23:34.643722342Z"
       },
       {
         "service": "order",
         "point": "order.create",
-        "key": "crash001957",
-        "at": "2026-10-28T15:58:13.671381583Z"
+        "key": "crash001949",
+        "at": "2026-10-29T11:23:39.634345136Z"
       }
     ],
     "duplicates_absorbed": {
-      "inventory": 2,
-      "order": 3
+      "inventory": 4,
+      "order": 2
     }
   },
   "stock": {
