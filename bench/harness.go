@@ -520,8 +520,12 @@ func (h *Harness) Environment(ctx context.Context) (Environment, error) {
 	return env, nil
 }
 
-// WriteResult stores v as indented JSON under results/.
+// WriteResult stores v as indented JSON under results/. It does not
+// overwrite an earlier phase's file unless RewriteResults allows it.
 func (h *Harness) WriteResult(name string, v any) error {
+	if err := checkPhase(filepath.Join(h.Root, "results"), name, os.Getenv(RewriteResults)); err != nil {
+		return err
+	}
 	path := filepath.Join(h.Root, "results", name)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err

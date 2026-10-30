@@ -113,3 +113,15 @@ func writeResult(t *testing.T, name string, v any) {
 		t.Fatal(err)
 	}
 }
+
+// writeAll writes a result gathered over subtests only if all want of them
+// ran and passed. A -run filter for one subtest, or a failure, leaves it
+// partial, and a partial file would replace the full one.
+func writeAll(t *testing.T, name string, ran, want int, v any) {
+	t.Helper()
+	if t.Failed() || ran != want {
+		t.Logf("%s not written: %d of %d subtests ran, failed=%v", name, ran, want, t.Failed())
+		return
+	}
+	writeResult(t, name, v)
+}

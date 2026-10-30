@@ -61,7 +61,7 @@ func TestCorrectStrategiesPassFlashSale(t *testing.T) {
 	if len(results["naive-serializable"]) > 0 && conflicts == 0 {
 		t.Errorf("naive-serializable passed without a single serialization failure: the control showed nothing")
 	}
-	writeResult(t, "phase2/correctness.json", map[string]any{
+	writeAll(t, "phase2/correctness.json", len(results), len(strategies), map[string]any{
 		"environment":     environment(t),
 		"stock":           flashSale(),
 		"liveness_config": checker.DefaultLiveness,

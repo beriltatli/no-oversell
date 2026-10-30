@@ -77,7 +77,8 @@ func runSaga(t *testing.T, s *bench.Saga, strategy string, f bench.Faults, cfg l
 func TestSagaKeepsInvariantsWithEveryStrategy(t *testing.T) {
 	s := useSaga(t)
 	results := map[string]bench.SagaRun{}
-	for _, strategy := range []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "buckets"} {
+	strategies := []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "buckets"}
+	for _, strategy := range strategies {
 		t.Run(strategy, func(t *testing.T) {
 			cfg := sagaLoad(s, "saga-"+strategy)
 			if strategy == "naive" {
@@ -98,7 +99,7 @@ func TestSagaKeepsInvariantsWithEveryStrategy(t *testing.T) {
 			}
 		})
 	}
-	writeResult(t, "phase3/saga_strategies.json", map[string]any{
+	writeAll(t, "phase3/saga_strategies.json", len(results), len(strategies), map[string]any{
 		"environment": environment(t),
 		"stock":       flashSale(),
 		"runs":        results,
