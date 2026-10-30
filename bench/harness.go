@@ -38,6 +38,8 @@ type Harness struct {
 	pg         *pgx.Conn
 	rdb        *redis.Client
 	admin      *kadm.Client
+	// provenance replaces gatherProvenance in tests.
+	provenance func() (Provenance, error)
 }
 
 func New(ctx context.Context) (*Harness, error) {
@@ -520,18 +522,27 @@ func (h *Harness) Environment(ctx context.Context) (Environment, error) {
 	return env, nil
 }
 
-// WriteResult stores v as indented JSON under results/. It does not
-// overwrite an earlier phase's file unless RewriteResults allows it.
+// WriteResult stores v, a JSON object, as indented JSON under results/,
+// with its Provenance first. It does not overwrite an earlier phase's file
+// unless RewriteResults allows it.
 func (h *Harness) WriteResult(name string, v any) error {
 	if err := checkPhase(filepath.Join(h.Root, "results"), name, os.Getenv(RewriteResults)); err != nil {
 		return err
 	}
+	gather := h.provenance
+	if gather == nil {
+		gather = h.gatherProvenance
+	}
+	p, err := gather()
+	if err != nil {
+		return fmt.Errorf("provenance for %s: %w", name, err)
+	}
+	b, err := withProvenance(v, p)
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
 	path := filepath.Join(h.Root, "results", name)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	b, err := json.MarshalIndent(v, "", "  ")
-	if err != nil {
 		return err
 	}
 	return os.WriteFile(path, append(b, '\n'), 0o644)

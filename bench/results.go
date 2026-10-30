@@ -1,6 +1,10 @@
 package bench
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -8,7 +12,98 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/beriltatli/no-oversell/inventory"
 )
+
+// Provenance is what every result file records about how it was made, so
+// a number can be traced to the code and settings that produced it.
+type Provenance struct {
+	Commit string `json:"commit"`
+	// Uncommitted lists the files outside results/ that differed from
+	// Commit: the code measured is Commit plus these.
+	Uncommitted []string  `json:"uncommitted"`
+	Written     time.Time `json:"written"`
+	// InventoryEnv is the inventory container's configuration when the
+	// file was written (STRATEGY, DECISION_LOG, POOL_MAX_CONNS, ...),
+	// without connection strings. A file gathered over several restarts
+	// holds the last one; each run records its own strategy.
+	InventoryEnv map[string]string `json:"inventory_env"`
+	// InventoryImage is when the inventory image was built: an image
+	// older than the commit's code was not rebuilt from it.
+	InventoryImage string `json:"inventory_image_built"`
+	// Retry is the claim retry budget and backoff compiled in at Commit.
+	Retry RetryBudget `json:"retry"`
+}
+
+type RetryBudget struct {
+	Attempts int           `json:"attempts"`
+	Base     time.Duration `json:"backoff_base_ns"`
+	Cap      time.Duration `json:"backoff_cap_ns"`
+}
+
+func (h *Harness) gatherProvenance() (Provenance, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	r := inventory.DefaultRetry
+	p := Provenance{Written: time.Now(), InventoryEnv: map[string]string{},
+		Retry: RetryBudget{Attempts: r.Attempts, Base: r.Base, Cap: r.Cap}}
+	var err error
+	if p.Commit, err = output(ctx, "git", "-C", h.Root, "rev-parse", "HEAD"); err != nil {
+		return p, err
+	}
+	for _, args := range [][]string{{"diff", "--name-only", "HEAD"}, {"ls-files", "--others", "--exclude-standard"}} {
+		files, err := output(ctx, "git", append(append([]string{"-C", h.Root}, args...), "--", ".", ":!results")...)
+		if err != nil {
+			return p, err
+		}
+		p.Uncommitted = append(p.Uncommitted, strings.Fields(files)...)
+	}
+	vars, err := output(ctx, "docker", "inspect", "-f", "{{range .Config.Env}}{{println .}}{{end}}", "no-oversell-inventory-1")
+	if err != nil {
+		return p, err
+	}
+	for _, line := range strings.Split(vars, "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		if ok && k != "PATH" && !strings.HasSuffix(k, "_URL") && !strings.Contains(k, "PASSWORD") {
+			p.InventoryEnv[k] = v
+		}
+	}
+	image, err := output(ctx, "docker", "inspect", "-f", "{{.Image}}", "no-oversell-inventory-1")
+	if err != nil {
+		return p, err
+	}
+	p.InventoryImage, err = output(ctx, "docker", "image", "inspect", "-f", "{{.Created}}", image)
+	return p, err
+}
+
+// withProvenance puts p first in the JSON object v marshals to, keeping
+// the order of v's own fields.
+func withProvenance(v any, p Provenance) ([]byte, error) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	body = bytes.TrimSpace(body)
+	if len(body) < 2 || body[0] != '{' {
+		return nil, errors.New("a result must be a JSON object to carry its provenance")
+	}
+	prov, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+	out := append([]byte(`{"provenance":`), prov...)
+	if rest := bytes.TrimSpace(body[1:]); rest[0] != '}' {
+		out = append(out, ',')
+	}
+	out = append(out, body[1:]...)
+	var indented bytes.Buffer
+	if err := json.Indent(&indented, out, "", "  "); err != nil {
+		return nil, err
+	}
+	return indented.Bytes(), nil
+}
 
 // RewriteResults names the earlier phases whose result files a run may
 // replace, comma-separated ("phase2,phase3") or "all". Without it, once a
