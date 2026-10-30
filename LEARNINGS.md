@@ -42,6 +42,12 @@ pool 32 connections, Postgres 2 CPUs, one hot SKU, open loop).
 naive-serializable fell to 241/s and optimistic to 128/s. Why does retry-based
 concurrency control collapse on one hot row, while a lock only builds a queue?
 
+*Source, added after Phase 6:* 128/s is the optimistic sweep at 33c158c,
+which read the version on a pooled connection of its own, now
+`results/phase2/sweep/optimistic-read-outside-tx.json` (128.8/s).
+b311084 moved the read into the writing transaction; the sweep in
+`optimistic.json` since then gives 848/s at 2000/s.
+
 *Answer.* A lock turns a conflict into waiting: every transaction that gets
 the lock completes, no work is thrown away, so throughput stays at capacity and
 only the queue and latency grow. With retries, N requests read the same
@@ -424,6 +430,13 @@ code gave 30938 and 24075 back to back, the asynchronous 35893), and the
 conclusion "the synchronous log multiplied the timeouts" was withdrawn.
 The measurement below replaces it.
 
+Sources: 6182 `results/phase2/correctness.json`; 47525
+`results/phase6/correctness_sync_decision_log.json`; 24075
+`results/phase6/correctness_sync_decision_log_optimistic_rerun.json`;
+35893 `results/phase6/correctness_async_decision_log.json`. **30938 has
+no source**: its run printed it and its file was replaced by the 24075
+run's; it must be re-measured before anything rests on it.
+
 **Rule, fixed before measuring.**
 
 - *Conditions:* `off` (no log), `sync` (answer after the broker
@@ -464,3 +477,21 @@ The measurement below replaces it.
   not, ship `async`; if both differ, ship the one with the lower median
   p99 at the near rate and state its cost; if `async` fails the gate,
   ship `sync` and state its cost, whatever it is.
+
+## After Phase 6: a result file overwritten
+
+A run of one subtest (`-run TestCorrectStrategiesPassFlashSale/optimistic`,
+asynchronous log) rewrote `results/phase2/correctness.json` with that one
+strategy, and an automatic commit carried it. The synchronous run before
+it had also been written there, over the Phase 5 file. The test wrote
+whatever subtests ran; it now writes only when all ran and passed, and
+`WriteResult` refuses to overwrite an earlier phase's file unless
+`REWRITE_RESULTS` names it. Every new result file records its commit,
+uncommitted files, inventory settings and retry budget (`provenance`).
+
+Restoring the file, "nothing is lost" was said, and was wrong twice: the
+Phase 5 version lacks the liveness the README reads, so the README test
+stayed broken; and the cleanup as planned dropped the asynchronous run
+(35893), which this file cites, from main. Both runs are now kept under
+`results/phase6/`, and the README reads liveness from there.
+
