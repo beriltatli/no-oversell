@@ -118,13 +118,27 @@ func (h *Harness) Reset(ctx context.Context, s Stock) error {
 }
 
 // UseStrategy restarts the inventory service with the named strategy and
-// waits until it reports that strategy back.
+// waits until it reports that strategy back. Compose leaves the container
+// running when nothing about it changed.
 func (h *Harness) UseStrategy(ctx context.Context, strategy string, env ...string) error {
+	return h.upInventory(ctx, false, strategy, env...)
+}
+
+// RecreateInventory is UseStrategy that always starts a new process, for
+// measurements that must each begin from the same cold state.
+func (h *Harness) RecreateInventory(ctx context.Context, strategy string, env ...string) error {
+	return h.upInventory(ctx, true, strategy, env...)
+}
+
+func (h *Harness) upInventory(ctx context.Context, recreate bool, strategy string, env ...string) error {
 	if strategy == RedisReconciled {
 		strategy, env = "redis", append(env, "RECONCILE_INTERVAL="+reconcileInterval.String())
 	}
-	cmd := exec.CommandContext(ctx, "docker", "compose", "-f", filepath.Join(h.Root, "deploy", "docker-compose.yml"),
-		"up", "-d", "--wait", "inventory")
+	args := []string{"compose", "-f", filepath.Join(h.Root, "deploy", "docker-compose.yml"), "up", "-d", "--wait"}
+	if recreate {
+		args = append(args, "--force-recreate")
+	}
+	cmd := exec.CommandContext(ctx, "docker", append(args, "inventory")...)
 	cmd.Env = append(append(os.Environ(), "STRATEGY="+strategy), env...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("restart inventory: %v\n%s", err, out)
