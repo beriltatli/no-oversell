@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "commit": "2ba5c9eff545e66a3e47d8e9a34193e73816d4ad",
+    "uncommitted": [
+      "README.md",
+      "bench/readme/README.md.tmpl"
+    ],
+    "written": "2026-11-02T12:59:26.981463+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "async",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "optimistic"
+    },
+    "inventory_image_built": "2026-11-01T23:24:37.746043048Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
+  "phase": "crash",
+  "mode": "async",
+  "rate": 4000,
+  "block": 2,
+  "position": 1,
+  "p50_ns": 432250,
+  "p99_ns": 20551916,
+  "offered_per_s": 4000,
+  "goodput_per_s": 3862.625,
+  "unknown_in_window": 714,
+  "generator_cores": 0.3022279738972675,
+  "decision_log": {
+    "mode": "async",
+    "buffered": 0,
+    "logged": 23022,
+    "failed": 0,
+    "batches": 22499,
+    "bytes": 2209902
+  },
+  "records": {
+    "requests_sent": 40000,
+    "records": 39111,
+    "answered": 38901,
+    "answered_without_record": 0,
+    "not_answered": 1099,
+    "not_answered_with_record": 210,
+    "records_equal_sent": false
+  },
+  "host_noise_before": {
+    "cores": 0.19674066539761548,
+    "top_process": "coreaudiod",
+    "top_process_cores": 0.11476538833988467
+  },
+  "host_noise_during": {
+    "cores": 0.23699426824343864,
+    "top_process": "coreaudiod",
+    "top_process_cores": 0.06463480034297846
+  },
+  "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "started": "2026-11-02T12:59:14.439398+03:00",
+  "run_dir": "runs/logcost/crash-004000-2-async"
+}

@@ -59,7 +59,10 @@ func main() {
 	flag.DurationVar(&c.warmup, "warmup", 2*time.Second, "leading part of the window excluded")
 	flag.IntVar(&c.runs, "runs", 5, "runs per condition per rate")
 	flag.DurationVar(&c.cooldown, "cooldown", 45*time.Second, "pause before every run")
-	pilot := flag.String("pilot", "2000,4000,8000,16000,32000", "pilot rates, log off, to find the knee")
+	// A doubling grid cannot serve the rule: half the knee is always the
+	// rate below it, so "below" and "near" coincide. 12000 splits the step
+	// where this machine's knee lies.
+	pilot := flag.String("pilot", "2000,4000,8000,12000,16000,32000", "pilot rates, log off, to find the knee")
 	flag.IntVar(&c.crashRuns, "crash-runs", 3, "runs per mode with inventory killed under load")
 	flag.DurationVar(&c.crashAt, "crash-at", 4*time.Second, "when into a crash run inventory is killed")
 	flag.StringVar(&c.dir, "dir", "phase6/logcost", "directory under results/")

@@ -1,0 +1,562 @@
+{
+  "provenance": {
+    "commit": "2ba5c9eff545e66a3e47d8e9a34193e73816d4ad",
+    "uncommitted": [
+      "README.md",
+      "bench/readme/README.md.tmpl"
+    ],
+    "written": "2026-11-02T12:59:27.079086+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "async",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "optimistic"
+    },
+    "inventory_image_built": "2026-11-01T23:24:37.746043048Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
+  "rule": "LEARNINGS.md, After Phase 6: what the decision log costs",
+  "strategy": "optimistic",
+  "stock": 500,
+  "duration_ns": 10000000000,
+  "warmup_ns": 2000000000,
+  "cooldown_ns": 45000000000,
+  "pilot_knee": 12000,
+  "rate_below": 4000,
+  "rate_near": 8000,
+  "pilot": [
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 2000,
+      "block": 0,
+      "position": 0,
+      "p50_ns": 407917,
+      "p99_ns": 11703833,
+      "offered_per_s": 2000,
+      "goodput_per_s": 2000,
+      "unknown_in_window": 0,
+      "generator_cores": 0.2565616063505055,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 20000,
+        "records": 0,
+        "answered": 20000,
+        "answered_without_record": 20000,
+        "not_answered": 0,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.25968996220877616,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.04273379130363882
+      },
+      "host_noise_during": {
+        "cores": 0.41424858488102223,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.08447422126376702
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:25:55.215514+03:00",
+      "run_dir": "runs/logcost/pilot-002000-0-off"
+    },
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 4000,
+      "block": 0,
+      "position": 1,
+      "p50_ns": 396709,
+      "p99_ns": 4859375,
+      "offered_per_s": 4000,
+      "goodput_per_s": 4000,
+      "unknown_in_window": 0,
+      "generator_cores": 0.3065182342490413,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 40000,
+        "records": 0,
+        "answered": 40000,
+        "answered_without_record": 40000,
+        "not_answered": 0,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.49791888700706827,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.19784856417494748
+      },
+      "host_noise_during": {
+        "cores": 0.37504990024714213,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.10066274374569924
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:27:10.692889+03:00",
+      "run_dir": "runs/logcost/pilot-004000-0-off"
+    },
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 8000,
+      "block": 0,
+      "position": 2,
+      "p50_ns": 655583,
+      "p99_ns": 32158041,
+      "offered_per_s": 8000,
+      "goodput_per_s": 8000,
+      "unknown_in_window": 0,
+      "generator_cores": 0.5978746363525564,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 80000,
+        "records": 0,
+        "answered": 80000,
+        "answered_without_record": 80000,
+        "not_answered": 0,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.48081490232676233,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.1251436047151846
+      },
+      "host_noise_during": {
+        "cores": 0.7805184156148143,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.1469494547916781
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:29:26.925323+03:00",
+      "run_dir": "runs/logcost/pilot-008000-0-off"
+    },
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 12000,
+      "block": 0,
+      "position": 3,
+      "p50_ns": 3240864250,
+      "p99_ns": 4525191292,
+      "offered_per_s": 12000,
+      "goodput_per_s": 12000,
+      "unknown_in_window": 0,
+      "generator_cores": 0.8304798832235358,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 120000,
+        "records": 0,
+        "answered": 120000,
+        "answered_without_record": 120000,
+        "not_answered": 0,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.2854738826261006,
+        "top_process": "WindowServer",
+        "top_process_cores": 0.03281308999473924
+      },
+      "host_noise_during": {
+        "cores": 1.192484832711279,
+        "top_process": "airportd",
+        "top_process_cores": 0.142750009199063
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:59:31.907662+03:00",
+      "run_dir": "runs/logcost/pilot-012000-0-off"
+    },
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 16000,
+      "block": 0,
+      "position": 3,
+      "p50_ns": 407532500,
+      "p99_ns": 586725542,
+      "offered_per_s": 16000,
+      "goodput_per_s": 16000,
+      "unknown_in_window": 0,
+      "generator_cores": 0.9636718500842268,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 160000,
+        "records": 0,
+        "answered": 160000,
+        "answered_without_record": 160000,
+        "not_answered": 0,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.4402315276161301,
+        "top_process": "WindowServer",
+        "top_process_cores": 0.06570619810262676
+      },
+      "host_noise_during": {
+        "cores": 0.6298033854980021,
+        "top_process": "Code Helper (Renderer)",
+        "top_process_cores": 0.11648644611763634
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:31:25.300365+03:00",
+      "run_dir": "runs/logcost/pilot-016000-0-off"
+    },
+    {
+      "phase": "pilot",
+      "mode": "off",
+      "rate": 32000,
+      "block": 0,
+      "position": 4,
+      "p50_ns": 5000124375,
+      "p99_ns": 5734062500,
+      "offered_per_s": 32000,
+      "goodput_per_s": 8574.25,
+      "unknown_in_window": 187406,
+      "generator_cores": 1.2184640624435807,
+      "decision_log": {
+        "mode": "off",
+        "buffered": 0,
+        "logged": 0,
+        "failed": 0,
+        "batches": 0,
+        "bytes": 0
+      },
+      "records": {
+        "requests_sent": 320000,
+        "records": 0,
+        "answered": 132594,
+        "answered_without_record": 132594,
+        "not_answered": 187406,
+        "not_answered_with_record": 0,
+        "records_equal_sent": false
+      },
+      "host_noise_before": {
+        "cores": 0.43376626628675485,
+        "top_process": "claude",
+        "top_process_cores": 0.03943329696503319
+      },
+      "host_noise_during": {
+        "cores": 0.9972423361299042,
+        "top_process": "Python",
+        "top_process_cores": 0.25333560655634346
+      },
+      "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+      "started": "2026-11-02T02:35:29.629968+03:00",
+      "run_dir": "runs/logcost/pilot-032000-0-off"
+    }
+  ],
+  "rates": [
+    {
+      "rate": 4000,
+      "conditions": [
+        {
+          "mode": "off",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.413042,
+            "min": 0.396167,
+            "max": 0.429542
+          },
+          "p99_ms": {
+            "median": 2.886125,
+            "min": 1.690959,
+            "max": 16.588792
+          },
+          "goodput_per_s": {
+            "median": 4000,
+            "min": 4000,
+            "max": 4000
+          },
+          "generator_cores": {
+            "median": 0.29551806433322564,
+            "min": 0.2880784843841038,
+            "max": 0.31416473109412274
+          },
+          "log_bytes": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "log_batches": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 0,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        },
+        {
+          "mode": "sync",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.448208,
+            "min": 0.445167,
+            "max": 0.455625
+          },
+          "p99_ms": {
+            "median": 4.037,
+            "min": 2.891125,
+            "max": 4.904458
+          },
+          "goodput_per_s": {
+            "median": 4000,
+            "min": 4000,
+            "max": 4000
+          },
+          "generator_cores": {
+            "median": 0.2671027506132931,
+            "min": 0.2611440628410611,
+            "max": 0.2957257381512578
+          },
+          "log_bytes": {
+            "median": 3840654,
+            "min": 3840620,
+            "max": 3840670
+          },
+          "log_batches": {
+            "median": 38600,
+            "min": 38394,
+            "max": 38817
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 5,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        },
+        {
+          "mode": "async",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.434875,
+            "min": 0.430958,
+            "max": 0.438584
+          },
+          "p99_ms": {
+            "median": 2.568833,
+            "min": 2.106791,
+            "max": 5.194917
+          },
+          "goodput_per_s": {
+            "median": 4000,
+            "min": 4000,
+            "max": 4000
+          },
+          "generator_cores": {
+            "median": 0.30590805309700664,
+            "min": 0.3029544800692869,
+            "max": 0.31984903924763364
+          },
+          "log_bytes": {
+            "median": 3840648,
+            "min": 3840638,
+            "max": 3840660
+          },
+          "log_batches": {
+            "median": 38857,
+            "min": 38575,
+            "max": 38987
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 5,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        }
+      ]
+    },
+    {
+      "rate": 8000,
+      "conditions": [
+        {
+          "mode": "off",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.540875,
+            "min": 0.516625,
+            "max": 0.54525
+          },
+          "p99_ms": {
+            "median": 7.308583,
+            "min": 4.699208,
+            "max": 9.779958
+          },
+          "goodput_per_s": {
+            "median": 8000,
+            "min": 8000,
+            "max": 8000
+          },
+          "generator_cores": {
+            "median": 0.5995066394313698,
+            "min": 0.595446866051559,
+            "max": 0.6108075376284463
+          },
+          "log_bytes": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "log_batches": {
+            "median": 0,
+            "min": 0,
+            "max": 0
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 0,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        },
+        {
+          "mode": "sync",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.751,
+            "min": 0.73225,
+            "max": 0.759083
+          },
+          "p99_ms": {
+            "median": 10.279,
+            "min": 6.547875,
+            "max": 15.820334
+          },
+          "goodput_per_s": {
+            "median": 8000,
+            "min": 8000,
+            "max": 8000
+          },
+          "generator_cores": {
+            "median": 0.5923392740592942,
+            "min": 0.588284879263492,
+            "max": 0.5966827669800135
+          },
+          "log_bytes": {
+            "median": 7680652,
+            "min": 7680634,
+            "max": 7680670
+          },
+          "log_batches": {
+            "median": 73695,
+            "min": 72719,
+            "max": 74232
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 5,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        },
+        {
+          "mode": "async",
+          "runs": 5,
+          "p50_ms": {
+            "median": 0.631833,
+            "min": 0.627333,
+            "max": 0.643291
+          },
+          "p99_ms": {
+            "median": 9.049041,
+            "min": 4.724333,
+            "max": 12.430167
+          },
+          "goodput_per_s": {
+            "median": 8000,
+            "min": 8000,
+            "max": 8000
+          },
+          "generator_cores": {
+            "median": 0.6198872906296364,
+            "min": 0.6081500748620644,
+            "max": 0.6357820012877891
+          },
+          "log_bytes": {
+            "median": 7680648,
+            "min": 7680634,
+            "max": 7680706
+          },
+          "log_batches": {
+            "median": 73720,
+            "min": 73227,
+            "max": 74592
+          },
+          "answered_without_record": 0,
+          "runs_records_equal_sent": 5,
+          "p99_differs_from_off": false,
+          "goodput_differs_from_off": false
+        }
+      ]
+    }
+  ],
+  "crashes": [
+    {
+      "mode": "sync",
+      "runs": 3,
+      "answered": 116404,
+      "answered_without_record": 0
+    },
+    {
+      "mode": "async",
+      "runs": 3,
+      "answered": 116563,
+      "answered_without_record": 0
+    }
+  ],
+  "passed_durability_gate": [
+    "sync",
+    "async"
+  ],
+  "ship": "sync",
+  "why": "sync shows no difference from off at either rate"
+}

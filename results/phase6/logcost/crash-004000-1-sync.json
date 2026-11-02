@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "commit": "2ba5c9eff545e66a3e47d8e9a34193e73816d4ad",
+    "uncommitted": [
+      "README.md",
+      "bench/readme/README.md.tmpl"
+    ],
+    "written": "2026-11-02T12:57:20.060831+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "optimistic"
+    },
+    "inventory_image_built": "2026-11-01T23:24:37.746043048Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
+  "phase": "crash",
+  "mode": "sync",
+  "rate": 4000,
+  "block": 1,
+  "position": 1,
+  "p50_ns": 454417,
+  "p99_ns": 22384458,
+  "offered_per_s": 4000,
+  "goodput_per_s": 3841.25,
+  "unknown_in_window": 840,
+  "generator_cores": 0.2720298573480336,
+  "decision_log": {
+    "mode": "sync",
+    "buffered": 0,
+    "logged": 22644,
+    "failed": 245,
+    "batches": 22354,
+    "bytes": 2173823
+  },
+  "records": {
+    "requests_sent": 40000,
+    "records": 38731,
+    "answered": 38730,
+    "answered_without_record": 0,
+    "not_answered": 1270,
+    "not_answered_with_record": 1,
+    "records_equal_sent": false
+  },
+  "host_noise_before": {
+    "cores": 0.20335822325920333,
+    "top_process": "coreaudiod",
+    "top_process_cores": 0.11479899700116318
+  },
+  "host_noise_during": {
+    "cores": 0.29487941906601994,
+    "top_process": "Code Helper (Renderer)",
+    "top_process_cores": 0.09085473987933879
+  },
+  "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "started": "2026-11-02T12:57:07.501492+03:00",
+  "run_dir": "runs/logcost/crash-004000-1-sync"
+}

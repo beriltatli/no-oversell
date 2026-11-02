@@ -495,3 +495,66 @@ stayed broken; and the cleanup as planned dropped the asynchronous run
 (35893), which this file cites, from main. Both runs are now kept under
 `results/phase6/`, and the README reads liveness from there.
 
+## After Phase 6: what the decision log cost, measured
+
+The rule above, applied by `bench/cmd/logcost` (`results/phase6/logcost`,
+`summary.json` and one file per run): **ship `sync`**, "sync shows no
+difference from off at either rate". It was already the default, so the
+code is unchanged; a README edit describing `async`, written before the
+measurement, was discarded.
+
+Optimistic, 500 units, 10 s runs with the first 2 s excluded, every run on
+a freshly started inventory (same image throughout), 5 runs per mode per
+rate in rotated order. p99, median [min–max]:
+
+| rate | off | sync | async |
+|---|---|---|---|
+| 4000/s | 2.89 [1.69–16.59] ms | 4.04 [2.89–4.90] ms | 2.57 [2.11–5.19] ms |
+| 8000/s | 7.31 [4.70–9.78] ms | 10.28 [6.55–15.82] ms | 9.05 [4.72–12.43] ms |
+
+Every run answered every request it was offered (goodput 4000/s and
+8000/s, median and range alike), and in every `sync` and `async` run the
+records equalled the requests sent. Killed under load (SIGKILL at 4 s,
+4000/s, 3 runs each), `sync` answered 116404 requests and `async` 116563,
+none without a record: both passed the durability gate.
+
+What "no difference" does and does not say. `sync`'s median p99 was above
+`off`'s at both rates (by 1.15 ms and 2.97 ms), but each time inside the
+spread of the runs, which is what the rule asks for. A cost of that size
+is not excluded; five runs on this machine cannot see it. That the
+earlier comparison (6182 against 47525 timeouts at 50000/s) "showed" a
+cost was the spread, as already suspected.
+
+Async also lost no record when killed. The window in which it can, between
+the answer leaving and the broker acknowledging, is a few milliseconds
+wide; three kills at a fixed moment did not land in it, which is not the
+same as its being closed.
+
+How the measurement went, as it happened:
+
+- *The pilot grid did not fit the rule.* With 2000, 4000, 8000, 16000,
+  32000 the knee was 16000/s, and "below" (the highest rate at or under
+  half the knee) and "near" (the highest sustained rate) were both
+  8000/s. On a doubling grid they always coincide. 12000/s was added,
+  which the rule allows (it fixes how rates are picked, not the grid); it
+  is now logcost's default.
+- *The 12000/s pilot is out of line:* p99 4525.2 ms, against 586.7 ms at
+  16000/s. The host was quiet when it started (0.29 cores) and busy while
+  it ran (1.19 cores, mostly `airportd`). The rule gates the start of a
+  run, not its course, so it stood, and it set the knee at 12000/s: the
+  rates measured were 4000/s and 8000/s. On a quiet host the knee might
+  have been 16000/s and the rates 8000/s and 12000/s.
+- *Host noise during runs.* Four comparison runs, all at 4000/s, ran with
+  more than 0.5 cores in use outside the experiment: `sync` block 1 (1.26,
+  `photolibraryd`), `off` block 1 (1.12, `mediaanalysisd`), `async` block
+  1 (0.88, `photolibraryd`), `async` block 2 (0.50). The 16.59 ms `off`
+  run that sets `off`'s range at 4000/s was not among them (0.47).
+- *Stops.* The measurement stopped four times because the host never fell
+  to 0.5 cores within 10 minutes: Photos analysis, a Python script from
+  another Claude Code session, Spotlight, media analysis. It resumed from
+  the files each time; nothing was measured twice.
+- *Provenance.* The six pilot runs record commit 698418d, the rest
+  2ba5c9e; the commits differ only in the gateway, which this measurement
+  does not touch. `summary.json`'s `inventory_env` shows `DECISION_LOG=async`:
+  it is the environment of the last container started, not a property of
+  the summary. Each run file records its own mode.

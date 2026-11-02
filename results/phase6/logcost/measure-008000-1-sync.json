@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "commit": "2ba5c9eff545e66a3e47d8e9a34193e73816d4ad",
+    "uncommitted": [
+      "README.md",
+      "bench/readme/README.md.tmpl"
+    ],
+    "written": "2026-11-02T12:37:02.892242+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "optimistic"
+    },
+    "inventory_image_built": "2026-11-01T23:24:37.746043048Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
+  "phase": "measure",
+  "mode": "sync",
+  "rate": 8000,
+  "block": 1,
+  "position": 0,
+  "p50_ns": 753375,
+  "p99_ns": 15820334,
+  "offered_per_s": 8000,
+  "goodput_per_s": 8000,
+  "unknown_in_window": 0,
+  "generator_cores": 0.5923392740592942,
+  "decision_log": {
+    "mode": "sync",
+    "buffered": 0,
+    "logged": 80000,
+    "failed": 0,
+    "batches": 73629,
+    "bytes": 7680656
+  },
+  "records": {
+    "requests_sent": 80000,
+    "records": 80000,
+    "answered": 80000,
+    "answered_without_record": 0,
+    "not_answered": 0,
+    "not_answered_with_record": 0,
+    "records_equal_sent": true
+  },
+  "host_noise_before": {
+    "cores": 0.21970324674592062,
+    "top_process": "coreaudiod",
+    "top_process_cores": 0.11477035277771971
+  },
+  "host_noise_during": {
+    "cores": 0.20693264963398544,
+    "top_process": "coreaudiod",
+    "top_process_cores": 0.0708134542473715
+  },
+  "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "started": "2026-11-02T12:36:50.16803+03:00",
+  "run_dir": "runs/logcost/measure-008000-1-sync"
+}

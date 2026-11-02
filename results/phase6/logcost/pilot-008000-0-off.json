@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "commit": "698418d732c2d0cb8e3c5ea1f252abd89fc3c031",
+    "uncommitted": [
+      "README.md",
+      "bench/readme/README.md.tmpl"
+    ],
+    "written": "2026-11-02T02:29:39.393454+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "off",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "optimistic"
+    },
+    "inventory_image_built": "2026-11-01T23:24:37.746043048Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
+  "phase": "pilot",
+  "mode": "off",
+  "rate": 8000,
+  "block": 0,
+  "position": 2,
+  "p50_ns": 655583,
+  "p99_ns": 32158041,
+  "offered_per_s": 8000,
+  "goodput_per_s": 8000,
+  "unknown_in_window": 0,
+  "generator_cores": 0.5978746363525564,
+  "decision_log": {
+    "mode": "off",
+    "buffered": 0,
+    "logged": 0,
+    "failed": 0,
+    "batches": 0,
+    "bytes": 0
+  },
+  "records": {
+    "requests_sent": 80000,
+    "records": 0,
+    "answered": 80000,
+    "answered_without_record": 80000,
+    "not_answered": 0,
+    "not_answered_with_record": 0,
+    "records_equal_sent": false
+  },
+  "host_noise_before": {
+    "cores": 0.48081490232676233,
+    "top_process": "Code Helper (Renderer)",
+    "top_process_cores": 0.1251436047151846
+  },
+  "host_noise_during": {
+    "cores": 0.7805184156148143,
+    "top_process": "Code Helper (Renderer)",
+    "top_process_cores": 0.1469494547916781
+  },
+  "pmset_therm_before": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "pmset_therm_after": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "started": "2026-11-02T02:29:26.925323+03:00",
+  "run_dir": "runs/logcost/pilot-008000-0-off"
+}
