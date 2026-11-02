@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -142,7 +143,9 @@ func (g *gateway) create(ctx context.Context, req buyRequest) (orderStatus, erro
 }
 
 func (g *gateway) wait(ctx context.Context, key string) (orderStatus, error) {
-	hreq, err := http.NewRequestWithContext(ctx, http.MethodGet, g.cfg.orderURL+"/orders/"+key+"?wait=2s", nil)
+	// The key is the client's: escaped, a "/", "?" or "#" in it stays part
+	// of the key instead of ending the path segment.
+	hreq, err := http.NewRequestWithContext(ctx, http.MethodGet, g.cfg.orderURL+"/orders/"+url.PathEscape(key)+"?wait=2s", nil)
 	if err != nil {
 		return orderStatus{}, err
 	}
