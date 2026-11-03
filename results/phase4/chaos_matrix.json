@@ -1,4 +1,28 @@
 {
+  "provenance": {
+    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
+    "uncommitted": [
+      "bench/cmd/chaos/main.go"
+    ],
+    "written": "2026-11-03T18:05:12.847346+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "300ms",
+      "STRATEGY": "buckets"
+    },
+    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "baseline": {
     "payment_decline_rate": 0.05,
     "payment_ambiguous_rate": 0.05,
@@ -56,10 +80,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 501,
-        "fail": 1499,
+        "ok": 595,
+        "fail": 1405,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -71,34 +105,58 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 32,
       "duplicates_absorbed": {},
       "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-none-000000",
+            "chaos-naive-none-000001",
+            "chaos-naive-none-000002",
+            "chaos-naive-none-000003",
+            "chaos-naive-none-000005"
+          ],
+          "detail": "the log confirms 595 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-none-000540: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
         "no-oversell": {
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-none-000000",
-            "chaos-naive-none-000001"
+            "chaos-naive-none-000517",
+            "chaos-naive-none-000520",
+            "chaos-naive-none-000522",
+            "chaos-naive-none-000523",
+            "chaos-naive-none-000527"
           ],
-          "detail": "501 confirmed orders for 500 units (1 oversold)",
+          "detail": "595 confirmed orders for 500 units (95 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501",
-            "lost update: stock version 1 of bucket 0 installed by 2 orders: chaos-naive-none-000000, chaos-naive-none-000001",
-            "  op chaos-naive-none-000000 buy sku=flash-1 invoke@0.000ms -\u003e ok@134.586ms",
-            "  order chaos-naive-none-000000 sku=flash-1 status=confirmed bucket=0 stock_version=1",
-            "  charge 68703 key=chaos-naive-none-000000 amount=4999",
-            "  op chaos-naive-none-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@127.924ms",
-            "  order chaos-naive-none-000001 sku=flash-1 status=confirmed bucket=0 stock_version=1",
-            "  charge 68699 key=chaos-naive-none-000001 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=595",
+            "lost update: stock version 495 of bucket 0 installed by 11 orders: chaos-naive-none-000517, chaos-naive-none-000520, chaos-naive-none-000522, chaos-naive-none-000523 (+7 more)",
+            "  op chaos-naive-none-000517 buy sku=flash-1 invoke@5170.000ms -\u003e ok@5769.674ms",
+            "  order chaos-naive-none-000517 sku=flash-1 status=confirmed bucket=0 stock_version=495",
+            "  charge 249152 key=chaos-naive-none-000517 amount=4999",
+            "  op chaos-naive-none-000520 buy sku=flash-1 invoke@5200.000ms -\u003e ok@5771.577ms",
+            "  order chaos-naive-none-000520 sku=flash-1 status=confirmed bucket=0 stock_version=495",
+            "  charge 249165 key=chaos-naive-none-000520 amount=4999",
+            "lost update: stock version 496 of bucket 0 installed by 8 orders: chaos-naive-none-000518, chaos-naive-none-000521, chaos-naive-none-000525, chaos-naive-none-000526 (+4 more)",
+            "  op chaos-naive-none-000518 buy sku=flash-1 invoke@5180.000ms -\u003e ok@5768.970ms",
+            "  order chaos-naive-none-000518 sku=flash-1 status=confirmed bucket=0 stock_version=496",
+            "  charge 249150 key=chaos-naive-none-000518 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "1 more units accounted for than exist",
+          "detail": "95 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=595"
           ]
         }
       }
@@ -154,13 +212,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 629,
-        "fail": 1346,
-        "unknown": 25,
+        "ok": 620,
+        "fail": 1364,
+        "unknown": 16,
         "unknown_happened": 0,
-        "unknown_not_happened": 25
+        "unknown_not_happened": 16
       },
       "restarts": {
         "gateway": 0,
@@ -169,41 +237,58 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 29,
       "duplicates_absorbed": {},
       "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-kill-000000",
+            "chaos-naive-kill-000001",
+            "chaos-naive-kill-000002",
+            "chaos-naive-kill-000003",
+            "chaos-naive-kill-000004"
+          ],
+          "detail": "the log confirms 620 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-kill-000544: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
         "no-oversell": {
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-kill-000414",
-            "chaos-naive-kill-000415",
-            "chaos-naive-kill-000422",
             "chaos-naive-kill-000423",
-            "chaos-naive-kill-000428"
+            "chaos-naive-kill-000437",
+            "chaos-naive-kill-000438",
+            "chaos-naive-kill-000444",
+            "chaos-naive-kill-000449"
           ],
-          "detail": "629 confirmed orders for 500 units (129 oversold)",
+          "detail": "620 confirmed orders for 500 units (120 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=629",
-            "lost update: stock version 422 of bucket 0 installed by 10 orders: chaos-naive-kill-000414, chaos-naive-kill-000415, chaos-naive-kill-000422, chaos-naive-kill-000423 (+6 more)",
-            "  op chaos-naive-kill-000414 buy sku=flash-1 invoke@4140.000ms -\u003e ok@5643.985ms",
-            "  order chaos-naive-kill-000414 sku=flash-1 status=confirmed bucket=0 stock_version=422",
-            "  charge 69599 key=chaos-naive-kill-000414 amount=4999",
-            "  op chaos-naive-kill-000415 buy sku=flash-1 invoke@4150.000ms -\u003e ok@5645.980ms",
-            "  order chaos-naive-kill-000415 sku=flash-1 status=confirmed bucket=0 stock_version=422",
-            "  charge 69597 key=chaos-naive-kill-000415 amount=4999",
-            "lost update: stock version 420 of bucket 0 installed by 9 orders: chaos-naive-kill-000403, chaos-naive-kill-000404, chaos-naive-kill-000405, chaos-naive-kill-000407 (+5 more)",
-            "  op chaos-naive-kill-000403 buy sku=flash-1 invoke@4030.000ms -\u003e ok@6741.601ms",
-            "  order chaos-naive-kill-000403 sku=flash-1 status=confirmed bucket=0 stock_version=420",
-            "  charge 69602 key=chaos-naive-kill-000403 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=620",
+            "lost update: stock version 438 of bucket 0 installed by 8 orders: chaos-naive-kill-000423, chaos-naive-kill-000437, chaos-naive-kill-000438, chaos-naive-kill-000444 (+4 more)",
+            "  op chaos-naive-kill-000423 buy sku=flash-1 invoke@4230.000ms -\u003e ok@5500.572ms",
+            "  order chaos-naive-kill-000423 sku=flash-1 status=confirmed bucket=0 stock_version=438",
+            "  charge 249665 key=chaos-naive-kill-000423 amount=4999",
+            "  op chaos-naive-kill-000437 buy sku=flash-1 invoke@4370.000ms -\u003e ok@5502.376ms",
+            "  order chaos-naive-kill-000437 sku=flash-1 status=confirmed bucket=0 stock_version=438",
+            "  charge 249683 key=chaos-naive-kill-000437 amount=4999",
+            "lost update: stock version 439 of bucket 0 installed by 8 orders: chaos-naive-kill-000429, chaos-naive-kill-000439, chaos-naive-kill-000445, chaos-naive-kill-000456 (+4 more)",
+            "  op chaos-naive-kill-000429 buy sku=flash-1 invoke@4290.000ms -\u003e ok@5500.907ms",
+            "  order chaos-naive-kill-000429 sku=flash-1 status=confirmed bucket=0 stock_version=439",
+            "  charge 249667 key=chaos-naive-kill-000429 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "129 more units accounted for than exist",
+          "detail": "120 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=629"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=620"
           ]
         }
       }
@@ -261,59 +346,86 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 572,
-        "fail": 1428,
-        "unknown": 0,
+        "ok": 710,
+        "fail": 601,
+        "unknown": 689,
         "unknown_happened": 0,
-        "unknown_not_happened": 0
+        "unknown_not_happened": 689
       },
       "restarts": {
         "gateway": 0,
         "inventory": 2,
-        "order": 4,
+        "order": 9,
         "payment": 0
       },
-      "crashes": 6,
+      "crashes": 11,
+      "lost_update_witnesses": 64,
       "duplicates_absorbed": {
-        "inventory": 3,
-        "order": 2
+        "inventory": 9,
+        "order": 320
       },
       "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-crash-after-commit-000000",
+            "chaos-naive-crash-after-commit-000001",
+            "chaos-naive-crash-after-commit-000002",
+            "chaos-naive-crash-after-commit-000003",
+            "chaos-naive-crash-after-commit-000005"
+          ],
+          "detail": "the log confirms 710 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-crash-after-commit-000564: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
         "no-oversell": {
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-crash-after-commit-000496",
-            "chaos-naive-crash-after-commit-000497",
-            "chaos-naive-crash-after-commit-000501",
-            "chaos-naive-crash-after-commit-000503",
-            "chaos-naive-crash-after-commit-000505"
+            "chaos-naive-crash-after-commit-000636",
+            "chaos-naive-crash-after-commit-000669",
+            "chaos-naive-crash-after-commit-000678",
+            "chaos-naive-crash-after-commit-000690",
+            "chaos-naive-crash-after-commit-000704"
           ],
-          "detail": "572 confirmed orders for 500 units (72 oversold)",
+          "detail": "710 confirmed orders for 500 units (210 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=572",
-            "lost update: stock version 481 of bucket 0 installed by 7 orders: chaos-naive-crash-after-commit-000496, chaos-naive-crash-after-commit-000497, chaos-naive-crash-after-commit-000501, chaos-naive-crash-after-commit-000503 (+3 more)",
-            "  op chaos-naive-crash-after-commit-000496 buy sku=flash-1 invoke@4960.000ms -\u003e ok@7003.115ms",
-            "  order chaos-naive-crash-after-commit-000496 sku=flash-1 status=confirmed bucket=0 stock_version=481",
-            "  charge 70406 key=chaos-naive-crash-after-commit-000496 amount=4999",
-            "  op chaos-naive-crash-after-commit-000497 buy sku=flash-1 invoke@4970.000ms -\u003e ok@5450.607ms",
-            "  order chaos-naive-crash-after-commit-000497 sku=flash-1 status=confirmed bucket=0 stock_version=481",
-            "  charge 70304 key=chaos-naive-crash-after-commit-000497 amount=4999",
-            "lost update: stock version 462 of bucket 0 installed by 6 orders: chaos-naive-crash-after-commit-000448, chaos-naive-crash-after-commit-000452, chaos-naive-crash-after-commit-000456, chaos-naive-crash-after-commit-000458 (+2 more)",
-            "  op chaos-naive-crash-after-commit-000448 buy sku=flash-1 invoke@4480.000ms -\u003e ok@4945.615ms",
-            "  order chaos-naive-crash-after-commit-000448 sku=flash-1 status=confirmed bucket=0 stock_version=462",
-            "  charge 70253 key=chaos-naive-crash-after-commit-000448 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=710",
+            "lost update: stock version 561 of bucket 0 installed by 9 orders: chaos-naive-crash-after-commit-000636, chaos-naive-crash-after-commit-000669, chaos-naive-crash-after-commit-000678, chaos-naive-crash-after-commit-000690 (+5 more)",
+            "  op chaos-naive-crash-after-commit-000636 buy sku=flash-1 invoke@6360.000ms -\u003e ok@7768.203ms",
+            "  order chaos-naive-crash-after-commit-000636 sku=flash-1 status=confirmed bucket=0 stock_version=561",
+            "  charge 250570 key=chaos-naive-crash-after-commit-000636 amount=4999",
+            "  op chaos-naive-crash-after-commit-000669 buy sku=flash-1 invoke@6690.000ms -\u003e ok@7708.355ms",
+            "  order chaos-naive-crash-after-commit-000669 sku=flash-1 status=confirmed bucket=0 stock_version=561",
+            "  charge 250546 key=chaos-naive-crash-after-commit-000669 amount=4999",
+            "lost update: stock version 546 of bucket 0 installed by 8 orders: chaos-naive-crash-after-commit-000656, chaos-naive-crash-after-commit-000671, chaos-naive-crash-after-commit-000682, chaos-naive-crash-after-commit-000702 (+4 more)",
+            "  op chaos-naive-crash-after-commit-000656 buy sku=flash-1 invoke@6560.000ms -\u003e ok@7689.754ms",
+            "  order chaos-naive-crash-after-commit-000656 sku=flash-1 status=confirmed bucket=0 stock_version=546",
+            "  charge 250509 key=chaos-naive-crash-after-commit-000656 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "72 more units accounted for than exist",
+          "detail": "210 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=572"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=710"
           ]
         }
       }
@@ -357,25 +469,35 @@
           "violations": 0
         },
         "no-oversell": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "no-stuck-stock": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "unknown-resolved": {
           "status": "PASS",
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 500,
-        "fail": 988,
-        "unknown": 512,
+        "ok": 503,
+        "fail": 242,
+        "unknown": 1255,
         "unknown_happened": 0,
-        "unknown_not_happened": 512
+        "unknown_not_happened": 1255
       },
       "restarts": {
         "gateway": 0,
@@ -384,7 +506,60 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {}
+      "lost_update_witnesses": 3,
+      "duplicates_absorbed": {},
+      "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-broker-restart-000000",
+            "chaos-naive-broker-restart-000001",
+            "chaos-naive-broker-restart-000002",
+            "chaos-naive-broker-restart-000004",
+            "chaos-naive-broker-restart-000005"
+          ],
+          "detail": "the log confirms 503 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-broker-restart-000530: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
+        "no-oversell": {
+          "kind": "oversell",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-broker-restart-000005",
+            "chaos-naive-broker-restart-000006",
+            "chaos-naive-broker-restart-000010",
+            "chaos-naive-broker-restart-000011"
+          ],
+          "detail": "503 confirmed orders for 500 units (3 oversold)",
+          "trace": [
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=503",
+            "lost update: stock version 5 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000005, chaos-naive-broker-restart-000006",
+            "  op chaos-naive-broker-restart-000005 buy sku=flash-1 invoke@50.000ms -\u003e ok@162.290ms",
+            "  order chaos-naive-broker-restart-000005 sku=flash-1 status=confirmed bucket=0 stock_version=5",
+            "  charge 250633 key=chaos-naive-broker-restart-000005 amount=4999",
+            "  op chaos-naive-broker-restart-000006 buy sku=flash-1 invoke@60.000ms -\u003e ok@165.959ms",
+            "  order chaos-naive-broker-restart-000006 sku=flash-1 status=confirmed bucket=0 stock_version=5",
+            "  charge 250634 key=chaos-naive-broker-restart-000006 amount=4999",
+            "lost update: stock version 8 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000010, chaos-naive-broker-restart-000011",
+            "  op chaos-naive-broker-restart-000010 buy sku=flash-1 invoke@100.000ms -\u003e ok@182.576ms",
+            "  order chaos-naive-broker-restart-000010 sku=flash-1 status=confirmed bucket=0 stock_version=8",
+            "  charge 250640 key=chaos-naive-broker-restart-000010 amount=4999"
+          ]
+        },
+        "no-stuck-stock": {
+          "kind": "units-created",
+          "sku": "flash-1",
+          "keys": null,
+          "detail": "3 more units accounted for than exist",
+          "trace": [
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=503"
+          ]
+        }
+      }
     },
     {
       "strategy": "naive",
@@ -426,22 +601,32 @@
           "violations": 0
         },
         "no-oversell": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "no-stuck-stock": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "unknown-resolved": {
           "status": "PASS",
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 500,
-        "fail": 1500,
+        "ok": 501,
+        "fail": 1499,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -453,9 +638,56 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 1,
       "duplicates_absorbed": {
-        "inventory": 2526,
-        "order": 2526
+        "inventory": 2531,
+        "order": 2531
+      },
+      "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-duplicates-000000",
+            "chaos-naive-duplicates-000001",
+            "chaos-naive-duplicates-000002",
+            "chaos-naive-duplicates-000003",
+            "chaos-naive-duplicates-000004"
+          ],
+          "detail": "the log confirms 501 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-duplicates-000589: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
+        "no-oversell": {
+          "kind": "oversell",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-duplicates-000006",
+            "chaos-naive-duplicates-000007"
+          ],
+          "detail": "501 confirmed orders for 500 units (1 oversold)",
+          "trace": [
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501",
+            "lost update: stock version 7 of bucket 0 installed by 2 orders: chaos-naive-duplicates-000006, chaos-naive-duplicates-000007",
+            "  op chaos-naive-duplicates-000006 buy sku=flash-1 invoke@60.000ms -\u003e ok@158.397ms",
+            "  order chaos-naive-duplicates-000006 sku=flash-1 status=confirmed bucket=0 stock_version=7",
+            "  charge 251145 key=chaos-naive-duplicates-000006 amount=4999",
+            "  op chaos-naive-duplicates-000007 buy sku=flash-1 invoke@70.000ms -\u003e ok@157.904ms",
+            "  order chaos-naive-duplicates-000007 sku=flash-1 status=confirmed bucket=0 stock_version=7",
+            "  charge 251143 key=chaos-naive-duplicates-000007 amount=4999"
+          ]
+        },
+        "no-stuck-stock": {
+          "kind": "units-created",
+          "sku": "flash-1",
+          "keys": null,
+          "detail": "1 more units accounted for than exist",
+          "trace": [
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501"
+          ]
+        }
       }
     },
     {
@@ -510,13 +742,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 434,
-        "fail": 270,
-        "unknown": 1296,
-        "unknown_happened": 164,
-        "unknown_not_happened": 1132
+        "ok": 1121,
+        "fail": 432,
+        "unknown": 447,
+        "unknown_happened": 0,
+        "unknown_not_happened": 447
       },
       "restarts": {
         "gateway": 0,
@@ -525,41 +767,58 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 401,
       "duplicates_absorbed": {},
       "violations": {
+        "log-no-oversell": {
+          "kind": "oversold-in-log",
+          "sku": "flash-1",
+          "keys": [
+            "chaos-naive-network-000000",
+            "chaos-naive-network-000001",
+            "chaos-naive-network-000002",
+            "chaos-naive-network-000003",
+            "chaos-naive-network-000004"
+          ],
+          "detail": "the log confirms 1121 purchases of 500 units",
+          "trace": [
+            "log chaos-naive-network-001320: [confirmed reserved]",
+            "store: order sku=flash-1 status=confirmed"
+          ]
+        },
         "no-oversell": {
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-network-001814",
-            "chaos-naive-network-001819",
-            "chaos-naive-network-001820",
-            "chaos-naive-network-001826",
-            "chaos-naive-network-001829"
+            "chaos-naive-network-001505",
+            "chaos-naive-network-001513",
+            "chaos-naive-network-001528",
+            "chaos-naive-network-001531",
+            "chaos-naive-network-001535"
           ],
-          "detail": "598 confirmed orders for 500 units (98 oversold)",
+          "detail": "1121 confirmed orders for 500 units (621 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=184 reserved=0 confirmed=598",
-            "lost update: stock version 405 of bucket 0 installed by 9 orders: chaos-naive-network-001814, chaos-naive-network-001819, chaos-naive-network-001820, chaos-naive-network-001826 (+5 more)",
-            "  op chaos-naive-network-001814 buy sku=flash-1 invoke@18140.000ms -\u003e unknown@28143.348ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
-            "  order chaos-naive-network-001814 sku=flash-1 status=confirmed bucket=0 stock_version=405",
-            "  charge 73154 key=chaos-naive-network-001814 amount=4999",
-            "  op chaos-naive-network-001819 buy sku=flash-1 invoke@18190.000ms -\u003e unknown@28193.464ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
-            "  order chaos-naive-network-001819 sku=flash-1 status=confirmed bucket=0 stock_version=405",
-            "  charge 73162 key=chaos-naive-network-001819 amount=4999",
-            "lost update: stock version 406 of bucket 0 installed by 9 orders: chaos-naive-network-001816, chaos-naive-network-001824, chaos-naive-network-001839, chaos-naive-network-001842 (+5 more)",
-            "  op chaos-naive-network-001816 buy sku=flash-1 invoke@18160.000ms -\u003e unknown@28161.233ms (Post \"http://127.0.0.1:8090/buy\": context deadline exceeded)",
-            "  order chaos-naive-network-001816 sku=flash-1 status=confirmed bucket=0 stock_version=406",
-            "  charge 73168 key=chaos-naive-network-001816 amount=4999"
+            "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121",
+            "lost update: stock version 369 of bucket 0 installed by 12 orders: chaos-naive-network-001505, chaos-naive-network-001513, chaos-naive-network-001528, chaos-naive-network-001531 (+8 more)",
+            "  op chaos-naive-network-001505 buy sku=flash-1 invoke@15050.000ms -\u003e ok@22433.685ms",
+            "  order chaos-naive-network-001505 sku=flash-1 status=confirmed bucket=0 stock_version=369",
+            "  charge 253099 key=chaos-naive-network-001505 amount=4999",
+            "  op chaos-naive-network-001513 buy sku=flash-1 invoke@15130.000ms -\u003e ok@22284.096ms",
+            "  order chaos-naive-network-001513 sku=flash-1 status=confirmed bucket=0 stock_version=369",
+            "  charge 253077 key=chaos-naive-network-001513 amount=4999",
+            "lost update: stock version 321 of bucket 0 installed by 10 orders: chaos-naive-network-001290, chaos-naive-network-001292, chaos-naive-network-001296, chaos-naive-network-001298 (+6 more)",
+            "  op chaos-naive-network-001290 buy sku=flash-1 invoke@12900.000ms -\u003e ok@21171.508ms",
+            "  order chaos-naive-network-001290 sku=flash-1 status=confirmed bucket=0 stock_version=321",
+            "  charge 252867 key=chaos-naive-network-001290 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "282 more units accounted for than exist",
+          "detail": "725 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=184 reserved=0 confirmed=598"
+            "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121"
           ]
         }
       }
@@ -615,13 +874,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 291,
-        "fail": 1649,
-        "unknown": 60,
+        "ok": 263,
+        "fail": 1671,
+        "unknown": 66,
         "unknown_happened": 0,
-        "unknown_not_happened": 60
+        "unknown_not_happened": 66
       },
       "restarts": {
         "gateway": 0,
@@ -630,15 +899,16 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 49,
       "duplicates_absorbed": {},
       "violations": {
         "no-stuck-stock": {
           "kind": "units-missing",
           "sku": "flash-1",
           "keys": null,
-          "detail": "150 units are neither available, reserved nor sold",
+          "detail": "110 units are neither available, reserved nor sold",
           "trace": [
-            "sku flash-1: initial=500 available=59 reserved=0 confirmed=291"
+            "sku flash-1: initial=500 available=127 reserved=0 confirmed=263"
           ]
         }
       }
@@ -695,10 +965,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 12,
-        "fail": 1988,
+        "ok": 20,
+        "fail": 1980,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -710,15 +990,16 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 13,
       "duplicates_absorbed": {},
       "violations": {
         "no-stuck-stock": {
           "kind": "units-missing",
           "sku": "flash-1",
           "keys": null,
-          "detail": "459 units are neither available, reserved nor sold",
+          "detail": "406 units are neither available, reserved nor sold",
           "trace": [
-            "sku flash-1: initial=500 available=29 reserved=0 confirmed=12"
+            "sku flash-1: initial=500 available=74 reserved=0 confirmed=20"
           ]
         }
       }
@@ -774,6 +1055,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -789,6 +1080,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -842,13 +1134,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1472,
-        "unknown": 28,
+        "fail": 1474,
+        "unknown": 26,
         "unknown_happened": 0,
-        "unknown_not_happened": 28
+        "unknown_not_happened": 26
       },
       "restarts": {
         "gateway": 0,
@@ -857,9 +1159,8 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {
-        "inventory": 1
-      }
+      "lost_update_witnesses": 0,
+      "duplicates_absorbed": {}
     },
     {
       "strategy": "naive-serializable",
@@ -914,24 +1215,34 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1484,
-        "unknown": 16,
+        "fail": 1500,
+        "unknown": 0,
         "unknown_happened": 0,
-        "unknown_not_happened": 16
+        "unknown_not_happened": 0
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 0,
-        "order": 6,
+        "inventory": 2,
+        "order": 5,
         "payment": 0
       },
-      "crashes": 6,
+      "crashes": 7,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2,
-        "order": 167
+        "order": 7
       }
     },
     {
@@ -985,13 +1296,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1022,
-        "unknown": 478,
+        "fail": 170,
+        "unknown": 1330,
         "unknown_happened": 0,
-        "unknown_not_happened": 478
+        "unknown_not_happened": 1330
       },
       "restarts": {
         "gateway": 0,
@@ -1000,6 +1321,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1054,6 +1376,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1069,9 +1401,10 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2526,
-        "order": 2527
+        "inventory": 577,
+        "order": 577
       }
     },
     {
@@ -1126,13 +1459,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 47,
-        "fail": 91,
-        "unknown": 1862,
-        "unknown_happened": 28,
-        "unknown_not_happened": 1834
+        "ok": 67,
+        "fail": 85,
+        "unknown": 1848,
+        "unknown_happened": 80,
+        "unknown_not_happened": 1768
       },
       "restarts": {
         "gateway": 0,
@@ -1141,6 +1484,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1194,13 +1538,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 308,
-        "fail": 1616,
-        "unknown": 76,
+        "ok": 252,
+        "fail": 1674,
+        "unknown": 74,
         "unknown_happened": 0,
-        "unknown_not_happened": 76
+        "unknown_not_happened": 74
       },
       "restarts": {
         "gateway": 0,
@@ -1209,6 +1563,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1263,10 +1618,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 18,
-        "fail": 1982,
+        "ok": 20,
+        "fail": 1980,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -1278,6 +1643,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1331,6 +1697,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1346,6 +1722,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1399,13 +1776,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1476,
-        "unknown": 24,
+        "fail": 1471,
+        "unknown": 29,
         "unknown_happened": 0,
-        "unknown_not_happened": 24
+        "unknown_not_happened": 29
       },
       "restarts": {
         "gateway": 0,
@@ -1414,9 +1801,8 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {
-        "inventory": 2
-      }
+      "lost_update_witnesses": 0,
+      "duplicates_absorbed": {}
     },
     {
       "strategy": "pessimistic",
@@ -1471,24 +1857,35 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 486,
-        "fail": 1075,
-        "unknown": 439,
-        "unknown_happened": 14,
-        "unknown_not_happened": 425
+        "ok": 500,
+        "fail": 1500,
+        "unknown": 0,
+        "unknown_happened": 0,
+        "unknown_not_happened": 0
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 1,
-        "order": 7,
+        "inventory": 3,
+        "order": 6,
         "payment": 0
       },
-      "crashes": 8,
+      "crashes": 9,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 3,
-        "order": 42
+        "inventory": 72,
+        "order": 9
       }
     },
     {
@@ -1542,13 +1939,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1031,
-        "unknown": 469,
+        "fail": 170,
+        "unknown": 1330,
         "unknown_happened": 0,
-        "unknown_not_happened": 469
+        "unknown_not_happened": 1330
       },
       "restarts": {
         "gateway": 0,
@@ -1557,6 +1964,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1611,6 +2019,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1626,9 +2044,10 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2526,
-        "order": 2528
+        "inventory": 1176,
+        "order": 1177
       }
     },
     {
@@ -1683,13 +2102,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 212,
-        "fail": 217,
-        "unknown": 1571,
-        "unknown_happened": 7,
-        "unknown_not_happened": 1564
+        "ok": 165,
+        "fail": 323,
+        "unknown": 1512,
+        "unknown_happened": 106,
+        "unknown_not_happened": 1406
       },
       "restarts": {
         "gateway": 0,
@@ -1698,6 +2127,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1751,13 +2181,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 290,
-        "fail": 1644,
-        "unknown": 66,
+        "ok": 327,
+        "fail": 1602,
+        "unknown": 71,
         "unknown_happened": 0,
-        "unknown_not_happened": 66
+        "unknown_not_happened": 71
       },
       "restarts": {
         "gateway": 0,
@@ -1766,6 +2206,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1820,10 +2261,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 22,
-        "fail": 1978,
+        "ok": 19,
+        "fail": 1981,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -1835,6 +2286,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1888,6 +2340,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1903,6 +2365,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -1956,13 +2419,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1477,
-        "unknown": 23,
+        "fail": 1479,
+        "unknown": 21,
         "unknown_happened": 0,
-        "unknown_not_happened": 23
+        "unknown_not_happened": 21
       },
       "restarts": {
         "gateway": 0,
@@ -1971,7 +2444,10 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {}
+      "lost_update_witnesses": 0,
+      "duplicates_absorbed": {
+        "inventory": 1
+      }
     },
     {
       "strategy": "optimistic",
@@ -2026,24 +2502,34 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
+        "fail": 1128,
+        "unknown": 372,
         "unknown_happened": 0,
-        "unknown_not_happened": 0
+        "unknown_not_happened": 372
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 1,
-        "order": 6,
+        "inventory": 2,
+        "order": 7,
         "payment": 0
       },
-      "crashes": 7,
+      "crashes": 1,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 1,
-        "order": 3
+        "order": 37
       }
     },
     {
@@ -2097,13 +2583,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 499,
-        "fail": 1092,
-        "unknown": 409,
-        "unknown_happened": 1,
-        "unknown_not_happened": 408
+        "ok": 498,
+        "fail": 310,
+        "unknown": 1192,
+        "unknown_happened": 2,
+        "unknown_not_happened": 1190
       },
       "restarts": {
         "gateway": 0,
@@ -2112,7 +2608,10 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {}
+      "lost_update_witnesses": 0,
+      "duplicates_absorbed": {
+        "order": 1
+      }
     },
     {
       "strategy": "optimistic",
@@ -2166,6 +2665,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2181,9 +2690,10 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2525,
-        "order": 2525
+        "inventory": 1914,
+        "order": 1923
       }
     },
     {
@@ -2238,13 +2748,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 64,
-        "fail": 59,
-        "unknown": 1877,
-        "unknown_happened": 1,
-        "unknown_not_happened": 1876
+        "ok": 1,
+        "fail": 53,
+        "unknown": 1946,
+        "unknown_happened": 0,
+        "unknown_not_happened": 1946
       },
       "restarts": {
         "gateway": 0,
@@ -2253,6 +2773,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2306,13 +2827,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 267,
-        "fail": 1660,
-        "unknown": 73,
+        "ok": 307,
+        "fail": 1637,
+        "unknown": 56,
         "unknown_happened": 0,
-        "unknown_not_happened": 73
+        "unknown_not_happened": 56
       },
       "restarts": {
         "gateway": 0,
@@ -2321,6 +2852,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2375,10 +2907,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 15,
-        "fail": 1985,
+        "ok": 19,
+        "fail": 1981,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -2390,6 +2932,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2443,6 +2986,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2458,6 +3011,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2511,13 +3065,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1469,
-        "unknown": 31,
+        "fail": 1464,
+        "unknown": 36,
         "unknown_happened": 0,
-        "unknown_not_happened": 31
+        "unknown_not_happened": 36
       },
       "restarts": {
         "gateway": 0,
@@ -2526,7 +3090,10 @@
         "payment": 0
       },
       "crashes": 0,
-      "duplicates_absorbed": {}
+      "lost_update_witnesses": 0,
+      "duplicates_absorbed": {
+        "order": 1
+      }
     },
     {
       "strategy": "redis",
@@ -2581,24 +3148,35 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1491,
-        "unknown": 9,
+        "fail": 1412,
+        "unknown": 88,
         "unknown_happened": 0,
-        "unknown_not_happened": 9
+        "unknown_not_happened": 88
       },
       "restarts": {
         "gateway": 0,
         "inventory": 3,
-        "order": 5,
+        "order": 7,
         "payment": 0
       },
-      "crashes": 8,
+      "crashes": 3,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 38,
-        "order": 8
+        "inventory": 13,
+        "order": 66
       }
     },
     {
@@ -2652,13 +3230,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1175,
-        "unknown": 325,
+        "fail": 181,
+        "unknown": 1319,
         "unknown_happened": 0,
-        "unknown_not_happened": 325
+        "unknown_not_happened": 1319
       },
       "restarts": {
         "gateway": 0,
@@ -2667,6 +3255,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2721,6 +3310,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2736,9 +3335,10 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2523,
-        "order": 2524
+        "inventory": 2533,
+        "order": 2536
       }
     },
     {
@@ -2793,6 +3393,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2808,6 +3418,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2861,10 +3472,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 283,
-        "fail": 1644,
+        "ok": 249,
+        "fail": 1678,
         "unknown": 73,
         "unknown_happened": 0,
         "unknown_not_happened": 73
@@ -2876,6 +3497,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2930,10 +3552,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 10,
-        "fail": 1990,
+        "ok": 16,
+        "fail": 1984,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -2945,6 +3577,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -2998,6 +3631,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -3013,6 +3656,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -3066,13 +3710,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1470,
-        "unknown": 30,
+        "fail": 1474,
+        "unknown": 26,
         "unknown_happened": 0,
-        "unknown_not_happened": 30
+        "unknown_not_happened": 26
       },
       "restarts": {
         "gateway": 0,
@@ -3081,6 +3735,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -3136,24 +3791,35 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 401,
-        "fail": 243,
-        "unknown": 1356,
-        "unknown_happened": 16,
-        "unknown_not_happened": 1340
+        "ok": 500,
+        "fail": 1263,
+        "unknown": 237,
+        "unknown_happened": 0,
+        "unknown_not_happened": 237
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 2,
-        "order": 8,
+        "inventory": 6,
+        "order": 7,
         "payment": 0
       },
-      "crashes": 10,
+      "crashes": 13,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 214,
-        "order": 385
+        "inventory": 19,
+        "order": 14
       }
     },
     {
@@ -3207,13 +3873,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 499,
-        "fail": 1078,
-        "unknown": 423,
+        "fail": 201,
+        "unknown": 1300,
         "unknown_happened": 1,
-        "unknown_not_happened": 422
+        "unknown_not_happened": 1299
       },
       "restarts": {
         "gateway": 0,
@@ -3222,6 +3898,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -3276,6 +3953,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -3291,9 +3978,10 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2522,
-        "order": 2524
+        "inventory": 2529,
+        "order": 2529
       }
     },
     {
@@ -3348,6 +4036,16 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -3363,6 +4061,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -3416,13 +4115,23 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 306,
-        "fail": 1630,
-        "unknown": 64,
+        "ok": 305,
+        "fail": 1618,
+        "unknown": 77,
         "unknown_happened": 0,
-        "unknown_not_happened": 64
+        "unknown_not_happened": 77
       },
       "restarts": {
         "gateway": 0,
@@ -3431,6 +4140,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     },
     {
@@ -3485,10 +4195,20 @@
           "violations": 0
         }
       },
+      "event_log": {
+        "log-agrees-with-stores": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "log-no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
       "ops": {
         "total": 2000,
-        "ok": 21,
-        "fail": 1979,
+        "ok": 19,
+        "fail": 1981,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -3500,6 +4220,7 @@
         "payment": 0
       },
       "crashes": 0,
+      "lost_update_witnesses": 0,
       "duplicates_absorbed": {}
     }
   ],

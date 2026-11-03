@@ -610,3 +610,27 @@ not re-run, so their results carry no event-log verdict; the next `make
 chaos` will add one per cell. The order service and payment have no event
 log of their own here, and a `released` event does not say whether a unit
 went back, so releases are still judged from the stores.
+
+### The chaos matrix, re-run with the event-log checks
+
+`make chaos ARGS=-force` with `REWRITE_RESULTS=phase4`, same settings as
+Phase 4 (2000 purchases at 100/s per cell, 500 units, baseline 5% declines,
+5% ambiguous charges, TTL 2 s), all 48 cells, on 8 CPU / 3.83 GiB Docker.
+
+- The five correct strategies: 40 cells, 0 violations of any invariant or
+  event-log check. 12963 purchases timed out at the client and every one
+  resolved to exactly one of happened / did not happen.
+- Naive: flagged in 8 of 8 cells. In the six that oversold (none, kill,
+  crash-after-commit, broker-restart, duplicates, network; 501 to 1121
+  confirmed for 500 units) `log-no-oversell` failed beside `no-oversell`,
+  with the same count each time. Under ambiguous-payment and ttl-race it
+  lost units instead (110 and 406 missing), which the log cannot see: a
+  lost release leaves no event, so only `no-stuck-stock` failed, as
+  expected. `log-agrees-with-stores` passed in every cell: naive's log
+  tells the truth about its oversell.
+- Phase 4 flagged naive in 6 of 8 cells and missed broker-restart and
+  duplicates, where the race had not reached the final state; this time it
+  did, with 3 and 1 lost-update witnesses. One run per cell, so whether
+  naive is caught in a quiet cell is still luck, as the README says.
+
+The README's chaos matrix now counts the event-log checks in each cell.

@@ -198,6 +198,7 @@ type chaosCell struct {
 	} `json:"scenario"`
 	Load       loadConfig `json:"load"`
 	Verdict    verdict    `json:"verdict"`
+	EventLog   verdict    `json:"event_log"`
 	Ops        ops        `json:"ops"`
 	Violations map[string]struct {
 		Kind   string `json:"kind"`

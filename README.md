@@ -6,8 +6,8 @@
 
 On one laptop, for 5 inventory strategies under 7 injected faults: yes, with one exception that the checker found and then saw fixed, and one limit that is not solved. The checker was first shown to catch hand-built violations of every invariant, then to catch the deliberately broken strategy.
 
-- **The broken strategy is caught.** The naive read–check–write oversold in 6 of 6 Phase 1 runs, each flagged with lost-update witnesses; the worst confirmed 7011 orders for 500 units at 50000/s. In the chaos matrix it was flagged in 6 of 8 cells. In the others (broker-restart, duplicates) the race did not reach the final state; rerun, it oversold and was flagged in 9 of 10 runs.
-- **The correct strategies hold under chaos.** 0 invariant violations in 40 cells: naive-serializable, pessimistic, optimistic, redis, buckets, each under every fault and the control, 2000 purchases at 100/s per cell. All 9722 purchases whose client timed out resolved to exactly one of "happened" or "did not happen".
+- **The broken strategy is caught.** The naive read–check–write oversold in 6 of 6 Phase 1 runs, each flagged with lost-update witnesses; the worst confirmed 7011 orders for 500 units at 50000/s. In the chaos matrix it was flagged in 8 of 8 cells.
+- **The correct strategies hold under chaos.** 0 invariant violations in 40 cells: naive-serializable, pessimistic, optimistic, redis, buckets, each under every fault and the control, 2000 purchases at 100/s per cell. All 12963 purchases whose client timed out resolved to exactly one of "happened" or "did not happen".
 - **The exception: the Redis/Postgres dual write.** With Postgres paused, the Redis strategy took 1478 units out of Redis with no order behind them, and `no-stuck-stock` failed. A reconciler that rolls orphaned claims forward, every 200 ms, made the same scenario pass.
 - **What I would ship for this sale: `redis-reconciled`.** In 3 bursts of 50000 buyers within 1 s it sold exactly 500 every time, told all 49500 others "sold out" with 0 timeouts, and was sold out after 333.2–649.2 ms; pessimistic locking left 26110–27305 buyers per burst without an answer. Sustained, it held 3000/s at p99 36.1 ms, pessimistic 1000/s.
 - **Safe is not served.** Every invariant above is safety, which a system that does nothing passes. Three liveness checks now run beside them, reading inventory's sold-out decisions from the event log: every request answered, no undersell, bounded p99. On inventory's own endpoint naive-serializable, pessimistic, optimistic, redis, buckets failed at least one at 50000/s, and naive-serializable, pessimistic, optimistic, redis, buckets also at the lower load.
@@ -97,7 +97,7 @@ It was tested before the system was trusted: hand-built histories with a known v
 
 ## Chaos matrix
 
-`make chaos`: every strategy under every fault, 2000 purchases at 100/s against 500 units, through the whole saga. Every scenario also runs the baseline: 5% of payments declined, 5% answered ambiguously, reservation TTL 2 s (`results/phase4/chaos_matrix.json`).
+`make chaos`: every strategy under every fault, 2000 purchases at 100/s against 500 units, through the whole saga. Every scenario also runs the baseline: 5% of payments declined, 5% answered ambiguously, reservation TTL 2 s (`results/phase4/chaos_matrix.json`). Besides the invariants, every cell checks inventory's event log against the stores (`log-no-oversell`, `log-agrees-with-stores`), and its failures are counted in the cell like theirs.
 
 | fault | what is done |
 |---|---|
@@ -112,12 +112,12 @@ It was tested before the system was trusted: hand-built histories with a known v
 
 | fault | naive | naive-serializable | pessimistic | optimistic | redis | buckets |
 |---|---|---|---|---|---|---|
-| `none` | **FAIL** no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
-| `kill` | **FAIL** no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
-| `crash-after-commit` | **FAIL** no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
-| `broker-restart` | pass | pass | pass | pass | pass | pass |
-| `duplicates` | pass | pass | pass | pass | pass | pass |
-| `network` | **FAIL** no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `none` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `kill` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `crash-after-commit` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `broker-restart` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `duplicates` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
+| `network` | **FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1 | pass | pass | pass | pass | pass |
 | `ambiguous-payment` | **FAIL** no-stuck-stock 1 | pass | pass | pass | pass | pass |
 | `ttl-race` | **FAIL** no-stuck-stock 1 | pass | pass | pass | pass | pass |
 
@@ -125,16 +125,26 @@ Each FAIL names the invariant and its violation count; `redis` runs without its 
 
 | fault | invariant | finding |
 |---|---|---|
-| `none` | `no-oversell` | oversell: 501 confirmed orders for 500 units (1 oversold) |
-| `none` | `no-stuck-stock` | units-created: 1 more units accounted for than exist |
-| `kill` | `no-oversell` | oversell: 629 confirmed orders for 500 units (129 oversold) |
-| `kill` | `no-stuck-stock` | units-created: 129 more units accounted for than exist |
-| `crash-after-commit` | `no-oversell` | oversell: 572 confirmed orders for 500 units (72 oversold) |
-| `crash-after-commit` | `no-stuck-stock` | units-created: 72 more units accounted for than exist |
-| `network` | `no-oversell` | oversell: 598 confirmed orders for 500 units (98 oversold) |
-| `network` | `no-stuck-stock` | units-created: 282 more units accounted for than exist |
-| `ambiguous-payment` | `no-stuck-stock` | units-missing: 150 units are neither available, reserved nor sold |
-| `ttl-race` | `no-stuck-stock` | units-missing: 459 units are neither available, reserved nor sold |
+| `none` | `log-no-oversell` | oversold-in-log: the log confirms 595 purchases of 500 units |
+| `none` | `no-oversell` | oversell: 595 confirmed orders for 500 units (95 oversold) |
+| `none` | `no-stuck-stock` | units-created: 95 more units accounted for than exist |
+| `kill` | `log-no-oversell` | oversold-in-log: the log confirms 620 purchases of 500 units |
+| `kill` | `no-oversell` | oversell: 620 confirmed orders for 500 units (120 oversold) |
+| `kill` | `no-stuck-stock` | units-created: 120 more units accounted for than exist |
+| `crash-after-commit` | `log-no-oversell` | oversold-in-log: the log confirms 710 purchases of 500 units |
+| `crash-after-commit` | `no-oversell` | oversell: 710 confirmed orders for 500 units (210 oversold) |
+| `crash-after-commit` | `no-stuck-stock` | units-created: 210 more units accounted for than exist |
+| `broker-restart` | `log-no-oversell` | oversold-in-log: the log confirms 503 purchases of 500 units |
+| `broker-restart` | `no-oversell` | oversell: 503 confirmed orders for 500 units (3 oversold) |
+| `broker-restart` | `no-stuck-stock` | units-created: 3 more units accounted for than exist |
+| `duplicates` | `log-no-oversell` | oversold-in-log: the log confirms 501 purchases of 500 units |
+| `duplicates` | `no-oversell` | oversell: 501 confirmed orders for 500 units (1 oversold) |
+| `duplicates` | `no-stuck-stock` | units-created: 1 more units accounted for than exist |
+| `network` | `log-no-oversell` | oversold-in-log: the log confirms 1121 purchases of 500 units |
+| `network` | `no-oversell` | oversell: 1121 confirmed orders for 500 units (621 oversold) |
+| `network` | `no-stuck-stock` | units-created: 725 more units accounted for than exist |
+| `ambiguous-payment` | `no-stuck-stock` | units-missing: 110 units are neither available, reserved nor sold |
+| `ttl-race` | `no-stuck-stock` | units-missing: 406 units are neither available, reserved nor sold |
 
 Both kinds have one root cause, the lost update: naive writes back an absolute value computed from its read. Two claims that read the same stock both write it minus one and both record an order, so units are oversold, and the checker names the orders that installed the same stock version. A claim that read the stock before a concurrent release, which adds one in place, writes its stale value over the release, so the returned unit vanishes. Under ambiguous payments and the TTL race, where many reservations are released, the checker found units missing rather than oversold.
 

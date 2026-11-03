@@ -97,7 +97,7 @@ It was tested before the system was trusted: hand-built histories with a known v
 
 ## Chaos matrix
 
-`make chaos`: every strategy under every fault, {{.Chaos.Count}} purchases at {{rate .Chaos.Rate}} against {{.Stock}} units, through the whole saga. Every scenario also runs the baseline: {{frac .Chaos.Decline}} of payments declined, {{frac .Chaos.Ambiguous}} answered ambiguously, reservation TTL {{secs .Chaos.TTL}} (`results/phase4/chaos_matrix.json`).
+`make chaos`: every strategy under every fault, {{.Chaos.Count}} purchases at {{rate .Chaos.Rate}} against {{.Stock}} units, through the whole saga. Every scenario also runs the baseline: {{frac .Chaos.Decline}} of payments declined, {{frac .Chaos.Ambiguous}} answered ambiguously, reservation TTL {{secs .Chaos.TTL}} (`results/phase4/chaos_matrix.json`).{{if .Chaos.LogChecked}} Besides the invariants, every cell checks inventory's event log against the stores (`log-no-oversell`, `log-agrees-with-stores`), and its failures are counted in the cell like theirs.{{end}}
 
 | fault | what is done |
 |---|---|

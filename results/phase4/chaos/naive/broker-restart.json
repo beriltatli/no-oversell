@@ -1,4 +1,28 @@
 {
+  "provenance": {
+    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
+    "uncommitted": [
+      "bench/cmd/chaos/main.go"
+    ],
+    "written": "2026-11-03T12:45:27.858693+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "naive"
+    },
+    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "strategy": "naive",
   "scenario": {
     "name": "broker-restart",
@@ -37,25 +61,35 @@
       "violations": 0
     },
     "no-oversell": {
-      "status": "PASS",
-      "violations": 0
+      "status": "FAIL",
+      "violations": 1
     },
     "no-stuck-stock": {
-      "status": "PASS",
-      "violations": 0
+      "status": "FAIL",
+      "violations": 1
     },
     "unknown-resolved": {
       "status": "PASS",
       "violations": 0
     }
   },
+  "event_log": {
+    "log-agrees-with-stores": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "log-no-oversell": {
+      "status": "FAIL",
+      "violations": 1
+    }
+  },
   "ops": {
     "total": 2000,
-    "ok": 500,
-    "fail": 988,
-    "unknown": 512,
+    "ok": 503,
+    "fail": 242,
+    "unknown": 1255,
     "unknown_happened": 0,
-    "unknown_not_happened": 512
+    "unknown_not_happened": 1255
   },
   "restarts": {
     "gateway": 0,
@@ -64,5 +98,58 @@
     "payment": 0
   },
   "crashes": 0,
-  "duplicates_absorbed": {}
+  "lost_update_witnesses": 3,
+  "duplicates_absorbed": {},
+  "violations": {
+    "log-no-oversell": {
+      "kind": "oversold-in-log",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-broker-restart-000000",
+        "chaos-naive-broker-restart-000001",
+        "chaos-naive-broker-restart-000002",
+        "chaos-naive-broker-restart-000004",
+        "chaos-naive-broker-restart-000005"
+      ],
+      "detail": "the log confirms 503 purchases of 500 units",
+      "trace": [
+        "log chaos-naive-broker-restart-000530: [confirmed reserved]",
+        "store: order sku=flash-1 status=confirmed"
+      ]
+    },
+    "no-oversell": {
+      "kind": "oversell",
+      "sku": "flash-1",
+      "keys": [
+        "chaos-naive-broker-restart-000005",
+        "chaos-naive-broker-restart-000006",
+        "chaos-naive-broker-restart-000010",
+        "chaos-naive-broker-restart-000011"
+      ],
+      "detail": "503 confirmed orders for 500 units (3 oversold)",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=503",
+        "lost update: stock version 5 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000005, chaos-naive-broker-restart-000006",
+        "  op chaos-naive-broker-restart-000005 buy sku=flash-1 invoke@50.000ms -\u003e ok@162.290ms",
+        "  order chaos-naive-broker-restart-000005 sku=flash-1 status=confirmed bucket=0 stock_version=5",
+        "  charge 250633 key=chaos-naive-broker-restart-000005 amount=4999",
+        "  op chaos-naive-broker-restart-000006 buy sku=flash-1 invoke@60.000ms -\u003e ok@165.959ms",
+        "  order chaos-naive-broker-restart-000006 sku=flash-1 status=confirmed bucket=0 stock_version=5",
+        "  charge 250634 key=chaos-naive-broker-restart-000006 amount=4999",
+        "lost update: stock version 8 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000010, chaos-naive-broker-restart-000011",
+        "  op chaos-naive-broker-restart-000010 buy sku=flash-1 invoke@100.000ms -\u003e ok@182.576ms",
+        "  order chaos-naive-broker-restart-000010 sku=flash-1 status=confirmed bucket=0 stock_version=8",
+        "  charge 250640 key=chaos-naive-broker-restart-000010 amount=4999"
+      ]
+    },
+    "no-stuck-stock": {
+      "kind": "units-created",
+      "sku": "flash-1",
+      "keys": null,
+      "detail": "3 more units accounted for than exist",
+      "trace": [
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=503"
+      ]
+    }
+  }
 }

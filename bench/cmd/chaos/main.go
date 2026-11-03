@@ -38,6 +38,8 @@ type cell struct {
 	Scenario bench.Scenario           `json:"scenario"`
 	Load     loadgen.Config           `json:"load"`
 	Verdict  map[string]bench.Verdict `json:"verdict"`
+	// EventLog is the checks of inventory's event log against the stores.
+	EventLog map[string]bench.Verdict `json:"event_log,omitempty"`
 	Ops      checker.OpCounts         `json:"ops"`
 	Restarts map[string]int           `json:"restarts"`
 	Crashes  int                      `json:"crashes"`
@@ -144,6 +146,7 @@ func runCell(ctx context.Context, s *bench.Saga, strategy string, sc bench.Scena
 	}
 	c.Verdict, c.Ops, c.Restarts, c.Absorbed, c.Crashes = r.Verdict, r.Ops, r.Restarts, r.Absorbed, len(r.Crashes)
 	c.NotQuiet = r.NotQuiet
+	c.EventLog = r.EventLog
 	type slot struct {
 		bucket  int
 		version int64
@@ -159,7 +162,7 @@ func runCell(ctx context.Context, s *bench.Saga, strategy string, sc bench.Scena
 			c.LostUpdates++
 		}
 	}
-	for _, res := range r.Report.Results {
+	for _, res := range slices.Concat(r.Report.Results, r.Report.EventLog) {
 		if res.Status == checker.Fail && len(res.Violations) > 0 {
 			if c.Violations == nil {
 				c.Violations = map[string]checker.Violation{}
@@ -181,6 +184,9 @@ func row(c cell) string {
 	fmt.Fprintf(&b, "%-19s %-19s", c.Strategy, c.Scenario.Name)
 	for _, inv := range invariants {
 		fmt.Fprintf(&b, " %-9s", mark(c.Verdict[inv]))
+	}
+	for _, check := range checker.EventLogChecks {
+		fmt.Fprintf(&b, " %-9s", mark(c.EventLog[check]))
 	}
 	fmt.Fprintf(&b, "  ok=%d fail=%d unknown=%d witnesses=%d", c.Ops.OK, c.Ops.Fail, c.Ops.Unknown, c.LostUpdates)
 	if c.NotQuiet != "" {
@@ -205,6 +211,7 @@ func table(cells []cell) string {
 	for _, inv := range invariants {
 		fmt.Fprintf(&b, " %-9s", strings.TrimPrefix(inv, "no-")[:min(9, len(strings.TrimPrefix(inv, "no-")))])
 	}
+	fmt.Fprintf(&b, " %-9s %-9s", "log-sold", "log-agree")
 	b.WriteString("\n")
 	for _, c := range cells {
 		b.WriteString(row(c))

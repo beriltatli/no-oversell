@@ -1,4 +1,28 @@
 {
+  "provenance": {
+    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
+    "uncommitted": [
+      "bench/cmd/chaos/main.go"
+    ],
+    "written": "2026-11-03T12:47:12.570908+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "naive"
+    },
+    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "strategy": "naive",
   "scenario": {
     "name": "ambiguous-payment",
@@ -49,13 +73,23 @@
       "violations": 0
     }
   },
+  "event_log": {
+    "log-agrees-with-stores": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "log-no-oversell": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
   "ops": {
     "total": 2000,
-    "ok": 291,
-    "fail": 1649,
-    "unknown": 60,
+    "ok": 263,
+    "fail": 1671,
+    "unknown": 66,
     "unknown_happened": 0,
-    "unknown_not_happened": 60
+    "unknown_not_happened": 66
   },
   "restarts": {
     "gateway": 0,
@@ -64,15 +98,16 @@
     "payment": 0
   },
   "crashes": 0,
+  "lost_update_witnesses": 49,
   "duplicates_absorbed": {},
   "violations": {
     "no-stuck-stock": {
       "kind": "units-missing",
       "sku": "flash-1",
       "keys": null,
-      "detail": "150 units are neither available, reserved nor sold",
+      "detail": "110 units are neither available, reserved nor sold",
       "trace": [
-        "sku flash-1: initial=500 available=59 reserved=0 confirmed=291"
+        "sku flash-1: initial=500 available=127 reserved=0 confirmed=263"
       ]
     }
   }

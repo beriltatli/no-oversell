@@ -2,6 +2,7 @@ package readme
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -172,6 +173,9 @@ type ChaosSummary struct {
 	CorrectViolations int
 	Unknowns          int
 	UnknownsResolved  int
+	// LogChecked is true when every cell also checked inventory's event
+	// log; its checks then count in the cells like the invariants.
+	LogChecked bool
 }
 
 type SweepRow struct {
@@ -589,15 +593,20 @@ func chaosSummary(d *Data, r *results) error {
 	cells := map[key]Cell{}
 	present := map[string]bool{}
 	findings := map[string][]Finding{}
+	c.LogChecked = len(m.Cells) > 0
 	for _, cell := range m.Cells {
 		present[cell.Strategy] = true
 		c.Rate, c.Count = cell.Load.Rate, cell.Load.Count
-		failed := cell.Verdict.failed()
+		c.LogChecked = c.LogChecked && len(cell.EventLog) > 0
+		checks := verdict{}
+		maps.Copy(checks, cell.Verdict)
+		maps.Copy(checks, cell.EventLog)
+		failed := checks.failed()
 		text := "pass"
 		if len(failed) > 0 {
 			var parts []string
 			for _, f := range failed {
-				parts = append(parts, fmt.Sprintf("%s %d", f, cell.Verdict[f].Violations))
+				parts = append(parts, fmt.Sprintf("%s %d", f, checks[f].Violations))
 			}
 			text = "**FAIL** " + strings.Join(parts, ", ")
 		}
@@ -610,7 +619,7 @@ func chaosSummary(d *Data, r *results) error {
 			}
 		} else {
 			c.CorrectCells++
-			c.CorrectViolations += cell.Verdict.violations()
+			c.CorrectViolations += checks.violations()
 			c.Unknowns += cell.Ops.Unknown
 			c.UnknownsResolved += cell.Ops.UnknownHappened + cell.Ops.UnknownNotHappened
 		}

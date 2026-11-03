@@ -1,4 +1,28 @@
 {
+  "provenance": {
+    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
+    "uncommitted": [
+      "bench/cmd/chaos/main.go"
+    ],
+    "written": "2026-11-03T17:58:03.070014+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "inventory.reserve=0.001,inventory.confirm=0.001,relay.published=0.001",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "redis"
+    },
+    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "strategy": "redis",
   "scenario": {
     "name": "crash-after-commit",
@@ -51,23 +75,34 @@
       "violations": 0
     }
   },
+  "event_log": {
+    "log-agrees-with-stores": {
+      "status": "PASS",
+      "violations": 0
+    },
+    "log-no-oversell": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
   "ops": {
     "total": 2000,
     "ok": 500,
-    "fail": 1491,
-    "unknown": 9,
+    "fail": 1412,
+    "unknown": 88,
     "unknown_happened": 0,
-    "unknown_not_happened": 9
+    "unknown_not_happened": 88
   },
   "restarts": {
     "gateway": 0,
     "inventory": 3,
-    "order": 5,
+    "order": 7,
     "payment": 0
   },
-  "crashes": 8,
+  "crashes": 3,
+  "lost_update_witnesses": 0,
   "duplicates_absorbed": {
-    "inventory": 38,
-    "order": 8
+    "inventory": 13,
+    "order": 66
   }
 }
