@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -84,7 +85,7 @@ func execute(t *testing.T, strategy string, stock bench.Stock, cfg loadgen.Confi
 
 func failing(rep checker.Report) []string {
 	var names []string
-	for _, res := range rep.Results {
+	for _, res := range slices.Concat(rep.Results, rep.EventLog) {
 		if res.Status == checker.Fail {
 			names = append(names, res.Invariant)
 		}

@@ -244,6 +244,9 @@ type SagaRun struct {
 	Ops      checker.OpCounts   `json:"ops"`
 	Verdict  map[string]Verdict `json:"verdict"`
 	Liveness map[string]Verdict `json:"liveness"`
+	// EventLog is the checks of inventory's event log against the stores;
+	// absent from results written before the checker read that log.
+	EventLog map[string]Verdict `json:"event_log,omitempty"`
 	Answers  *checker.Answers   `json:"answers"`
 	// Stats are the services' counters over the run; Restarts are container
 	// restarts over the run, which is how an injected crash shows up.
@@ -295,6 +298,10 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	if err != nil {
 		return r, err
 	}
+	eventsMark, err := s.h.markTopic(ctx, InventoryEventsTopic)
+	if err != nil {
+		return r, err
+	}
 	started := time.Now()
 	if r.Summary, r.History, err = record(ctx, cfg, Generator{}, during, runDir); err != nil {
 		return r, err
@@ -332,7 +339,13 @@ func (s *Saga) Execute(ctx context.Context, strategy string, faults Faults, stoc
 	if err != nil {
 		return r, err
 	}
+	events, err := s.h.inventoryEventsSince(ctx, eventsMark, runDir)
+	if err != nil {
+		return r, err
+	}
 	r.Report, r.Ops, r.Verdict, r.Liveness = verdicts(r.History, r.State, decisions)
+	checker.CheckEventLog(&r.Report, r.State, events)
+	r.EventLog = compact(r.Report.EventLog)
 	r.Answers = r.Report.Answers
 	return r, writeReport(runDir, r.Report)
 }

@@ -21,9 +21,6 @@ phase2/sweep/optimistic.json  # committed in b311084 2026-10-27 14:26
 phase2/sweep/pessimistic.json  # committed in 33c158c 2026-10-27 12:54
 phase2/sweep/redis.json  # committed in d1a38d4 2026-10-27 13:09
 phase2/sweep/transport.json  # committed in 5c381d4 2026-10-26 21:37
-phase3/crash_after_commit.json  # committed in 904a293 2026-10-29 18:29
-phase3/duplicate_delivery.json  # committed in 904a293 2026-10-29 18:29
-phase3/saga_strategies.json  # committed in 904a293 2026-10-29 18:29
 phase4/chaos/buckets/ambiguous-payment.json  # committed in a350d9e 2026-10-27 22:42
 phase4/chaos/buckets/broker-restart.json  # committed in a350d9e 2026-10-27 22:42
 phase4/chaos/buckets/crash-after-commit.json  # committed in a350d9e 2026-10-27 22:42

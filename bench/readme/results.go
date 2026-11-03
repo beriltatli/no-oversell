@@ -158,6 +158,7 @@ type dualWrite struct {
 type sagaRun struct {
 	Ops      ops                    `json:"ops"`
 	Verdict  verdict                `json:"verdict"`
+	EventLog verdict                `json:"event_log"`
 	Restarts map[string]int         `json:"restarts"`
 	Absorbed map[string]int         `json:"duplicates_absorbed"`
 	Crashes  []struct{ Key string } `json:"crashes"`

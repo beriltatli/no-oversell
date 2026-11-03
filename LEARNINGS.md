@@ -558,3 +558,55 @@ How the measurement went, as it happened:
   does not touch. `summary.json`'s `inventory_env` shows `DECISION_LOG=async`:
   it is the environment of the last container started, not a property of
   the summary. Each run file records its own mode.
+
+## After Phase 6: the checker reads inventory's event log
+
+The brief asks the checker to read "the final database state and the event
+log". Until now it read the log only for sold-out decisions; reservations,
+confirmations and expiries were judged from the stores alone. Now, in every
+saga run, the harness reads `inventory.events` from the offsets it marked
+before the load and writes it beside the history
+(`results/runs/.../inventory_events.jsonl`), and `checker.CheckEventLog`
+adds two checks that count towards a run passing:
+
+- `log-no-oversell`: per SKU, the purchases the log confirmed are at most
+  the initial stock. A confirmation with no reservation in the log is a
+  violation of its own, since it cannot be placed against any SKU.
+- `log-agrees-with-stores`: no purchase is both confirmed and expired, or
+  confirmed and refused (confirm and expiry flip the same row with the same
+  conditional update, so one wins); and a purchase is confirmed in the
+  order store exactly when the log confirmed it.
+
+Why the log and not only the stores: the order service acts on these
+events, so a log that sold unit 501 has told it to ship that unit, whatever
+the stores say after. The stores and the log can disagree only if the
+outbox broke its promise that a change and its event commit together. The
+relay publishes at least once, so a record seen twice is one event.
+
+Tested first on hand-built logs (`tests/checker/eventlog_test.go`): seven
+known violations each caught with the exact check expected, a clean log
+passes, the same log published three times passes, and a run with no log is
+SKIP, not PASS. With the oversold check disabled the test failed, so it can
+fail.
+
+Then the three saga tests, re-run with `REWRITE_RESULTS=phase3` (100/s,
+2000 purchases, payment declines and ambiguous timeouts 5% each, TTL 2 s;
+naive at 1000/s), on 8 CPU / 3.83 GiB Docker:
+
+- Naive: `log-no-oversell` FAIL, "the log confirms 1090 purchases of 500
+  units", beside the stores' `no-oversell` (1090 confirmed orders for 500
+  units). The log saw the same oversell independently.
+  `log-agrees-with-stores` passed: naive's log is faithful, it just records
+  the oversell.
+- naive-serializable, pessimistic, optimistic, redis, buckets: both checks
+  PASS, every invariant PASS.
+- Crash after commit (inventory restarted 2 times, order 5; 3 orders
+  recovered by the outbox) and every message published twice (5056 records
+  in the log, inventory and order each absorbed 2528 duplicates): both
+  checks PASS.
+
+Not covered: the Phase 4 chaos matrix and the Phase 5 saga benchmark were
+not re-run, so their results carry no event-log verdict; the next `make
+chaos` will add one per cell. The order service and payment have no event
+log of their own here, and a `released` event does not say whether a unit
+went back, so releases are still judged from the stores.

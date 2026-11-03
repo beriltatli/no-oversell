@@ -1,4 +1,38 @@
 {
+  "provenance": {
+    "commit": "c883359b7e3eb15a757b4dfb328961cb9c07bc0b",
+    "uncommitted": [
+      "bench/decisions.go",
+      "bench/readme/README.md.tmpl",
+      "bench/readme/model.go",
+      "bench/readme/results.go",
+      "bench/saga.go",
+      "checker/check.go",
+      "checker/cmd/check/main.go",
+      "checker/report.go",
+      "tests/integration/main_test.go",
+      "checker/eventlog.go",
+      "tests/checker/eventlog_test.go"
+    ],
+    "written": "2026-11-03T12:24:09.979243+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "1",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "pessimistic"
+    },
+    "inventory_image_built": "2026-11-03T09:20:26.913141094Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "environment": {
     "host": "Apple M3, 8589934592 bytes",
     "docker_vm": "8 cpus, 4109803520 bytes",
@@ -31,13 +65,13 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 20000962667,
+      "wall_ns": 19999238625,
       "ok": 500,
       "fail": 1500,
       "unknown": 0,
-      "generator_cores": 0.034236302092088694,
-      "send_lag_p99_ns": 1939959,
-      "send_lag_max_ns": 11161834
+      "generator_cores": 0.029290565055198444,
+      "send_lag_p99_ns": 2138209,
+      "send_lag_max_ns": 5718334
     },
     "ops": {
       "total": 2000,
@@ -91,30 +125,40 @@
         "violations": 0
       }
     },
+    "event_log": {
+      "log-agrees-with-stores": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "log-no-oversell": {
+        "status": "PASS",
+        "violations": 0
+      }
+    },
     "answers": {
       "total": 2000,
       "sales": 500,
-      "sold_out": 1476,
-      "errors": 24,
+      "sold_out": 1472,
+      "errors": 28,
       "unknown": 0,
       "no_reply": 0,
-      "p99_ns": 1248636542,
+      "p99_ns": 1238949375,
       "sold_out_with_stock": 0,
       "sold_out_unlogged": 0,
       "unsold_with_demand": 0
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 2524,
-        "expired": 1,
-        "published": 2525,
-        "published_duplicates": 2525
+        "duplicates_absorbed": 2528,
+        "expired": 0,
+        "published": 2528,
+        "published_duplicates": 2528
       },
       "order": {
-        "ambiguous_payments": 29,
-        "duplicates_absorbed": 2525,
-        "published": 2524,
-        "published_duplicates": 2524
+        "ambiguous_payments": 22,
+        "duplicates_absorbed": 2528,
+        "published": 2528,
+        "published_duplicates": 2528
       }
     },
     "restarts": {
@@ -125,8 +169,8 @@
     },
     "crashes": null,
     "duplicates_absorbed": {
-      "inventory": 2524,
-      "order": 2525
+      "inventory": 2528,
+      "order": 2528
     }
   },
   "stock": {

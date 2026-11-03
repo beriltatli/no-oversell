@@ -13,6 +13,7 @@ package checker
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/beriltatli/no-oversell/checker/history"
@@ -75,12 +76,17 @@ type Report struct {
 	Liveness       []Result        `json:"liveness,omitempty"`
 	Answers        *Answers        `json:"answers,omitempty"`
 	LivenessConfig *LivenessConfig `json:"liveness_config,omitempty"`
+	// EventLog is set by CheckEventLog. Unlike liveness, a failed
+	// event-log check is a failed run: the log is what the other services
+	// acted on.
+	EventLog []Result `json:"event_log,omitempty"`
 }
 
-// Passed reports whether no invariant failed. Skipped invariants do not
-// count as failures, which is why the text report always prints them.
+// Passed reports whether no invariant or event-log check failed. Skipped
+// ones do not count as failures, which is why the text report always
+// prints them.
 func (r Report) Passed() bool {
-	for _, res := range r.Results {
+	for _, res := range slices.Concat(r.Results, r.EventLog) {
 		if res.Status == Fail {
 			return false
 		}

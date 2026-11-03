@@ -1,4 +1,38 @@
 {
+  "provenance": {
+    "commit": "c883359b7e3eb15a757b4dfb328961cb9c07bc0b",
+    "uncommitted": [
+      "bench/decisions.go",
+      "bench/readme/README.md.tmpl",
+      "bench/readme/model.go",
+      "bench/readme/results.go",
+      "bench/saga.go",
+      "checker/check.go",
+      "checker/cmd/check/main.go",
+      "checker/report.go",
+      "tests/integration/main_test.go",
+      "checker/eventlog.go",
+      "tests/checker/eventlog_test.go"
+    ],
+    "written": "2026-11-03T12:23:40.465505+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "inventory.reserve=#200,inventory.confirm=#200",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "pessimistic"
+    },
+    "inventory_image_built": "2026-11-03T09:20:26.913141094Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    }
+  },
   "environment": {
     "host": "Apple M3, 8589934592 bytes",
     "docker_vm": "8 cpus, 4109803520 bytes",
@@ -11,14 +45,19 @@
     "generator": "on the host, outside Docker, same machine"
   },
   "recovered_by_outbox": {
-    "crash001041": {
-      "created": "2026-10-29T18:19:21.475757+03:00",
-      "published": "2026-10-29T18:19:22.135481+03:00",
+    "crash000941": {
+      "created": "2026-11-03T12:23:25.931533+03:00",
+      "published": "2026-11-03T12:23:26.441947+03:00",
       "status": "rejected"
     },
-    "crash001540": {
-      "created": "2026-10-29T18:19:26.4652+03:00",
-      "published": "2026-10-29T18:19:27.472814+03:00",
+    "crash001440": {
+      "created": "2026-11-03T12:23:30.921486+03:00",
+      "published": "2026-11-03T12:23:31.832912+03:00",
+      "status": "rejected"
+    },
+    "crash001939": {
+      "created": "2026-11-03T12:23:35.911116+03:00",
+      "published": "2026-11-03T12:23:37.642731+03:00",
       "status": "rejected"
     }
   },
@@ -44,21 +83,21 @@
     "summary": {
       "count": 2000,
       "rate": 100,
-      "wall_ns": 19998361750,
+      "wall_ns": 21172768291,
       "ok": 500,
-      "fail": 1498,
-      "unknown": 2,
-      "generator_cores": 0.047529393251424704,
-      "send_lag_p99_ns": 1986167,
-      "send_lag_max_ns": 11761583
+      "fail": 1499,
+      "unknown": 1,
+      "generator_cores": 0.02932644382945134,
+      "send_lag_p99_ns": 2139250,
+      "send_lag_max_ns": 13195916
     },
     "ops": {
       "total": 2000,
       "ok": 500,
-      "fail": 1498,
-      "unknown": 2,
+      "fail": 1499,
+      "unknown": 1,
       "unknown_happened": 0,
-      "unknown_not_happened": 2
+      "unknown_not_happened": 1
     },
     "verdict": {
       "money-conservation": {
@@ -104,85 +143,94 @@
         "violations": 0
       }
     },
+    "event_log": {
+      "log-agrees-with-stores": {
+        "status": "PASS",
+        "violations": 0
+      },
+      "log-no-oversell": {
+        "status": "PASS",
+        "violations": 0
+      }
+    },
     "answers": {
       "total": 2000,
       "sales": 500,
-      "sold_out": 1440,
-      "errors": 58,
-      "unknown": 2,
+      "sold_out": 1447,
+      "errors": 52,
+      "unknown": 1,
       "no_reply": 0,
-      "p99_ns": 5930601583,
+      "p99_ns": 5062743416,
       "sold_out_with_stock": 0,
       "sold_out_unlogged": 0,
       "unsold_with_demand": 0
     },
     "stats": {
       "inventory": {
-        "duplicates_absorbed": 21,
-        "expired": 12,
-        "published": 1463,
+        "duplicates_absorbed": 1,
+        "expired": 15,
+        "published": 1792,
         "published_duplicates": 0
       },
       "order": {
         "ambiguous_payments": 0,
         "duplicates_absorbed": 0,
-        "published": 461,
+        "published": 61,
         "published_duplicates": 0
       }
     },
     "restarts": {
       "gateway": 0,
-      "inventory": 3,
-      "order": 4,
+      "inventory": 2,
+      "order": 5,
       "payment": 0
     },
     "crashes": [
       {
         "service": "inventory",
         "point": "inventory.reserve",
-        "key": "crash000204",
-        "at": "2026-10-29T15:19:13.241589461Z"
+        "key": "crash000199",
+        "at": "2026-11-03T09:23:18.514658923Z"
       },
       {
         "service": "inventory",
         "point": "inventory.reserve",
-        "key": "crash000429",
-        "at": "2026-10-29T15:19:15.554594587Z"
-      },
-      {
-        "service": "inventory",
-        "point": "inventory.confirm",
-        "key": "crash000489",
-        "at": "2026-10-29T15:19:17.714958171Z"
+        "key": "crash000399",
+        "at": "2026-11-03T09:23:20.512596508Z"
       },
       {
         "service": "order",
         "point": "order.paid",
-        "key": "crash000220",
-        "at": "2026-10-29T15:19:14.254673836Z"
+        "key": "crash000221",
+        "at": "2026-11-03T09:23:18.832553132Z"
       },
       {
         "service": "order",
         "point": "order.paid",
-        "key": "crash000497",
-        "at": "2026-10-29T15:19:16.479380421Z"
+        "key": "crash000439",
+        "at": "2026-11-03T09:23:20.936275133Z"
       },
       {
         "service": "order",
         "point": "order.create",
-        "key": "crash001041",
-        "at": "2026-10-29T15:19:21.476546548Z"
+        "key": "crash000941",
+        "at": "2026-11-03T09:23:25.932397844Z"
       },
       {
         "service": "order",
         "point": "order.create",
-        "key": "crash001540",
-        "at": "2026-10-29T15:19:26.4657433Z"
+        "key": "crash001440",
+        "at": "2026-11-03T09:23:30.922092888Z"
+      },
+      {
+        "service": "order",
+        "point": "order.create",
+        "key": "crash001939",
+        "at": "2026-11-03T09:23:35.912096042Z"
       }
     ],
     "duplicates_absorbed": {
-      "inventory": 47,
-      "order": 3
+      "inventory": 3
     }
   },
   "stock": {

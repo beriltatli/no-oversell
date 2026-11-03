@@ -132,6 +132,10 @@ type OutboxSummary struct {
 	DupInventory int
 	DupOrder     int
 	DupPassed    bool
+	// CrashLog and DupLog are the event-log checks' outcome: empty when
+	// the run predates them, else "passed" or the checks that failed.
+	CrashLog string
+	DupLog   string
 }
 
 type Scenario struct{ Name, Description string }
@@ -561,8 +565,20 @@ func outboxSummary(d *Data, r *results) error {
 		CrashPassed:  len(r.crash.Run.Verdict.failed()) == 0,
 		DupInventory: r.duplicates.Run.Absorbed["inventory"], DupOrder: r.duplicates.Run.Absorbed["order"],
 		DupPassed: len(r.duplicates.Run.Verdict.failed()) == 0,
+		CrashLog:  logOutcome(r.crash.Run.EventLog),
+		DupLog:    logOutcome(r.duplicates.Run.EventLog),
 	}
 	return nil
+}
+
+func logOutcome(v verdict) string {
+	if len(v) == 0 {
+		return ""
+	}
+	if failed := v.failed(); len(failed) > 0 {
+		return strings.Join(failed, ", ")
+	}
+	return "passed"
 }
 
 func chaosSummary(d *Data, r *results) error {
