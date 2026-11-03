@@ -60,7 +60,7 @@ flowchart LR
 
 - **Transactional outbox** (`outbox/`). A service writes its state change and the message it owes in one transaction; a relay publishes afterwards. A crash between commit and publish delays the message instead of losing it.
 - **Idempotent consumers.** Each consumer records the message it applied in the same transaction as the effect, so a redelivery finds the record and does nothing. The Redis strategy's effect lives outside that transaction, so its Lua scripts are idempotent per key instead.
-- **Saga with compensation** (`saga/`). Reserve, create order, charge, confirm. A declined charge releases the reservation; an ambiguous one is repeated under the same idempotency key until the provider answers definitely. Every order transition is a conditional update from one named status, so two events racing for the same order cannot both apply.
+- **Saga with compensation** (`saga/`). Reserve, create order, charge, confirm. A declined charge releases the reservation; an ambiguous one is repeated under the same idempotency key until the provider answers definitely. Every order transition is a conditional update from one named status, so two events racing for the same order cannot both apply. In the paper's terms (refs/03 §1), release and refund are compensating transactions: they undo a step semantically, not by restoring the state before it, so a release adds one to the stock as it is now rather than writing back the count the reservation read, since other purchases ran in between. The repeated ambiguous charge is forward recovery (refs/03 §5). As in the paper, a saga is not isolated: other buyers see a held unit as gone before its saga has decided.
 - **Reservation TTL.** An unpaid reservation expires and returns its unit. Confirmation is conditional on the reservation still being held: when the TTL wins, inventory answers `confirm_refused` and the order is refunded, never confirmed on a unit that went back to the shelf.
 - **Decision log** (`services/inventory/decisions.go`). Every "sold out" is written to `inventory.decisions` with the stock the deciding read saw, and answered only once the broker has acknowledged it; if the write fails, the buyer is told the outcome is unknown instead. A "sold out" with no record behind it cannot be given. Waiting was measured against no log at all, under a rule written before the runs (`LEARNINGS.md`): at two arrival rates it showed no difference in p99 or in answers per second larger than the spread between runs, and with inventory killed under load no answered request lost its record (`results/phase6/logcost`).
 - **The strategies behind one interface** (`inventory/`): naive, the same code under `SERIALIZABLE`, `SELECT … FOR UPDATE`, a version column with compare-and-set, a Lua decrement in Redis, and stock split into buckets. `redis-reconciled` is the Redis strategy with its reconciler on (`services/inventory/reconcile.go`).
@@ -213,9 +213,8 @@ At {{rate .Saga.TopRate}} postgres used {{.Saga.PostgresCPU}} cores and the orde
 - **Mock payment provider.** Declines, latency and ambiguous timeouts are injected at configured rates; a real provider's failure modes, and its own idempotency semantics, are not modelled.
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
-- **Liveness verdicts exist only for the runs `make check` makes.** The chaos matrix and every Phase 5 benchmark were measured before inventory logged its decisions. Their sold-out answers did not wait for a broker acknowledgement, which the code now does, and they were not measured again; they have no liveness verdict, and their latencies are those of the code without the log.
+- **Liveness verdicts exist only for the runs `make check` makes.** Every Phase 5 benchmark was measured before inventory logged its decisions: their sold-out answers did not wait for a broker acknowledgement, which the code now does, they were not measured again, and their latencies are those of the code without the log. The chaos matrix was re-run with the log, but its cells record the safety and event-log verdicts only, not liveness.
 - **Missed: the saga under the burst.** The flash sale was measured on the inventory service's endpoint, not through the saga, which has no sold-out gate.
-- **refs/03, the sagas paper, was not available**, so the saga here is not checked against it.
 
 ## Layout
 
@@ -243,4 +242,5 @@ The PDFs are kept locally in `refs/`; `refs/README.md` gives the citations.
 
 - refs/01: T. Warszawski, P. Bailis. *ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications.* SIGMOD 2017.
 - refs/02: P. Bailis et al. *Feral Concurrency Control: An Empirical Investigation of Modern Application Integrity.* SIGMOD 2015.
+- refs/03: H. Garcia-Molina, K. Salem. *Sagas.* SIGMOD 1987.
 - refs/04: K. Kingsbury, P. Alvaro. *Elle: Inferring Isolation Anomalies from Experimental Observations.* arXiv:2003.10554, 2020.

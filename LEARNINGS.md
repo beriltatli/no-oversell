@@ -634,3 +634,27 @@ Phase 4 (2000 purchases at 100/s per cell, 500 units, baseline 5% declines,
   naive is caught in a quiet cell is still luck, as the README says.
 
 The README's chaos matrix now counts the event-log checks in each cell.
+
+## After Phase 6: the sagas paper, read
+
+refs/03 was missing since Phase 1; it is now in `refs/` (Garcia-Molina and
+Salem, SIGMOD 1987, pp. 249–259, from a Cornell course page; PDFs stay
+uncommitted). Read against the code, three things it says apply here:
+
+- *A compensation undoes semantically, not by restoring the old state*
+  (§1, the airline seat: cancel by subtracting one, not by storing the seat
+  count from when the reservation ran, because other transactions ran in
+  between). This is the release: it adds one to the stock as it is now.
+  Naive's lost releases under ambiguous-payment and ttl-race are this rule
+  broken: it writes back a count computed from an earlier read.
+- *Forward recovery* (§5): repeat the missing step instead of compensating,
+  which assumes the step eventually succeeds if retried (its footnote).
+  The ambiguous charge, repeated under one idempotency key, is this.
+- *Sagas on top of a DBMS* (§7): saga state must be written inside
+  transactions or a crash loses it, and a process must find pending sagas
+  after a restart. The order row and the payment workers that lease from it
+  do both. The paper's sagas are not isolated either (§1: other
+  transactions may see a partial saga's effects); here a held unit is gone
+  for other buyers before its saga decides.
+
+Cited in `saga/messages.go`, `inventory/strategy.go` and the README.

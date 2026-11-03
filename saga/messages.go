@@ -3,6 +3,17 @@
 // the order service decides between confirming and compensating. Every step
 // and every compensation is keyed by the purchase's idempotency key, so any
 // of them can be repeated after a crash or a redelivery without effect.
+//
+// In the terms of refs/03_garcia_molina_salem_1987_sagas.pdf §1, reserve and
+// charge are the saga's transactions and release and refund their
+// compensating transactions. An ambiguous charge is repeated rather than
+// compensated: forward recovery (§5), which holds only because the provider
+// eventually answers a repeated call definitely. As §7 asks of a saga run
+// on top of a database that does not know about sagas, its state is the
+// order row, changed only inside transactions, so a restarted order service
+// resumes every pending saga from it. Like the paper's sagas it gives no
+// isolation: other purchases see a held unit as gone before this saga has
+// decided (§1).
 package saga
 
 const (

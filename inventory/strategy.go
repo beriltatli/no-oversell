@@ -61,7 +61,12 @@ type RecordFunc func(ctx context.Context, tx pgx.Tx, c Claim) error
 type Strategy interface {
 	Name() string
 	Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error)
-	// Release puts back the unit a claim took, as part of tx: the caller
+	// Release puts back the unit a claim took, as part of tx. It is a
+	// compensation, which undoes a step semantically rather than restoring
+	// the state before it (refs/03_garcia_molina_salem_1987_sagas.pdf §1):
+	// it adds one to the stock as it is now, because other claims ran since
+	// the reservation read it. Naive breaks exactly this, writing back a
+	// count computed from an earlier read, and loses releases. The caller
 	// flips the reservation out of 'reserved' in the same transaction, so a
 	// unit is returned at most once however often the release is retried.
 	// A strategy whose stock lives outside Postgres cannot join tx and must
