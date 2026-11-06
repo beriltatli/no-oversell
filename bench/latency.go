@@ -4,8 +4,32 @@ import (
 	"slices"
 	"time"
 
+	"github.com/beriltatli/no-oversell/checker"
 	"github.com/beriltatli/no-oversell/checker/history"
 )
+
+// ConfirmedOrders counts the units a run sold, from the final state.
+func ConfirmedOrders(s checker.State) int {
+	n := 0
+	for _, o := range s.Orders {
+		if o.Status == checker.Confirmed {
+			n++
+		}
+	}
+	return n
+}
+
+// LastSale is when the last successful purchase was answered, measured from
+// the first arrival: how long a sale lasted for the buyers who got a unit.
+func LastSale(ops []history.Op) time.Duration {
+	var last int64
+	for _, op := range ops {
+		if op.Result == history.OK {
+			last = max(last, op.Done)
+		}
+	}
+	return time.Duration(last)
+}
 
 // Point summarises the operations whose intended send time falls inside
 // [From, To). Operations before From are warm-up and excluded.

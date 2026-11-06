@@ -2,6 +2,7 @@ package inventory
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 
@@ -66,6 +67,14 @@ func NewRedisLua(pool *pgxpool.Pool, rdb *redis.Client, counters *Counters) *Red
 }
 
 func (r *RedisLua) Name() string { return "redis" }
+
+func (r *RedisLua) Available(ctx context.Context, sku string) (int64, error) {
+	available, err := r.rdb.HGet(ctx, StockKey(sku), "available").Int64()
+	if errors.Is(err, redis.Nil) {
+		return 0, ErrUnknownSKU
+	}
+	return available, err
+}
 
 func (r *RedisLua) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
 	r.counters.Attempts.Add(1)

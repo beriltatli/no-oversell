@@ -42,6 +42,10 @@ func (n *Naive) Name() string {
 	return "naive"
 }
 
+func (n *Naive) Available(ctx context.Context, sku string) (int64, error) {
+	return rowAvailable(ctx, n.pool, sku)
+}
+
 func (n *Naive) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
 	return n.retry.do(ctx, n.counters, func(ctx context.Context) (Claim, error) {
 		return n.attempt(ctx, sku, record)

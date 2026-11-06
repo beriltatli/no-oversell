@@ -5,11 +5,14 @@ package integration
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/beriltatli/no-oversell/bench"
+	"github.com/beriltatli/no-oversell/checker"
 	"github.com/beriltatli/no-oversell/loadgen"
 )
 
@@ -104,6 +107,49 @@ func TestSagaKeepsInvariantsWithEveryStrategy(t *testing.T) {
 		"stock":       flashSale(),
 		"runs":        results,
 	})
+}
+
+// The sold-out gate answers without a saga, so it must not change what the
+// checker finds: every invariant holds, every "sold out" it gave has its
+// decision in the log, and a buyer who retries a purchase that went through
+// hears about that purchase, with the shelf empty or not.
+func TestSoldOutGateKeepsEveryInvariant(t *testing.T) {
+	s := useSaga(t)
+	f := sagaBaseline
+	f.SoldOutGate = true
+	for _, strategy := range []string{"naive-serializable", "pessimistic", "optimistic", "redis", "buckets"} {
+		t.Run(strategy, func(t *testing.T) {
+			r := runSaga(t, s, strategy, f, sagaLoad(s, "gate-"+strategy))
+			if got := failing(r.Report); len(got) > 0 {
+				t.Errorf("failing %v\n%s", got, reportText(r.Report))
+			}
+			if r.Answers.Unlogged > 0 {
+				t.Errorf("%d sold-out answers have no decision in the log", r.Answers.Unlogged)
+			}
+			if r.Answers.SoldOut == 0 {
+				t.Errorf("no buyer heard sold out for %d units: the gate was not exercised", flashSale().Initial)
+			}
+			var key string
+			for _, o := range r.State.Orders {
+				if o.Status == checker.Confirmed {
+					key = o.Key
+					break
+				}
+			}
+			if key == "" {
+				t.Fatal("no purchase was confirmed")
+			}
+			body := fmt.Sprintf(`{"sku":%q,"idempotency_key":%q}`, sku, key)
+			resp, err := http.Post(s.GatewayURL+"/buy", "application/json", strings.NewReader(body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("retry of confirmed purchase %s: status %d, want 200", key, resp.StatusCode)
+			}
+		})
+	}
 }
 
 // A service that dies right after a commit, before it answers, publishes or

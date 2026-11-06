@@ -34,6 +34,9 @@ type rep struct {
 	Latency      bench.Point              `json:"latency"`
 	Summary      loadgen.Summary          `json:"summary"`
 	Verdict      map[string]bench.Verdict `json:"verdict"`
+	Liveness     map[string]bench.Verdict `json:"liveness"`
+	EventLog     map[string]bench.Verdict `json:"event_log"`
+	Answers      *checker.Answers         `json:"answers"`
 	Host         bench.Attempt            `json:"host"`
 	ContainerCPU map[string]float64       `json:"container_cpu"`
 	NotQuiet     string                   `json:"not_quiet,omitempty"`
@@ -122,7 +125,8 @@ func run(strategies []string, rates []float64, duration, warmup time.Duration, r
 						return 0, err
 					}
 					r = rep{Latency: bench.Measure(run.History, warmup, duration), Summary: run.Summary,
-						Verdict: run.Verdict, ContainerCPU: cpu, NotQuiet: run.NotQuiet}
+						Verdict: run.Verdict, Liveness: run.Liveness, EventLog: run.EventLog, Answers: run.Answers,
+						ContainerCPU: cpu, NotQuiet: run.NotQuiet}
 					return run.Summary.SendLagMax, nil
 				})
 				for attempt, why := range thrown {

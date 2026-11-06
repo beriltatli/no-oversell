@@ -23,6 +23,10 @@ func NewPessimistic(pool *pgxpool.Pool, counters *Counters) *Pessimistic {
 
 func (p *Pessimistic) Name() string { return "pessimistic" }
 
+func (p *Pessimistic) Available(ctx context.Context, sku string) (int64, error) {
+	return rowAvailable(ctx, p.pool, sku)
+}
+
 func (p *Pessimistic) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
 	p.counters.Attempts.Add(1)
 	tx, err := p.pool.Begin(ctx)

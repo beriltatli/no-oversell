@@ -40,6 +40,10 @@ type cell struct {
 	Verdict  map[string]bench.Verdict `json:"verdict"`
 	// EventLog is the checks of inventory's event log against the stores.
 	EventLog map[string]bench.Verdict `json:"event_log,omitempty"`
+	// Liveness is reported beside the verdict, never inside it: a fault
+	// injected on purpose is expected to slow answers down.
+	Liveness map[string]bench.Verdict `json:"liveness,omitempty"`
+	Answers  *checker.Answers         `json:"answers,omitempty"`
 	Ops      checker.OpCounts         `json:"ops"`
 	Restarts map[string]int           `json:"restarts"`
 	Crashes  int                      `json:"crashes"`
@@ -62,7 +66,9 @@ func main() {
 	count := flag.Int("count", 2000, "purchases per cell")
 	dir := flag.String("dir", "phase4/chaos", "directory under results/ for one file per cell")
 	force := flag.Bool("force", false, "re-run cells that already have a result")
+	gate := flag.Bool("gate", false, "the gateway asks inventory whether the shelf is empty before starting a saga")
 	flag.Parse()
+	baseline.SoldOutGate = *gate
 
 	if err := run(strings.Split(*strategies, ","), *scenarios, *rate, *count, *dir, *force); err != nil {
 		fmt.Fprintln(os.Stderr, "chaos:", err)
@@ -147,6 +153,7 @@ func runCell(ctx context.Context, s *bench.Saga, strategy string, sc bench.Scena
 	c.Verdict, c.Ops, c.Restarts, c.Absorbed, c.Crashes = r.Verdict, r.Ops, r.Restarts, r.Absorbed, len(r.Crashes)
 	c.NotQuiet = r.NotQuiet
 	c.EventLog = r.EventLog
+	c.Liveness, c.Answers = r.Liveness, r.Answers
 	type slot struct {
 		bucket  int
 		version int64
@@ -189,6 +196,11 @@ func row(c cell) string {
 		fmt.Fprintf(&b, " %-9s", mark(c.EventLog[check]))
 	}
 	fmt.Fprintf(&b, "  ok=%d fail=%d unknown=%d witnesses=%d", c.Ops.OK, c.Ops.Fail, c.Ops.Unknown, c.LostUpdates)
+	for _, check := range checker.LivenessChecks {
+		if c.Liveness[check].Status == checker.Fail {
+			fmt.Fprintf(&b, " %s=FAIL", check)
+		}
+	}
 	if c.NotQuiet != "" {
 		b.WriteString("  (checked before quiet: " + c.NotQuiet + ")")
 	}

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -23,6 +24,9 @@ type config struct {
 	listenAddr string
 	orderURL   string
 	deadline   time.Duration
+	// gateURL, when set, is the inventory service that answers whether a
+	// purchase is worth starting.
+	gateURL string
 }
 
 func main() {
@@ -40,6 +44,11 @@ func run() error {
 	if cfg.orderURL == "" {
 		return errors.New("ORDER_URL is required")
 	}
+	if os.Getenv("SOLD_OUT_GATE") == "1" {
+		if cfg.gateURL = os.Getenv("INVENTORY_URL"); cfg.gateURL == "" {
+			return errors.New("SOLD_OUT_GATE needs INVENTORY_URL")
+		}
+	}
 	var err error
 	if cfg.deadline, err = time.ParseDuration(envOr("DEADLINE", "8s")); err != nil {
 		return fmt.Errorf("DEADLINE: %w", err)
@@ -54,7 +63,7 @@ func run() error {
 	srv := &http.Server{Addr: cfg.listenAddr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
-	slog.Info("gateway listening", "addr", cfg.listenAddr, "deadline", cfg.deadline)
+	slog.Info("gateway listening", "addr", cfg.listenAddr, "deadline", cfg.deadline, "sold_out_gate", cfg.gateURL != "")
 	select {
 	case err := <-errc:
 		return err
@@ -93,6 +102,11 @@ func (g *gateway) buy(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), g.cfg.deadline)
 	defer cancel()
 
+	if g.soldOut(ctx, req) {
+		reply(w, http.StatusConflict, orderStatus{Status: "rejected", Reason: "sold out"})
+		return
+	}
+
 	var s orderStatus
 	var err error
 	// Creating is idempotent per key, so it is retried through an order
@@ -123,6 +137,45 @@ func (g *gateway) buy(w http.ResponseWriter, r *http.Request) {
 	default:
 		reply(w, http.StatusGatewayTimeout, orderStatus{Status: "unknown", Reason: s.Status})
 	}
+}
+
+// soldOut reports whether the buyer can be told "sold out" without starting a
+// saga: the shelf reads empty and this key has no order. The second part keeps
+// a retry honest. A buyer who already holds a unit, and retries because the
+// answer was lost, must hear about that purchase, not about an empty shelf.
+// Anything short of both definite answers is false: the saga then decides.
+func (g *gateway) soldOut(ctx context.Context, req buyRequest) bool {
+	if g.cfg.gateURL == "" {
+		return false
+	}
+	body, err := json.Marshal(req)
+	if err != nil {
+		return false
+	}
+	gate, err := http.NewRequestWithContext(ctx, http.MethodPost, g.cfg.gateURL+"/gate", bytes.NewReader(body))
+	if err != nil {
+		return false
+	}
+	gate.Header.Set("Content-Type", "application/json")
+	if g.status(gate) != http.StatusConflict {
+		return false
+	}
+	order, err := http.NewRequestWithContext(ctx, http.MethodGet, g.cfg.orderURL+"/orders/"+url.PathEscape(req.IdempotencyKey), nil)
+	if err != nil {
+		return false
+	}
+	return g.status(order) == http.StatusNotFound
+}
+
+// status is the HTTP status of req, or zero when there was no reply.
+func (g *gateway) status(req *http.Request) int {
+	resp, err := g.client.Do(req)
+	if err != nil {
+		return 0
+	}
+	defer resp.Body.Close()
+	io.Copy(io.Discard, resp.Body)
+	return resp.StatusCode
 }
 
 func terminal(status string) bool {

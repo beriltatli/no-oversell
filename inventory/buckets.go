@@ -27,6 +27,19 @@ func NewBuckets(pool *pgxpool.Pool, counters *Counters) *Buckets {
 
 func (b *Buckets) Name() string { return "buckets" }
 
+func (b *Buckets) Available(ctx context.Context, sku string) (int64, error) {
+	var buckets, remaining int64
+	if err := b.pool.QueryRow(ctx,
+		`SELECT count(*), coalesce(sum(available), 0) FROM stock_bucket WHERE sku = $1`, sku,
+	).Scan(&buckets, &remaining); err != nil {
+		return 0, err
+	}
+	if buckets == 0 {
+		return 0, ErrUnknownSKU
+	}
+	return remaining, nil
+}
+
 func (b *Buckets) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
 	b.counters.Attempts.Add(1)
 	tx, err := b.pool.Begin(ctx)

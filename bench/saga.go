@@ -85,6 +85,9 @@ type Faults struct {
 	// Network routes every proxied link through toxiproxy, where the chaos
 	// harness adds toxics during the load.
 	Network bool `json:"network,omitempty"`
+	// SoldOutGate is not a fault: it makes the gateway ask inventory whether
+	// the shelf is empty before it starts a saga.
+	SoldOutGate bool `json:"sold_out_gate,omitempty"`
 }
 
 func (f Faults) env() []string {
@@ -102,6 +105,11 @@ func (f Faults) env() []string {
 	}
 	if f.DuplicatePublish {
 		env[len(env)-1] = "DUPLICATE_PUBLISH=1"
+	}
+	if f.SoldOutGate {
+		env = append(env, "SOLD_OUT_GATE=1")
+	} else {
+		env = append(env, "SOLD_OUT_GATE=")
 	}
 	latency := f.PaymentLatency
 	if latency == 0 {

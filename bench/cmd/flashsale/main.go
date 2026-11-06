@@ -17,7 +17,6 @@ import (
 
 	"github.com/beriltatli/no-oversell/bench"
 	"github.com/beriltatli/no-oversell/checker"
-	"github.com/beriltatli/no-oversell/checker/history"
 	"github.com/beriltatli/no-oversell/loadgen"
 )
 
@@ -37,6 +36,7 @@ func main() {
 	allowNoise := flag.Bool("allow-noisy-host", false, "measure even when other processes use the host's CPU")
 	dir := flag.String("dir", "phase5", "directory under results/")
 	force := flag.Bool("force", false, "re-measure what already has a result file")
+	contention := flag.Bool("contention", false, "sample Postgres sessions during each burst and skip the stranded-stock study; the samples are load on the database, so these runs explain the burst, they do not replace its latency")
 	flag.Parse()
 
 	ctx := context.Background()
@@ -45,10 +45,13 @@ func main() {
 		fail(err)
 	}
 	defer h.Close()
-	m := &measure{h: h, reps: *reps, dir: *dir, force: *force,
+	m := &measure{h: h, reps: *reps, dir: *dir, force: *force, contention: *contention,
 		guard: bench.Guard{QuietWait: 30 * time.Minute, AllowNoise: *allowNoise}}
 	if err := m.burst(ctx, strings.Split(*strategies, ","), *crowd, *window); err != nil {
 		fail(err)
+	}
+	if *contention {
+		return
 	}
 	if err := m.stranded(ctx, ints(*buckets), floats(*demand)); err != nil {
 		fail(err)
@@ -56,11 +59,12 @@ func main() {
 }
 
 type measure struct {
-	h     *bench.Harness
-	guard bench.Guard
-	reps  int
-	dir   string
-	force bool
+	h          *bench.Harness
+	guard      bench.Guard
+	reps       int
+	dir        string
+	force      bool
+	contention bool
 }
 
 // burstRep is one flash sale.
@@ -75,9 +79,13 @@ type burstRep struct {
 	// buyers who got a unit.
 	SoldOutAfter time.Duration            `json:"sold_out_after_ns"`
 	Counters     any                      `json:"counters"`
+	Pool         bench.PoolStats          `json:"pool"`
 	Verdict      map[string]bench.Verdict `json:"verdict"`
+	Liveness     map[string]bench.Verdict `json:"liveness"`
+	Answers      *checker.Answers         `json:"answers"`
 	Host         bench.Attempt            `json:"host"`
 	ContainerCPU map[string]float64       `json:"container_cpu"`
+	Contention   *bench.Contention        `json:"contention,omitempty"`
 }
 
 func (m *measure) burst(ctx context.Context, strategies []string, crowd int, window time.Duration) error {
@@ -95,21 +103,31 @@ func (m *measure) burst(ctx context.Context, strategies []string, crowd int, win
 		for i := range m.reps {
 			var r burstRep
 			_, host, thrown, err := m.guard.Keep(ctx, func(attempt int) (time.Duration, error) {
+				const timeout = 5 * time.Second
 				cfg := loadgen.Config{
 					URL: m.h.ServiceURL, SKU: sku, Rate: rate, Count: crowd,
-					Timeout: 5 * time.Second, MaxConns: 512,
+					Timeout: timeout, MaxConns: 512,
 					KeyPrefix: fmt.Sprintf("flash-%s-%d-%d-", strategy, i, attempt),
 				}
 				var cpu map[string]float64
+				during := bench.SampleContainerCPU(window/2, &cpu)
+				var c bench.Contention
+				if m.contention {
+					during = bench.Both(during, m.h.SampleContention(0, window+timeout, 20*time.Millisecond, &c))
+				}
 				run, err := m.execute(ctx, strategy, cfg, bench.Stock{SKU: sku, Initial: initial, PriceCents: price, Buckets: 8},
-					bench.SampleContainerCPU(window/2, &cpu), fmt.Sprintf("flashsale/%s/%d-%d", strategy, i, attempt))
+					during, fmt.Sprintf("%s/%s/%d-%d", filepath.Base(m.dir)+"-flashsale", strategy, i, attempt))
 				if err != nil {
 					return 0, err
 				}
 				r = burstRep{
 					Summary: run.Summary, Latency: bench.Measure(run.History, 0, window),
-					Sold: confirmed(run.State), SoldOutAfter: lastOK(run.History),
-					Counters: run.Counters, Verdict: run.Verdict, ContainerCPU: cpu,
+					Sold: bench.ConfirmedOrders(run.State), SoldOutAfter: bench.LastSale(run.History),
+					Counters: run.Counters, Pool: run.Pool, Verdict: run.Verdict,
+					Liveness: run.Liveness, Answers: run.Answers, ContainerCPU: cpu,
+				}
+				if m.contention {
+					r.Contention = &c
 				}
 				return run.Summary.SendLagMax, nil
 			})
@@ -144,6 +162,8 @@ type strandedRep struct {
 	// same SKU still held units.
 	Stranded int64                    `json:"stranded_answers"`
 	Verdict  map[string]bench.Verdict `json:"verdict"`
+	Liveness map[string]bench.Verdict `json:"liveness"`
+	Answers  *checker.Answers         `json:"answers"`
 }
 
 func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64) error {
@@ -171,8 +191,9 @@ func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64
 					return err
 				}
 				r := strandedRep{
-					Summary: run.Summary, Sold: confirmed(run.State), Unsold: run.State.SKUs[0].Available,
+					Summary: run.Summary, Sold: bench.ConfirmedOrders(run.State), Unsold: run.State.SKUs[0].Available,
 					Stranded: run.Counters.Stranded, Verdict: run.Verdict,
+					Liveness: run.Liveness, Answers: run.Answers,
 				}
 				reps = append(reps, r)
 				fmt.Printf("stranded N=%-3d demand %4gx (%5d buyers): sold %3d  unsold %3d  stranded answers %5d  %s\n",
@@ -209,26 +230,6 @@ func (m *measure) write(ctx context.Context, file string, v map[string]any) erro
 	}
 	v["environment"] = env
 	return m.h.WriteResult(file, v)
-}
-
-func confirmed(s checker.State) int {
-	n := 0
-	for _, o := range s.Orders {
-		if o.Status == checker.Confirmed {
-			n++
-		}
-	}
-	return n
-}
-
-func lastOK(ops []history.Op) time.Duration {
-	var last int64
-	for _, op := range ops {
-		if op.Result == history.OK {
-			last = max(last, op.Done)
-		}
-	}
-	return time.Duration(last)
 }
 
 func verdictLine(v map[string]bench.Verdict) string {

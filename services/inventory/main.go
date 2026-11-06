@@ -167,6 +167,7 @@ func run() error {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /buy", srv.buy)
+	mux.HandleFunc("POST /gate", srv.gate)
 	// A transport-only control for benchmarks: same HTTP path, same JSON,
 	// no store. Its ceiling is the ceiling of the measuring apparatus.
 	mux.HandleFunc("POST /echo", func(w http.ResponseWriter, r *http.Request) {
@@ -343,6 +344,30 @@ func (s *server) buy(w http.ResponseWriter, r *http.Request) {
 		code, body = http.StatusServiceUnavailable, buyResponse{Status: "unknown", Error: "decision not logged"}
 	}
 	reply(w, code, body)
+}
+
+// gate tells the gateway whether a purchase is worth starting, so a crowd
+// past the last unit does not cost an order row and two bus messages per
+// buyer. It answers 409 only on a read that saw an empty shelf and a decision
+// logged for it. Everything else is 200: an error here must not turn a buyer
+// away, and the saga decides for itself.
+func (s *server) gate(w http.ResponseWriter, r *http.Request) {
+	var req buyRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.SKU == "" || req.IdempotencyKey == "" {
+		reply(w, http.StatusBadRequest, buyResponse{Status: "rejected", Error: "sku and idempotency_key are required"})
+		return
+	}
+	remaining, err := s.strategy.Available(r.Context(), req.SKU)
+	if err != nil || remaining > 0 {
+		reply(w, http.StatusOK, buyResponse{Status: "open"})
+		return
+	}
+	if err := s.decisions.soldOut(r.Context(), req.IdempotencyKey, req.SKU, &inventory.SoldOut{Remaining: remaining}); err != nil {
+		slog.Warn("gate decision not logged", "key", req.IdempotencyKey, "err", err)
+		reply(w, http.StatusOK, buyResponse{Status: "open"})
+		return
+	}
+	reply(w, http.StatusConflict, buyResponse{Status: "sold_out"})
 }
 
 func recordOrder(idempotencyKey string) inventory.RecordFunc {

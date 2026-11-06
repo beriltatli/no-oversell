@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var (
@@ -72,6 +73,20 @@ type Strategy interface {
 	// A strategy whose stock lives outside Postgres cannot join tx and must
 	// make its own release idempotent per key instead.
 	Release(ctx context.Context, tx pgx.Tx, sku string, bucket int, idempotencyKey string) error
+	// Available reads the SKU's units on the shelf, across every bucket,
+	// without a lock and without claiming anything. The answer can be stale
+	// by the time it is used, so it may turn a buyer away, never sell a unit.
+	Available(ctx context.Context, sku string) (int64, error)
+}
+
+// rowAvailable reads the single stock row without a lock.
+func rowAvailable(ctx context.Context, pool *pgxpool.Pool, sku string) (int64, error) {
+	var available int64
+	err := pool.QueryRow(ctx, `SELECT available FROM stock WHERE sku = $1`, sku).Scan(&available)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrUnknownSKU
+	}
+	return available, err
 }
 
 // releaseRow returns a unit to the single stock row. The increment is

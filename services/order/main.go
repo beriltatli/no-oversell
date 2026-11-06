@@ -121,6 +121,11 @@ func run() error {
 	})
 	mux.HandleFunc("GET /orders/{key}", func(w http.ResponseWriter, r *http.Request) {
 		wait, _ := time.ParseDuration(r.URL.Query().Get("wait"))
+		if wait <= 0 {
+			status, reason, err := orders.Status(r.Context(), r.PathValue("key"))
+			writeStatus(w, status, reason, err)
+			return
+		}
 		ctx, cancel := context.WithTimeout(r.Context(), wait)
 		defer cancel()
 		status, reason, err := orders.Wait(ctx, r.PathValue("key"))

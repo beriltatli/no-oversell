@@ -43,6 +43,9 @@ type rep struct {
 	// load on the database being measured.
 	Contention *bench.Contention `json:"contention,omitempty"`
 	Verdict    map[string]string `json:"verdict,omitempty"`
+	// Liveness is reported beside the verdict, never inside it.
+	Liveness map[string]bench.Verdict `json:"liveness,omitempty"`
+	Answers  *checker.Answers         `json:"answers,omitempty"`
 }
 
 type point struct {
@@ -297,7 +300,8 @@ func (s *sweep) rep(ctx context.Context, strategy string, cfg loadgen.Config, di
 		return rep{}, err
 	}
 	r := rep{Latency: bench.Measure(run.History, s.warmup, s.duration), Summary: run.Summary,
-		Counters: run.Counters, Pool: &run.Pool, ContainerCPU: cpu, Verdict: map[string]string{}}
+		Counters: run.Counters, Pool: &run.Pool, ContainerCPU: cpu, Verdict: map[string]string{},
+		Liveness: run.Liveness, Answers: run.Answers}
 	if s.contention {
 		r.Contention = &c
 	}

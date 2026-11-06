@@ -223,6 +223,9 @@ services:
     environment:
       ORDER_URL: http://${ORDER_ADDR:-order:8080}
       DEADLINE: ${GATEWAY_DEADLINE:-8s}
+      # 1 asks inventory whether the shelf is empty before starting a saga.
+      SOLD_OUT_GATE: ${SOLD_OUT_GATE:-}
+      INVENTORY_URL: http://inventory:8080
     ports:
       - "127.0.0.1:8090:8080"
     restart: on-failure

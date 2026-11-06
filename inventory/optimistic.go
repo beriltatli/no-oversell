@@ -25,6 +25,10 @@ func NewOptimistic(pool *pgxpool.Pool, counters *Counters) *Optimistic {
 
 func (o *Optimistic) Name() string { return "optimistic" }
 
+func (o *Optimistic) Available(ctx context.Context, sku string) (int64, error) {
+	return rowAvailable(ctx, o.pool, sku)
+}
+
 func (o *Optimistic) Claim(ctx context.Context, sku, idempotencyKey string, record RecordFunc) (Claim, error) {
 	return o.retry.do(ctx, o.counters, func(ctx context.Context) (Claim, error) {
 		return o.attempt(ctx, sku, record)
