@@ -185,15 +185,27 @@ func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64
 					Timeout: 5 * time.Second, MaxConns: 512,
 					KeyPrefix: fmt.Sprintf("stranded-%d-%g-%d-", n, d, i),
 				}
-				run, err := m.execute(ctx, "buckets", cfg, bench.Stock{SKU: sku, Initial: initial, PriceCents: price, Buckets: n},
-					nil, fmt.Sprintf("stranded/%d/%g/%d", n, d, i))
+				// No latency is read from these runs, so a busy host does not
+				// matter; a host asleep turns buyers into timeouts.
+				var r strandedRep
+				_, _, thrown, err := bench.Guard{AllowNoise: true}.Keep(ctx, func(int) (time.Duration, error) {
+					run, err := m.execute(ctx, "buckets", cfg, bench.Stock{SKU: sku, Initial: initial, PriceCents: price, Buckets: n},
+						nil, fmt.Sprintf("stranded/%d/%g/%d", n, d, i))
+					if err != nil {
+						return 0, err
+					}
+					r = strandedRep{
+						Summary: run.Summary, Sold: bench.ConfirmedOrders(run.State), Unsold: run.State.SKUs[0].Available,
+						Stranded: run.Counters.Stranded, Verdict: run.Verdict,
+						Liveness: run.Liveness, Answers: run.Answers,
+					}
+					return 0, nil
+				})
+				for attempt, why := range thrown {
+					fmt.Printf("stranded N=%-3d demand %gx rep %d attempt %d discarded: %s\n", n, d, i, attempt, why)
+				}
 				if err != nil {
 					return err
-				}
-				r := strandedRep{
-					Summary: run.Summary, Sold: bench.ConfirmedOrders(run.State), Unsold: run.State.SKUs[0].Available,
-					Stranded: run.Counters.Stranded, Verdict: run.Verdict,
-					Liveness: run.Liveness, Answers: run.Answers,
 				}
 				reps = append(reps, r)
 				fmt.Printf("stranded N=%-3d demand %4gx (%5d buyers): sold %3d  unsold %3d  stranded answers %5d  %s\n",

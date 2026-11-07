@@ -30,12 +30,25 @@ const (
 type Guard struct {
 	QuietWait  time.Duration
 	AllowNoise bool
+	// slept replaces Slept in tests.
+	slept func(start, end time.Time) time.Duration
 }
 
 // Attempt is the host as one kept attempt saw it.
 type Attempt struct {
 	Before HostNoise `json:"host_noise_before"`
 	During HostNoise `json:"host_noise_during"`
+	// Slept is how long the host was asleep while the attempt ran.
+	Slept time.Duration `json:"host_slept_ns"`
+}
+
+// Slept is how long the machine slept between start and end, both read by
+// time.Now. Send lag cannot show it: on macOS the monotonic clock stops during
+// sleep, so a laptop that slept for fifteen minutes in the middle of a run
+// reports no lag at all. The wall clock keeps going, and the difference is the
+// sleep.
+func Slept(start, end time.Time) time.Duration {
+	return end.Round(0).Sub(start.Round(0)) - end.Sub(start)
 }
 
 // Keep runs attempts until one can be trusted and returns its number. run
@@ -70,8 +83,16 @@ func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, e
 			return 0, a, discarded, err
 		}
 		a = Attempt{Before: before, During: cpuAfter.NoiseSince(cpuBefore, time.Since(started))}
+		slept := g.slept
+		if slept == nil {
+			slept = Slept
+		}
+		a.Slept = slept(started, time.Now())
 		var why string
 		switch {
+		case a.Slept > MaxSendLag:
+			paused++
+			why = fmt.Sprintf("host slept %v during the run", a.Slept.Round(time.Second))
 		case lag > MaxSendLag:
 			paused++
 			why = fmt.Sprintf("generator paused %v (host asleep or starved)", lag.Round(time.Millisecond))

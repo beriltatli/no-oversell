@@ -35,6 +35,8 @@ type Provenance struct {
 	InventoryImage string `json:"inventory_image_built"`
 	// Retry is the claim retry budget and backoff compiled in at Commit.
 	Retry RetryBudget `json:"retry"`
+	// Power is what the machine drew from when the file was written.
+	Power string `json:"power"`
 }
 
 type RetryBudget struct {
@@ -75,7 +77,15 @@ func (h *Harness) gatherProvenance() (Provenance, error) {
 		return p, err
 	}
 	p.InventoryImage, err = output(ctx, "docker", "image", "inspect", "-f", "{{.Created}}", image)
-	return p, err
+	if err != nil {
+		return p, err
+	}
+	batt, err := output(ctx, "pmset", "-g", "batt")
+	if err != nil {
+		return p, err
+	}
+	p.Power, _, _ = strings.Cut(batt, "\n")
+	return p, nil
 }
 
 // withProvenance puts p first in the JSON object v marshals to, keeping

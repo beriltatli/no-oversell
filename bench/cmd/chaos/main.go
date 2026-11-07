@@ -110,7 +110,18 @@ func run(strategies []string, only string, rate float64, count int, dir string, 
 				}
 				fmt.Printf("%-19s %-19s already run\n", strategy, sc.Name)
 			} else {
-				c = runCell(ctx, s, strategy, sc, stock, rate, count)
+				// A host asleep during a cell stops its clocks and cuts its
+				// connections, which is not one of the faults under test.
+				_, _, thrown, err := bench.Guard{AllowNoise: true}.Keep(ctx, func(int) (time.Duration, error) {
+					c = runCell(ctx, s, strategy, sc, stock, rate, count)
+					return 0, nil
+				})
+				for attempt, why := range thrown {
+					fmt.Printf("%-19s %-19s attempt %d discarded: %s\n", strategy, sc.Name, attempt, why)
+				}
+				if err != nil {
+					return err
+				}
 				if err := h.WriteResult(filepath.Join(dir, strategy, sc.Name+".json"), c); err != nil {
 					return err
 				}
