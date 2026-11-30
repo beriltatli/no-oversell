@@ -1,10 +1,8 @@
 {
   "provenance": {
-    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
-    "uncommitted": [
-      "bench/cmd/chaos/main.go"
-    ],
-    "written": "2026-11-03T12:46:35.155741+03:00",
+    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "uncommitted": null,
+    "written": "2026-11-07T19:47:05.152747+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -16,12 +14,13 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "naive"
     },
-    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
-    }
+    },
+    "power": "Now drawing from 'Battery Power'"
   },
   "strategy": "naive",
   "scenario": {
@@ -84,13 +83,39 @@
       "violations": 1
     }
   },
+  "liveness": {
+    "bounded-latency": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "every-request-answered": {
+      "status": "FAIL",
+      "violations": 1
+    },
+    "no-undersell": {
+      "status": "PASS",
+      "violations": 0
+    }
+  },
+  "answers": {
+    "total": 2000,
+    "sales": 1059,
+    "sold_out": 0,
+    "errors": 498,
+    "unknown": 443,
+    "no_reply": 0,
+    "p99_ns": 9917204666,
+    "sold_out_with_stock": 0,
+    "sold_out_unlogged": 0,
+    "unsold_with_demand": 0
+  },
   "ops": {
     "total": 2000,
-    "ok": 1121,
-    "fail": 432,
-    "unknown": 447,
+    "ok": 1059,
+    "fail": 498,
+    "unknown": 443,
     "unknown_happened": 0,
-    "unknown_not_happened": 447
+    "unknown_not_happened": 443
   },
   "restarts": {
     "gateway": 0,
@@ -99,7 +124,7 @@
     "payment": 0
   },
   "crashes": 0,
-  "lost_update_witnesses": 401,
+  "lost_update_witnesses": 344,
   "duplicates_absorbed": {},
   "violations": {
     "log-no-oversell": {
@@ -112,9 +137,9 @@
         "chaos-naive-network-000003",
         "chaos-naive-network-000004"
       ],
-      "detail": "the log confirms 1121 purchases of 500 units",
+      "detail": "the log confirms 1059 purchases of 500 units",
       "trace": [
-        "log chaos-naive-network-001320: [confirmed reserved]",
+        "log chaos-naive-network-001379: [confirmed reserved]",
         "store: order sku=flash-1 status=confirmed"
       ]
     },
@@ -122,35 +147,35 @@
       "kind": "oversell",
       "sku": "flash-1",
       "keys": [
-        "chaos-naive-network-001505",
-        "chaos-naive-network-001513",
-        "chaos-naive-network-001528",
-        "chaos-naive-network-001531",
-        "chaos-naive-network-001535"
+        "chaos-naive-network-001867",
+        "chaos-naive-network-001879",
+        "chaos-naive-network-001885",
+        "chaos-naive-network-001886",
+        "chaos-naive-network-001888"
       ],
-      "detail": "1121 confirmed orders for 500 units (621 oversold)",
+      "detail": "1059 confirmed orders for 500 units (559 oversold)",
       "trace": [
-        "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121",
-        "lost update: stock version 369 of bucket 0 installed by 12 orders: chaos-naive-network-001505, chaos-naive-network-001513, chaos-naive-network-001528, chaos-naive-network-001531 (+8 more)",
-        "  op chaos-naive-network-001505 buy sku=flash-1 invoke@15050.000ms -\u003e ok@22433.685ms",
-        "  order chaos-naive-network-001505 sku=flash-1 status=confirmed bucket=0 stock_version=369",
-        "  charge 253099 key=chaos-naive-network-001505 amount=4999",
-        "  op chaos-naive-network-001513 buy sku=flash-1 invoke@15130.000ms -\u003e ok@22284.096ms",
-        "  order chaos-naive-network-001513 sku=flash-1 status=confirmed bucket=0 stock_version=369",
-        "  charge 253077 key=chaos-naive-network-001513 amount=4999",
-        "lost update: stock version 321 of bucket 0 installed by 10 orders: chaos-naive-network-001290, chaos-naive-network-001292, chaos-naive-network-001296, chaos-naive-network-001298 (+6 more)",
-        "  op chaos-naive-network-001290 buy sku=flash-1 invoke@12900.000ms -\u003e ok@21171.508ms",
-        "  order chaos-naive-network-001290 sku=flash-1 status=confirmed bucket=0 stock_version=321",
-        "  charge 252867 key=chaos-naive-network-001290 amount=4999"
+        "sku flash-1: initial=500 available=163 reserved=0 confirmed=1059",
+        "lost update: stock version 415 of bucket 0 installed by 10 orders: chaos-naive-network-001867, chaos-naive-network-001879, chaos-naive-network-001885, chaos-naive-network-001886 (+6 more)",
+        "  op chaos-naive-network-001867 buy sku=flash-1 invoke@18670.000ms -\u003e ok@24177.435ms",
+        "  order chaos-naive-network-001867 sku=flash-1 status=confirmed bucket=0 stock_version=415",
+        "  charge 143965 key=chaos-naive-network-001867 amount=4999",
+        "  op chaos-naive-network-001879 buy sku=flash-1 invoke@18790.000ms -\u003e ok@24240.184ms",
+        "  order chaos-naive-network-001879 sku=flash-1 status=confirmed bucket=0 stock_version=415",
+        "  charge 143979 key=chaos-naive-network-001879 amount=4999",
+        "lost update: stock version 416 of bucket 0 installed by 10 orders: chaos-naive-network-001872, chaos-naive-network-001881, chaos-naive-network-001890, chaos-naive-network-001894 (+6 more)",
+        "  op chaos-naive-network-001872 buy sku=flash-1 invoke@18720.000ms -\u003e ok@24177.865ms",
+        "  order chaos-naive-network-001872 sku=flash-1 status=confirmed bucket=0 stock_version=416",
+        "  charge 143967 key=chaos-naive-network-001872 amount=4999"
       ]
     },
     "no-stuck-stock": {
       "kind": "units-created",
       "sku": "flash-1",
       "keys": null,
-      "detail": "725 more units accounted for than exist",
+      "detail": "722 more units accounted for than exist",
       "trace": [
-        "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121"
+        "sku flash-1: initial=500 available=163 reserved=0 confirmed=1059"
       ]
     }
   }

@@ -1,4 +1,27 @@
 {
+  "provenance": {
+    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "uncommitted": null,
+    "written": "2026-11-07T19:10:22.779085+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "buckets"
+    },
+    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    },
+    "power": "Now drawing from 'Battery Power'"
+  },
   "buckets": 64,
   "buyers": 1000,
   "buyers_per_unit": 2,
@@ -20,17 +43,17 @@
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 501650292,
+        "wall_ns": 500137625,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.3040245414628404,
-        "send_lag_p99_ns": 155959,
-        "send_lag_max_ns": 465959
+        "generator_cores": 0.32668607965657454,
+        "send_lag_p99_ns": 188667,
+        "send_lag_max_ns": 598084
       },
       "units_sold": 500,
       "units_unsold": 0,
-      "stranded_answers": 119,
+      "stranded_answers": 118,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -60,19 +83,45 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 7772625,
+        "sold_out_with_stock": 118,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       }
     },
     {
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500279000,
+        "wall_ns": 500300292,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.33141906815996675,
-        "send_lag_p99_ns": 172583,
-        "send_lag_max_ns": 434042
+        "generator_cores": 0.34344972958760533,
+        "send_lag_p99_ns": 21715917,
+        "send_lag_max_ns": 25063625
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -106,19 +155,45 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 120494959,
+        "sold_out_with_stock": 200,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       }
     },
     {
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500286000,
+        "wall_ns": 501221541,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.29593872305041513,
-        "send_lag_p99_ns": 169291,
-        "send_lag_max_ns": 197166
+        "generator_cores": 0.36726873237078206,
+        "send_lag_p99_ns": 191458,
+        "send_lag_max_ns": 797708
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -152,6 +227,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 31425750,
+        "sold_out_with_stock": 160,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       }
     }
   ],

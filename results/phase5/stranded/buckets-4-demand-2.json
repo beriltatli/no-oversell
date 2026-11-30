@@ -1,4 +1,27 @@
 {
+  "provenance": {
+    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "uncommitted": null,
+    "written": "2026-11-07T19:06:20.934353+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "buckets"
+    },
+    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    },
+    "power": "Now drawing from 'Battery Power'"
+  },
   "buckets": 4,
   "buyers": 1000,
   "buyers_per_unit": 2,
@@ -20,13 +43,85 @@
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500291958,
+        "wall_ns": 500149833,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.3505033354943515,
-        "send_lag_p99_ns": 818958,
-        "send_lag_max_ns": 5910583
+        "generator_cores": 0.3297431871780711,
+        "send_lag_p99_ns": 16077083,
+        "send_lag_max_ns": 19406333
+      },
+      "units_sold": 500,
+      "units_unsold": 0,
+      "stranded_answers": 53,
+      "verdict": {
+        "money-conservation": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-double-charge": {
+          "status": "SKIP",
+          "violations": 0
+        },
+        "no-false-failure": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-lost-order": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-oversell": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-stuck-stock": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "unknown-resolved": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 126457333,
+        "sold_out_with_stock": 53,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      }
+    },
+    {
+      "summary": {
+        "count": 1000,
+        "rate": 2000,
+        "wall_ns": 500124125,
+        "ok": 500,
+        "fail": 500,
+        "unknown": 0,
+        "generator_cores": 0.1786996378149124,
+        "send_lag_p99_ns": 267166,
+        "send_lag_max_ns": 3361791
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -60,23 +155,49 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 53777208,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       }
     },
     {
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500197792,
+        "wall_ns": 500069417,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.29209445210825724,
-        "send_lag_p99_ns": 158459,
-        "send_lag_max_ns": 196292
+        "generator_cores": 0.32267320198867516,
+        "send_lag_p99_ns": 11586375,
+        "send_lag_max_ns": 15727083
       },
       "units_sold": 500,
       "units_unsold": 0,
-      "stranded_answers": 3,
+      "stranded_answers": 23,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -106,52 +227,32 @@
           "status": "PASS",
           "violations": 0
         }
-      }
-    },
-    {
-      "summary": {
-        "count": 1000,
-        "rate": 2000,
-        "wall_ns": 500208584,
-        "ok": 500,
-        "fail": 500,
-        "unknown": 0,
-        "generator_cores": 0.3758272169115754,
-        "send_lag_p99_ns": 459417,
-        "send_lag_max_ns": 3665959
       },
-      "units_sold": 500,
-      "units_unsold": 0,
-      "stranded_answers": 0,
-      "verdict": {
-        "money-conservation": {
-          "status": "SKIP",
-          "violations": 0
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
         },
-        "no-double-charge": {
-          "status": "SKIP",
-          "violations": 0
-        },
-        "no-false-failure": {
+        "every-request-answered": {
           "status": "PASS",
           "violations": 0
         },
-        "no-lost-order": {
-          "status": "PASS",
-          "violations": 0
-        },
-        "no-oversell": {
-          "status": "PASS",
-          "violations": 0
-        },
-        "no-stuck-stock": {
-          "status": "PASS",
-          "violations": 0
-        },
-        "unknown-resolved": {
-          "status": "PASS",
-          "violations": 0
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
         }
+      },
+      "answers": {
+        "total": 1000,
+        "sales": 500,
+        "sold_out": 500,
+        "errors": 0,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 102492583,
+        "sold_out_with_stock": 23,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       }
     }
   ],

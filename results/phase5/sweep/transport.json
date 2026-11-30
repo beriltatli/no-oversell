@@ -1,4 +1,27 @@
 {
+  "provenance": {
+    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "uncommitted": null,
+    "written": "2026-11-07T18:21:55.036851+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "naive"
+    },
+    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    },
+    "power": "Now drawing from 'Battery Power'"
+  },
   "buckets": 8,
   "busy_host_rule": "a repetition is discarded and repeated if processes outside the experiment used more than 0.5 cores while it ran",
   "curve": {
@@ -7,22 +30,22 @@
       {
         "rate": 250,
         "goodput_per_s": 250,
-        "p50_ns": 1372292,
-        "p95_ns": 2350709,
-        "p99_ns": 5237959,
-        "max_ns": 18479834,
-        "p99_min_ns": 3711667,
-        "p99_max_ns": 7935625,
-        "generator_cores": 0.11286981694181984,
+        "p50_ns": 1291875,
+        "p95_ns": 2154750,
+        "p99_ns": 5218292,
+        "max_ns": 15019667,
+        "p99_min_ns": 4168916,
+        "p99_max_ns": 5825375,
+        "generator_cores": 0.09645566913492866,
         "host_noise": {
-          "cores": 0.4364154630296471,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.16078464439497112
+          "cores": 0.22731582290863406,
+          "top_process": "mdworker_shared",
+          "top_process_cores": 0.039533186650100395
         },
         "host_noise_during": {
-          "cores": 0.4177850740377267,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.1653732586024648
+          "cores": 0.2512473576800126,
+          "top_process": "Claude Helper (Renderer)",
+          "top_process_cores": 0.01529331743065003
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -37,27 +60,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1372292,
-              "p95_ns": 2205709,
-              "p99_ns": 3711667,
-              "max_ns": 12970584,
+              "p50_ns": 1291875,
+              "p95_ns": 2297417,
+              "p99_ns": 5825375,
+              "max_ns": 15019667,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7997783500,
+              "wall_ns": 7997642208,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.10445218978483226,
-              "send_lag_p99_ns": 508000,
-              "send_lag_max_ns": 1259417
+              "generator_cores": 0.09268306592392135,
+              "send_lag_p99_ns": 515208,
+              "send_lag_max_ns": 2192083
             },
             "host_noise_during": {
-              "cores": 0.4177850740377267,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.1653732586024648
+              "cores": 0.2512473576800126,
+              "top_process": "Claude Helper (Renderer)",
+              "top_process_cores": 0.01529331743065003
             }
           },
           {
@@ -70,27 +93,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1629792,
-              "p95_ns": 2350709,
-              "p99_ns": 5237959,
-              "max_ns": 18968667,
+              "p50_ns": 1342250,
+              "p95_ns": 1962041,
+              "p99_ns": 4168916,
+              "max_ns": 9249250,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7996920917,
+              "wall_ns": 7997592958,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.11286981694181984,
-              "send_lag_p99_ns": 523500,
-              "send_lag_max_ns": 1535709
+              "generator_cores": 0.09408218247058228,
+              "send_lag_p99_ns": 497250,
+              "send_lag_max_ns": 1075208
             },
             "host_noise_during": {
-              "cores": 0.3778249998822602,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.1714408234477991
+              "cores": 0.181825736090027,
+              "top_process": "NotificationCenter",
+              "top_process_cores": 0.014239364891676064
             }
           },
           {
@@ -103,60 +126,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1317334,
-              "p95_ns": 2544292,
-              "p99_ns": 7935625,
-              "max_ns": 18479834,
+              "p50_ns": 1286792,
+              "p95_ns": 2154750,
+              "p99_ns": 5218292,
+              "max_ns": 16870125,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7997010167,
+              "wall_ns": 7996855000,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.10410240610114257,
-              "send_lag_p99_ns": 529334,
-              "send_lag_max_ns": 3445334
+              "generator_cores": 0.09645566913492866,
+              "send_lag_p99_ns": 513792,
+              "send_lag_max_ns": 1870875
             },
             "host_noise_during": {
-              "cores": 0.39311297824767505,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.17205498770950897
+              "cores": 0.1728806082159688,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.015318534914907698
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.72 cores, mostly replayd (0.28 cores)",
-            "dir": "sweep/transport/250/2"
-          },
-          {
-            "reason": "host busy during the run: 0.89 cores, mostly coreaudiod (0.21 cores)",
-            "dir": "sweep/transport/250/2-retry1"
           }
         ]
       },
       {
         "rate": 500,
         "goodput_per_s": 500,
-        "p50_ns": 974209,
-        "p95_ns": 1827500,
-        "p99_ns": 3915333,
-        "max_ns": 12421625,
-        "p99_min_ns": 3121375,
-        "p99_max_ns": 6916334,
-        "generator_cores": 0.19121780309856343,
+        "p50_ns": 805333,
+        "p95_ns": 1603958,
+        "p99_ns": 5289958,
+        "max_ns": 11168958,
+        "p99_min_ns": 5114875,
+        "p99_max_ns": 6398750,
+        "generator_cores": 0.1675804748516261,
         "host_noise": {
-          "cores": 0.430095141027752,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.2363881692949386
+          "cores": 0.4597867366417713,
+          "top_process": "Claude Helper (Renderer)",
+          "top_process_cores": 0.30101146046259003
         },
         "host_noise_during": {
-          "cores": 0.4584439272817437,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15317676246929765
+          "cores": 0.2015025392085656,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.0251878173873817
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -171,27 +184,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 939292,
-              "p95_ns": 2274667,
-              "p99_ns": 6916334,
-              "max_ns": 17316917,
+              "p50_ns": 805333,
+              "p95_ns": 1979333,
+              "p99_ns": 6398750,
+              "max_ns": 20423083,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7999306834,
+              "wall_ns": 7998714333,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.1691631572686339,
-              "send_lag_p99_ns": 817542,
-              "send_lag_max_ns": 9744584
+              "generator_cores": 0.15698522884102603,
+              "send_lag_p99_ns": 342375,
+              "send_lag_max_ns": 4456625
             },
             "host_noise_during": {
-              "cores": 0.4584439272817437,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.15317676246929765
+              "cores": 0.2015025392085656,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.0251878173873817
             }
           },
           {
@@ -204,27 +217,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1067833,
-              "p95_ns": 1827500,
-              "p99_ns": 3915333,
-              "max_ns": 11370833,
+              "p50_ns": 755083,
+              "p95_ns": 1581750,
+              "p99_ns": 5114875,
+              "max_ns": 11168958,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7999223792,
+              "wall_ns": 7998769958,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.19121780309856343,
-              "send_lag_p99_ns": 293500,
-              "send_lag_max_ns": 749083
+              "generator_cores": 0.15793228291764305,
+              "send_lag_p99_ns": 298916,
+              "send_lag_max_ns": 1666958
             },
             "host_noise_during": {
-              "cores": 0.38358096731052127,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.16781667313705645
+              "cores": 0.1814967226655185,
+              "top_process": "bluetoothd",
+              "top_process_cores": 0.01312024511339681
             }
           },
           {
@@ -237,56 +250,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 974209,
-              "p95_ns": 1771500,
-              "p99_ns": 3121375,
-              "max_ns": 12421625,
+              "p50_ns": 840708,
+              "p95_ns": 1603958,
+              "p99_ns": 5289958,
+              "max_ns": 9517166,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7998794292,
+              "wall_ns": 7998700333,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.1832244894040838,
-              "send_lag_p99_ns": 290417,
-              "send_lag_max_ns": 2316042
+              "generator_cores": 0.1675804748516261,
+              "send_lag_p99_ns": 309291,
+              "send_lag_max_ns": 1842875
             },
             "host_noise_during": {
-              "cores": 0.35548200847494876,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.16465577682260443
+              "cores": 0.19238741108391116,
+              "top_process": "airportd",
+              "top_process_cores": 0.016396654381691265
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.60 cores, mostly com.apple.WebKit.WebContent (0.16 cores)",
-            "dir": "sweep/transport/500/1"
           }
         ]
       },
       {
         "rate": 1000,
         "goodput_per_s": 1000,
-        "p50_ns": 560250,
-        "p95_ns": 1168167,
-        "p99_ns": 2512375,
-        "max_ns": 13774875,
-        "p99_min_ns": 2103250,
-        "p99_max_ns": 4862292,
-        "generator_cores": 0.28228206197862105,
+        "p50_ns": 627000,
+        "p95_ns": 1173541,
+        "p99_ns": 4828334,
+        "max_ns": 14211500,
+        "p99_min_ns": 3334917,
+        "p99_max_ns": 5314166,
+        "generator_cores": 0.24517650314861966,
         "host_noise": {
-          "cores": 0.43990393826899227,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15757753000861097
+          "cores": 0.3357679214558987,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.07900421658078728
         },
         "host_noise_during": {
-          "cores": 0.48267411077986416,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15689632484250918
+          "cores": 0.21314737048243582,
+          "top_process": "claude",
+          "top_process_cores": 0.05574623530481399
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -301,27 +308,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 538041,
-              "p95_ns": 767875,
-              "p99_ns": 2512375,
-              "max_ns": 14503083,
+              "p50_ns": 613833,
+              "p95_ns": 1173541,
+              "p99_ns": 5314166,
+              "max_ns": 13860541,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999523541,
+              "wall_ns": 7999763000,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.28228206197862105,
-              "send_lag_p99_ns": 172083,
-              "send_lag_max_ns": 4314958
+              "generator_cores": 0.2264653340355208,
+              "send_lag_p99_ns": 239416,
+              "send_lag_max_ns": 8495375
             },
             "host_noise_during": {
-              "cores": 0.29224726583190286,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.14612363307952259
+              "cores": 0.21314737048243582,
+              "top_process": "claude",
+              "top_process_cores": 0.05574623530481399
             }
           },
           {
@@ -334,27 +341,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 560250,
-              "p95_ns": 1321583,
-              "p99_ns": 4862292,
-              "max_ns": 13774875,
+              "p50_ns": 627000,
+              "p95_ns": 1412167,
+              "p99_ns": 4828334,
+              "max_ns": 16851542,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999563208,
+              "wall_ns": 7999536209,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.2687159216206046,
-              "send_lag_p99_ns": 282083,
-              "send_lag_max_ns": 8530458
+              "generator_cores": 0.24475781455894652,
+              "send_lag_p99_ns": 210292,
+              "send_lag_max_ns": 8222084
             },
             "host_noise_during": {
-              "cores": 0.48267411077986416,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.15689632484250918
+              "cores": 0.20075424495800176,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.04255117148566343
             }
           },
           {
@@ -367,60 +374,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 665000,
-              "p95_ns": 1168167,
-              "p99_ns": 2103250,
-              "max_ns": 6661084,
+              "p50_ns": 696417,
+              "p95_ns": 1158959,
+              "p99_ns": 3334917,
+              "max_ns": 14211500,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999756167,
+              "wall_ns": 7999616500,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.26456731378022763,
-              "send_lag_p99_ns": 268584,
-              "send_lag_max_ns": 3014625
+              "generator_cores": 0.24517650314861966,
+              "send_lag_p99_ns": 190375,
+              "send_lag_max_ns": 3507292
             },
             "host_noise_during": {
-              "cores": 0.25432786666089907,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.11738209240535688
+              "cores": 0.15271588220494955,
+              "top_process": "Docker Desktop Helper (Renderer)",
+              "top_process_cores": 0.015271588220494956
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.53 cores, mostly com.apple.WebKit.WebContent (0.14 cores)",
-            "dir": "sweep/transport/1000/2"
-          },
-          {
-            "reason": "host busy during the run: 0.98 cores, mostly com.apple.WebKit.WebContent (0.12 cores)",
-            "dir": "sweep/transport/1000/2-retry1"
           }
         ]
       },
       {
         "rate": 2000,
         "goodput_per_s": 2000,
-        "p50_ns": 419875,
-        "p95_ns": 1248583,
-        "p99_ns": 4634500,
-        "max_ns": 16106500,
-        "p99_min_ns": 3434083,
-        "p99_max_ns": 7183542,
-        "generator_cores": 0.4207018800370402,
+        "p50_ns": 312583,
+        "p95_ns": 453583,
+        "p99_ns": 1626333,
+        "max_ns": 8717458,
+        "p99_min_ns": 1323250,
+        "p99_max_ns": 1736250,
+        "generator_cores": 0.164775989511879,
         "host_noise": {
-          "cores": 0.41731124221594745,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.14129435760067519
+          "cores": 0.20413264626143365,
+          "top_process": "NotificationCenter",
+          "top_process_cores": 0.04280200647417158
         },
         "host_noise_during": {
-          "cores": 0.46215160948492057,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.12013777204880549
+          "cores": 0.22913750962101057,
+          "top_process": "Brave Browser Helper (Renderer)",
+          "top_process_cores": 0.11129536170992392
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -435,27 +432,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 396125,
-              "p95_ns": 1955959,
-              "p99_ns": 7183542,
-              "max_ns": 16106500,
+              "p50_ns": 315541,
+              "p95_ns": 453583,
+              "p99_ns": 1626333,
+              "max_ns": 8717458,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 7999948709,
+              "wall_ns": 8000119625,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.3385920458405779,
-              "send_lag_p99_ns": 437667,
-              "send_lag_max_ns": 10239625
+              "generator_cores": 0.15892912351294997,
+              "send_lag_p99_ns": 130708,
+              "send_lag_max_ns": 11884875
             },
             "host_noise_during": {
-              "cores": 0.46215160948492057,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.12013777204880549
+              "cores": 0.22913750962101057,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.11129536170992392
             }
           },
           {
@@ -468,27 +465,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 419875,
-              "p95_ns": 1248583,
-              "p99_ns": 3434083,
-              "max_ns": 11866250,
+              "p50_ns": 304667,
+              "p95_ns": 399084,
+              "p99_ns": 1323250,
+              "max_ns": 6489459,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 8000169625,
+              "wall_ns": 7999807459,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.3577616643347109,
-              "send_lag_p99_ns": 198791,
-              "send_lag_max_ns": 10300166
+              "generator_cores": 0.16321467818966917,
+              "send_lag_p99_ns": 99000,
+              "send_lag_max_ns": 459459
             },
             "host_noise_during": {
-              "cores": 0.28651096096024053,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.1193795670215473
+              "cores": 0.11027228306467603,
+              "top_process": "Docker Desktop Helper (Renderer)",
+              "top_process_cores": 0.012009852720184793
             }
           },
           {
@@ -501,56 +498,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 440458,
-              "p95_ns": 1238792,
-              "p99_ns": 4634500,
-              "max_ns": 19528083,
+              "p50_ns": 312583,
+              "p95_ns": 825333,
+              "p99_ns": 1736250,
+              "max_ns": 10113583,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 8006717250,
+              "wall_ns": 7999812375,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.4207018800370402,
-              "send_lag_p99_ns": 184500,
-              "send_lag_max_ns": 7007875
+              "generator_cores": 0.164775989511879,
+              "send_lag_p99_ns": 114750,
+              "send_lag_max_ns": 824500
             },
             "host_noise_during": {
-              "cores": 0.3045667029030735,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.12681247051351285
+              "cores": 0.15405313751613453,
+              "top_process": "Claude",
+              "top_process_cores": 0.015296056370774658
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.83 cores, mostly Microsoft Teams WebView Helper (Renderer) (0.49 cores)",
-            "dir": "sweep/transport/2000/0"
           }
         ]
       },
       {
         "rate": 3000,
         "goodput_per_s": 3000,
-        "p50_ns": 417166,
-        "p95_ns": 1492417,
-        "p99_ns": 6824917,
-        "max_ns": 34899416,
-        "p99_min_ns": 5170376,
-        "p99_max_ns": 12320792,
-        "generator_cores": 0.4285102682826841,
+        "p50_ns": 224876,
+        "p95_ns": 817834,
+        "p99_ns": 2402501,
+        "max_ns": 13091417,
+        "p99_min_ns": 2029375,
+        "p99_max_ns": 20928334,
+        "generator_cores": 0.18542153506004966,
         "host_noise": {
-          "cores": 0.4296147732058284,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.150857095819713
+          "cores": 0.4633481872432358,
+          "top_process": "mlhostd",
+          "top_process_cores": 0.0755816190348932
         },
         "host_noise_during": {
-          "cores": 0.33299650023770333,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.11027806176703171
+          "cores": 0.47633310039260923,
+          "top_process": "PerfPowerServices",
+          "top_process_cores": 0.14639595287295776
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -565,27 +556,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 417166,
-              "p95_ns": 1492417,
-              "p99_ns": 6824917,
-              "max_ns": 33842000,
+              "p50_ns": 224376,
+              "p95_ns": 817834,
+              "p99_ns": 2402501,
+              "max_ns": 13091417,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 8000125583,
+              "wall_ns": 7999923750,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.42222999688628754,
-              "send_lag_p99_ns": 174250,
-              "send_lag_max_ns": 5983708
+              "generator_cores": 0.1806504718248096,
+              "send_lag_p99_ns": 90667,
+              "send_lag_max_ns": 1134167
             },
             "host_noise_during": {
-              "cores": 0.33299650023770333,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.11027806176703171
+              "cores": 0.47633310039260923,
+              "top_process": "PerfPowerServices",
+              "top_process_cores": 0.14639595287295776
             }
           },
           {
@@ -598,27 +589,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 428834,
-              "p95_ns": 1455334,
-              "p99_ns": 5170376,
-              "max_ns": 35060292,
+              "p50_ns": 224876,
+              "p95_ns": 671042,
+              "p99_ns": 2029375,
+              "max_ns": 8684292,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 8000060334,
+              "wall_ns": 7999879542,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.4285102682826841,
-              "send_lag_p99_ns": 201375,
-              "send_lag_max_ns": 12379293
+              "generator_cores": 0.18129235476430877,
+              "send_lag_p99_ns": 91668,
+              "send_lag_max_ns": 643250
             },
             "host_noise_during": {
-              "cores": 0.30558717108593364,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.11378245731923066
+              "cores": 0.17254282992909944,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.037129469731578345
             }
           },
           {
@@ -631,50 +622,56 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 397833,
-              "p95_ns": 2184542,
-              "p99_ns": 12320792,
-              "max_ns": 34899416,
+              "p50_ns": 225251,
+              "p95_ns": 862834,
+              "p99_ns": 20928334,
+              "max_ns": 77259793,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 7999997625,
+              "wall_ns": 7999890625,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.40600774553354946,
-              "send_lag_p99_ns": 162250,
-              "send_lag_max_ns": 6389834
+              "generator_cores": 0.18542153506004966,
+              "send_lag_p99_ns": 99126,
+              "send_lag_max_ns": 2671500
             },
             "host_noise_during": {
-              "cores": 0.31976082302316955,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.10947743439740883
+              "cores": 0.3640342768013018,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.10354268339732509
             }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.57 cores, mostly WindowServer (0.08 cores)",
+            "dir": "sweep/transport/3000/2"
           }
         ]
       },
       {
         "rate": 4000,
         "goodput_per_s": 4000,
-        "p50_ns": 390417,
-        "p95_ns": 1313500,
-        "p99_ns": 3907750,
-        "max_ns": 12341875,
-        "p99_min_ns": 3676916,
-        "p99_max_ns": 5066542,
-        "generator_cores": 0.42122785639995136,
+        "p50_ns": 214459,
+        "p95_ns": 750959,
+        "p99_ns": 2530583,
+        "max_ns": 9504833,
+        "p99_min_ns": 2277667,
+        "p99_max_ns": 2960166,
+        "generator_cores": 0.2392944842196698,
         "host_noise": {
-          "cores": 0.46028539085650827,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15123662864033371
+          "cores": 0.45709318532899734,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.11509540654341002
         },
         "host_noise_during": {
-          "cores": 0.49699470140173424,
-          "top_process": "Microsoft Teams WebView Helper (Renderer)",
-          "top_process_cores": 0.14693756389268667
+          "cores": 0.3045332493318681,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.09027235605194656
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -689,27 +686,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 383000,
-              "p95_ns": 1175416,
-              "p99_ns": 3676916,
-              "max_ns": 10410583,
+              "p50_ns": 214459,
+              "p95_ns": 750959,
+              "p99_ns": 2277667,
+              "max_ns": 12019625,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 8000118083,
+              "wall_ns": 7999962917,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.41115905613814674,
-              "send_lag_p99_ns": 110083,
-              "send_lag_max_ns": 452791
+              "generator_cores": 0.2392944842196698,
+              "send_lag_p99_ns": 84792,
+              "send_lag_max_ns": 2554084
             },
             "host_noise_during": {
-              "cores": 0.19808496701828626,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.08875938398290528
+              "cores": 0.3014978168279128,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.0957826999654679
             }
           },
           {
@@ -722,27 +719,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 391042,
-              "p95_ns": 1313500,
-              "p99_ns": 3907750,
-              "max_ns": 12341875,
+              "p50_ns": 214875,
+              "p95_ns": 940083,
+              "p99_ns": 2960166,
+              "max_ns": 9504833,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 8000644750,
+              "wall_ns": 7999975708,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.40959873890163667,
-              "send_lag_p99_ns": 111750,
-              "send_lag_max_ns": 1082417
+              "generator_cores": 0.23535683966104362,
+              "send_lag_p99_ns": 84708,
+              "send_lag_max_ns": 770833
             },
             "host_noise_during": {
-              "cores": 0.21842414403180033,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.08974853447333796
+              "cores": 0.3045332493318681,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.09027235605194656
             }
           },
           {
@@ -755,27 +752,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 390417,
-              "p95_ns": 1528583,
-              "p99_ns": 5066542,
-              "max_ns": 13339583,
+              "p50_ns": 212958,
+              "p95_ns": 728583,
+              "p99_ns": 2530583,
+              "max_ns": 7684708,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 8000147542,
+              "wall_ns": 8002404208,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.42122785639995136,
-              "send_lag_p99_ns": 10371917,
-              "send_lag_max_ns": 35121583
+              "generator_cores": 0.2379366188596806,
+              "send_lag_p99_ns": 86250,
+              "send_lag_max_ns": 4853541
             },
             "host_noise_during": {
-              "cores": 0.49699470140173424,
-              "top_process": "Microsoft Teams WebView Helper (Renderer)",
-              "top_process_cores": 0.14693756389268667
+              "cores": 0.21026169024841498,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.04248811355149936
             }
           }
         ]
@@ -783,22 +780,22 @@
       {
         "rate": 6000,
         "goodput_per_s": 6000,
-        "p50_ns": 483209,
-        "p95_ns": 1851543,
-        "p99_ns": 7863042,
-        "max_ns": 28049625,
-        "p99_min_ns": 7681917,
-        "p99_max_ns": 16996125,
-        "generator_cores": 0.6232324683421476,
+        "p50_ns": 224500,
+        "p95_ns": 818209,
+        "p99_ns": 1807376,
+        "max_ns": 7742500,
+        "p99_min_ns": 1723459,
+        "p99_max_ns": 2071875,
+        "generator_cores": 0.3220036016322203,
         "host_noise": {
-          "cores": 0.43262664222578306,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15731877887201287
+          "cores": 0.32859124521942573,
+          "top_process": "NotificationCenter",
+          "top_process_cores": 0.03943094950519299
         },
         "host_noise_during": {
-          "cores": 0.31881347400096527,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.10986139978754164
+          "cores": 0.1918331470981736,
+          "top_process": "Brave Browser Helper (Renderer)",
+          "top_process_cores": 0.07478241320942884
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -813,27 +810,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 480041,
-              "p95_ns": 1672625,
-              "p99_ns": 7681917,
-              "max_ns": 28049625,
+              "p50_ns": 225417,
+              "p95_ns": 818209,
+              "p99_ns": 1807376,
+              "max_ns": 7742500,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000133583,
+              "wall_ns": 8000053375,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.6232324683421476,
-              "send_lag_p99_ns": 1823916,
-              "send_lag_max_ns": 57224959
+              "generator_cores": 0.3220036016322203,
+              "send_lag_p99_ns": 81126,
+              "send_lag_max_ns": 2422375
             },
             "host_noise_during": {
-              "cores": 0.31881347400096527,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.10986139978754164
+              "cores": 0.1918331470981736,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.07478241320942884
             }
           },
           {
@@ -846,27 +843,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 488500,
-              "p95_ns": 2744083,
-              "p99_ns": 16996125,
-              "max_ns": 49252333,
+              "p50_ns": 224500,
+              "p95_ns": 792375,
+              "p99_ns": 2071875,
+              "max_ns": 10082625,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000238625,
+              "wall_ns": 8000017125,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.6044699697941823,
-              "send_lag_p99_ns": 118708,
-              "send_lag_max_ns": 1434334
+              "generator_cores": 0.3090669634035315,
+              "send_lag_p99_ns": 74208,
+              "send_lag_max_ns": 3782500
             },
             "host_noise_during": {
-              "cores": 0.2605383688242184,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.10766048298521422
+              "cores": 0.17316250194335028,
+              "top_process": "PerfPowerServices",
+              "top_process_cores": 0.05227547212039668
             }
           },
           {
@@ -879,50 +876,60 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 483209,
-              "p95_ns": 1851543,
-              "p99_ns": 7863042,
-              "max_ns": 23071209,
+              "p50_ns": 223917,
+              "p95_ns": 825542,
+              "p99_ns": 1723459,
+              "max_ns": 7732333,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000884959,
+              "wall_ns": 8000474916,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.6147741187638291,
-              "send_lag_p99_ns": 113459,
-              "send_lag_max_ns": 1174459
+              "generator_cores": 0.309452754491956,
+              "send_lag_p99_ns": 75625,
+              "send_lag_max_ns": 721125
             },
             "host_noise_during": {
-              "cores": 0.2761563463893474,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.10745383140533417
+              "cores": 0.16646481598229562,
+              "top_process": "searchpartyd",
+              "top_process_cores": 0.01958409599791712
             }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.89 cores, mostly WindowServer (0.25 cores)",
+            "dir": "sweep/transport/6000/0"
+          },
+          {
+            "reason": "host busy during the run: 0.59 cores, mostly Claude Helper (Renderer) (0.17 cores)",
+            "dir": "sweep/transport/6000/0-retry1"
           }
         ]
       },
       {
         "rate": 8000,
         "goodput_per_s": 8000,
-        "p50_ns": 569875,
-        "p95_ns": 2565375,
-        "p99_ns": 7926208,
-        "max_ns": 25598958,
-        "p99_min_ns": 7837542,
-        "p99_max_ns": 11735458,
-        "generator_cores": 0.7675053419842494,
+        "p50_ns": 222708,
+        "p95_ns": 1063917,
+        "p99_ns": 2147708,
+        "max_ns": 9987083,
+        "p99_min_ns": 1856625,
+        "p99_max_ns": 2360416,
+        "generator_cores": 0.47160587401654874,
         "host_noise": {
-          "cores": 0.43291977277200894,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15414567620171324
+          "cores": 0.3122072458330761,
+          "top_process": "mdworker_shared",
+          "top_process_cores": 0.029577528552607212
         },
         "host_noise_during": {
-          "cores": 0.2732517722177421,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.12001646475447221
+          "cores": 0.10224629825231568,
+          "top_process": "claude",
+          "top_process_cores": 0.009789539183956251
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -937,27 +944,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 569875,
-              "p95_ns": 2261291,
-              "p99_ns": 7926208,
-              "max_ns": 24413833,
+              "p50_ns": 227166,
+              "p95_ns": 1104583,
+              "p99_ns": 2360416,
+              "max_ns": 9987083,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8000322166,
+              "wall_ns": 8000091833,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7675053419842494,
-              "send_lag_p99_ns": 108791,
-              "send_lag_max_ns": 3506791
+              "generator_cores": 0.4674206344201099,
+              "send_lag_p99_ns": 75708,
+              "send_lag_max_ns": 613625
             },
             "host_noise_during": {
-              "cores": 0.2525080040021985,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.11555451034598718
+              "cores": 0.09344757426056657,
+              "top_process": "Docker Desktop Helper (Renderer)",
+              "top_process_cores": 0.013039196408451144
             }
           },
           {
@@ -970,27 +977,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 576250,
-              "p95_ns": 2747000,
-              "p99_ns": 11735458,
-              "max_ns": 38070542,
+              "p50_ns": 219208,
+              "p95_ns": 1063917,
+              "p99_ns": 2147708,
+              "max_ns": 13308917,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8000518708,
+              "wall_ns": 8000615792,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7623200723099917,
-              "send_lag_p99_ns": 105417,
-              "send_lag_max_ns": 3755208
+              "generator_cores": 0.4702821754998231,
+              "send_lag_p99_ns": 74750,
+              "send_lag_max_ns": 648167
             },
             "host_noise_during": {
-              "cores": 0.26904575418333787,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.11362091606403091
+              "cores": 0.10224629825231568,
+              "top_process": "claude",
+              "top_process_cores": 0.009789539183956251
             }
           },
           {
@@ -1003,27 +1010,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 564833,
-              "p95_ns": 2565375,
-              "p99_ns": 7837542,
-              "max_ns": 25598958,
+              "p50_ns": 222708,
+              "p95_ns": 1046333,
+              "p99_ns": 1856625,
+              "max_ns": 6622083,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8001097500,
+              "wall_ns": 8000103917,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7624771476663045,
-              "send_lag_p99_ns": 110583,
-              "send_lag_max_ns": 2540917
+              "generator_cores": 0.47160587401654874,
+              "send_lag_p99_ns": 77333,
+              "send_lag_max_ns": 585042
             },
             "host_noise_during": {
-              "cores": 0.2732517722177421,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.12001646475447221
+              "cores": 0.09884324886354022,
+              "top_process": "Docker Desktop Helper (Renderer)",
+              "top_process_cores": 0.013034274466792943
             }
           }
         ]
@@ -1031,22 +1038,22 @@
       {
         "rate": 12000,
         "goodput_per_s": 12000,
-        "p50_ns": 791209,
-        "p95_ns": 6646542,
-        "p99_ns": 23718084,
-        "max_ns": 45610083,
-        "p99_min_ns": 13802251,
-        "p99_max_ns": 36778709,
-        "generator_cores": 1.136301862771419,
+        "p50_ns": 423917,
+        "p95_ns": 1317834,
+        "p99_ns": 3900500,
+        "max_ns": 17077626,
+        "p99_min_ns": 3583959,
+        "p99_max_ns": 4806709,
+        "generator_cores": 0.7217269526674568,
         "host_noise": {
-          "cores": 0.37762006282861665,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.147764372282707
+          "cores": 0.18076781622946606,
+          "top_process": "claude",
+          "top_process_cores": 0.023006812974659313
         },
         "host_noise_during": {
-          "cores": 0.46402908447629654,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.14269687113723367
+          "cores": 0.15642721427014722,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.032364251161345815
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -1061,27 +1068,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 791209,
-              "p95_ns": 6646542,
-              "p99_ns": 23718084,
-              "max_ns": 45610083,
+              "p50_ns": 423917,
+              "p95_ns": 1295917,
+              "p99_ns": 3583959,
+              "max_ns": 32210292,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000384667,
+              "wall_ns": 8000607708,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.136301862771419,
-              "send_lag_p99_ns": 169875,
-              "send_lag_max_ns": 4580001
+              "generator_cores": 0.7150436827792032,
+              "send_lag_p99_ns": 114042,
+              "send_lag_max_ns": 19454626
             },
             "host_noise_during": {
-              "cores": 0.2841378125247587,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.1383442532373941
+              "cores": 0.15642721427014722,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.032364251161345815
             }
           },
           {
@@ -1094,27 +1101,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 874792,
-              "p95_ns": 13716793,
-              "p99_ns": 36778709,
-              "max_ns": 58352126,
+              "p50_ns": 419251,
+              "p95_ns": 1317834,
+              "p99_ns": 4806709,
+              "max_ns": 17077626,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000363584,
+              "wall_ns": 8000133000,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.129214554456929,
-              "send_lag_p99_ns": 236751,
-              "send_lag_max_ns": 9470334
+              "generator_cores": 0.7216573774461,
+              "send_lag_p99_ns": 87584,
+              "send_lag_max_ns": 4202501
             },
             "host_noise_during": {
-              "cores": 0.46402908447629654,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.14269687113723367
+              "cores": 0.1123376672279561,
+              "top_process": "claude",
+              "top_process_cores": 0.03348526612855371
             }
           },
           {
@@ -1127,27 +1134,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 765542,
-              "p95_ns": 4803584,
-              "p99_ns": 13802251,
-              "max_ns": 44549917,
+              "p50_ns": 426041,
+              "p95_ns": 1381041,
+              "p99_ns": 3900500,
+              "max_ns": 11397625,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000586542,
+              "wall_ns": 8000155708,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.136174573236683,
-              "send_lag_p99_ns": 152667,
-              "send_lag_max_ns": 4037917
+              "generator_cores": 0.7217269526674568,
+              "send_lag_p99_ns": 85084,
+              "send_lag_max_ns": 2994459
             },
             "host_noise_during": {
-              "cores": 0.29627210429353584,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.14067596318973635
+              "cores": 0.10168500080348944,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.010817553265458928
             }
           }
         ]
@@ -1155,22 +1162,22 @@
       {
         "rate": 16000,
         "goodput_per_s": 16000,
-        "p50_ns": 1094833,
-        "p95_ns": 19054333,
-        "p99_ns": 39366375,
-        "max_ns": 71156083,
-        "p99_min_ns": 20581167,
-        "p99_max_ns": 63532334,
-        "generator_cores": 1.290488963209743,
+        "p50_ns": 516083,
+        "p95_ns": 1782000,
+        "p99_ns": 7306375,
+        "max_ns": 23339000,
+        "p99_min_ns": 5484917,
+        "p99_max_ns": 7750666,
+        "generator_cores": 0.9761571246479418,
         "host_noise": {
-          "cores": 0.34427526184285373,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.13443129304747176
+          "cores": 0.1904613429355404,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.019702897545055907
         },
         "host_noise_during": {
-          "cores": 0.4306807160678378,
-          "top_process": "com.apple.WebKit.WebContent",
-          "top_process_cores": 0.15546523390318873
+          "cores": 0.21373135740802995,
+          "top_process": "WeatherWidget",
+          "top_process_cores": 0.03651691529934491
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -1185,27 +1192,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1096209,
-              "p95_ns": 23254750,
-              "p99_ns": 63532334,
-              "max_ns": 91889500,
+              "p50_ns": 516083,
+              "p95_ns": 1782000,
+              "p99_ns": 7750666,
+              "max_ns": 25747458,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8000616959,
+              "wall_ns": 8000272500,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.284180589153487,
-              "send_lag_p99_ns": 2643667,
-              "send_lag_max_ns": 38900209
+              "generator_cores": 0.9761571246479418,
+              "send_lag_p99_ns": 87333,
+              "send_lag_max_ns": 1199541
             },
             "host_noise_during": {
-              "cores": 0.3744325971658577,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.1415921586317928
+              "cores": 0.15984736317747925,
+              "top_process": "Brave Browser Helper (Renderer)",
+              "top_process_cores": 0.023601624109159097
             }
           },
           {
@@ -1218,27 +1225,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1094833,
-              "p95_ns": 19054333,
-              "p99_ns": 39366375,
-              "max_ns": 71156083,
+              "p50_ns": 503834,
+              "p95_ns": 1597709,
+              "p99_ns": 5484917,
+              "max_ns": 21878584,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8000499542,
+              "wall_ns": 8001039750,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.288082943558776,
-              "send_lag_p99_ns": 489250,
-              "send_lag_max_ns": 6996167
+              "generator_cores": 0.9701417868846358,
+              "send_lag_p99_ns": 87625,
+              "send_lag_max_ns": 2825625
             },
             "host_noise_during": {
-              "cores": 0.2793458587099,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.13967292946076276
+              "cores": 0.08273158786878207,
+              "top_process": "bluetoothd",
+              "top_process_cores": 0.009669925854792708
             }
           },
           {
@@ -1251,27 +1258,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1008083,
-              "p95_ns": 10451792,
-              "p99_ns": 20581167,
-              "max_ns": 39466667,
+              "p50_ns": 520417,
+              "p95_ns": 1874167,
+              "p99_ns": 7306375,
+              "max_ns": 23339000,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8016891500,
+              "wall_ns": 8000270209,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 1.290488963209743,
-              "send_lag_p99_ns": 681708,
-              "send_lag_max_ns": 6591083
+              "generator_cores": 0.972216162305375,
+              "send_lag_p99_ns": 90334,
+              "send_lag_max_ns": 2487417
             },
             "host_noise_during": {
-              "cores": 0.4306807160678378,
-              "top_process": "com.apple.WebKit.WebContent",
-              "top_process_cores": 0.15546523390318873
+              "cores": 0.21373135740802995,
+              "top_process": "WeatherWidget",
+              "top_process_cores": 0.03651691529934491
             }
           }
         ]

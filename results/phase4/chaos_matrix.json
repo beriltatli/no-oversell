@@ -1,10 +1,8 @@
 {
   "provenance": {
-    "commit": "3b02152844f92aa7bd492f6afc17206d8e2bc335",
-    "uncommitted": [
-      "bench/cmd/chaos/main.go"
-    ],
-    "written": "2026-11-03T18:05:12.847346+03:00",
+    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "uncommitted": null,
+    "written": "2026-11-07T20:13:19.532035+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -16,12 +14,13 @@
       "RESERVATION_TTL": "300ms",
       "STRATEGY": "buckets"
     },
-    "inventory_image_built": "2026-11-03T09:42:32.86754601Z",
+    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
-    }
+    },
+    "power": "Now drawing from 'Battery Power'"
   },
   "baseline": {
     "payment_decline_rate": 0.05,
@@ -90,10 +89,36 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 502,
+        "sold_out": 1472,
+        "errors": 26,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1243039500,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 595,
-        "fail": 1405,
+        "ok": 502,
+        "fail": 1498,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -105,7 +130,7 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 32,
+      "lost_update_witnesses": 3,
       "duplicates_absorbed": {},
       "violations": {
         "log-no-oversell": {
@@ -113,14 +138,14 @@
           "sku": "flash-1",
           "keys": [
             "chaos-naive-none-000000",
-            "chaos-naive-none-000001",
             "chaos-naive-none-000002",
             "chaos-naive-none-000003",
+            "chaos-naive-none-000004",
             "chaos-naive-none-000005"
           ],
-          "detail": "the log confirms 595 purchases of 500 units",
+          "detail": "the log confirms 502 purchases of 500 units",
           "trace": [
-            "log chaos-naive-none-000540: [confirmed reserved]",
+            "log chaos-naive-none-000526: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -128,35 +153,34 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-none-000517",
-            "chaos-naive-none-000520",
-            "chaos-naive-none-000522",
-            "chaos-naive-none-000523",
-            "chaos-naive-none-000527"
+            "chaos-naive-none-000000",
+            "chaos-naive-none-000002",
+            "chaos-naive-none-000014",
+            "chaos-naive-none-000015"
           ],
-          "detail": "595 confirmed orders for 500 units (95 oversold)",
+          "detail": "502 confirmed orders for 500 units (2 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=595",
-            "lost update: stock version 495 of bucket 0 installed by 11 orders: chaos-naive-none-000517, chaos-naive-none-000520, chaos-naive-none-000522, chaos-naive-none-000523 (+7 more)",
-            "  op chaos-naive-none-000517 buy sku=flash-1 invoke@5170.000ms -\u003e ok@5769.674ms",
-            "  order chaos-naive-none-000517 sku=flash-1 status=confirmed bucket=0 stock_version=495",
-            "  charge 249152 key=chaos-naive-none-000517 amount=4999",
-            "  op chaos-naive-none-000520 buy sku=flash-1 invoke@5200.000ms -\u003e ok@5771.577ms",
-            "  order chaos-naive-none-000520 sku=flash-1 status=confirmed bucket=0 stock_version=495",
-            "  charge 249165 key=chaos-naive-none-000520 amount=4999",
-            "lost update: stock version 496 of bucket 0 installed by 8 orders: chaos-naive-none-000518, chaos-naive-none-000521, chaos-naive-none-000525, chaos-naive-none-000526 (+4 more)",
-            "  op chaos-naive-none-000518 buy sku=flash-1 invoke@5180.000ms -\u003e ok@5768.970ms",
-            "  order chaos-naive-none-000518 sku=flash-1 status=confirmed bucket=0 stock_version=496",
-            "  charge 249150 key=chaos-naive-none-000518 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=502",
+            "lost update: stock version 2 of bucket 0 installed by 2 orders: chaos-naive-none-000000, chaos-naive-none-000002",
+            "  op chaos-naive-none-000000 buy sku=flash-1 invoke@0.000ms -\u003e ok@159.240ms",
+            "  order chaos-naive-none-000000 sku=flash-1 status=confirmed bucket=0 stock_version=2",
+            "  charge 139367 key=chaos-naive-none-000000 amount=4999",
+            "  op chaos-naive-none-000002 buy sku=flash-1 invoke@20.000ms -\u003e ok@159.647ms",
+            "  order chaos-naive-none-000002 sku=flash-1 status=confirmed bucket=0 stock_version=2",
+            "  charge 139374 key=chaos-naive-none-000002 amount=4999",
+            "lost update: stock version 14 of bucket 0 installed by 2 orders: chaos-naive-none-000014, chaos-naive-none-000015",
+            "  op chaos-naive-none-000014 buy sku=flash-1 invoke@140.000ms -\u003e ok@191.409ms",
+            "  order chaos-naive-none-000014 sku=flash-1 status=confirmed bucket=0 stock_version=14",
+            "  charge 139378 key=chaos-naive-none-000014 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "95 more units accounted for than exist",
+          "detail": "2 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=595"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=502"
           ]
         }
       }
@@ -222,13 +246,39 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 617,
+        "sold_out": 1223,
+        "errors": 143,
+        "unknown": 17,
+        "no_reply": 0,
+        "p99_ns": 1404725958,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 620,
-        "fail": 1364,
-        "unknown": 16,
+        "ok": 617,
+        "fail": 1366,
+        "unknown": 17,
         "unknown_happened": 0,
-        "unknown_not_happened": 16
+        "unknown_not_happened": 17
       },
       "restarts": {
         "gateway": 0,
@@ -237,7 +287,7 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 29,
+      "lost_update_witnesses": 30,
       "duplicates_absorbed": {},
       "violations": {
         "log-no-oversell": {
@@ -250,9 +300,9 @@
             "chaos-naive-kill-000003",
             "chaos-naive-kill-000004"
           ],
-          "detail": "the log confirms 620 purchases of 500 units",
+          "detail": "the log confirms 617 purchases of 500 units",
           "trace": [
-            "log chaos-naive-kill-000544: [confirmed reserved]",
+            "log chaos-naive-kill-000524: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -260,35 +310,35 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-kill-000423",
-            "chaos-naive-kill-000437",
-            "chaos-naive-kill-000438",
-            "chaos-naive-kill-000444",
-            "chaos-naive-kill-000449"
+            "chaos-naive-kill-000409",
+            "chaos-naive-kill-000410",
+            "chaos-naive-kill-000411",
+            "chaos-naive-kill-000413",
+            "chaos-naive-kill-000420"
           ],
-          "detail": "620 confirmed orders for 500 units (120 oversold)",
+          "detail": "617 confirmed orders for 500 units (117 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=620",
-            "lost update: stock version 438 of bucket 0 installed by 8 orders: chaos-naive-kill-000423, chaos-naive-kill-000437, chaos-naive-kill-000438, chaos-naive-kill-000444 (+4 more)",
-            "  op chaos-naive-kill-000423 buy sku=flash-1 invoke@4230.000ms -\u003e ok@5500.572ms",
-            "  order chaos-naive-kill-000423 sku=flash-1 status=confirmed bucket=0 stock_version=438",
-            "  charge 249665 key=chaos-naive-kill-000423 amount=4999",
-            "  op chaos-naive-kill-000437 buy sku=flash-1 invoke@4370.000ms -\u003e ok@5502.376ms",
-            "  order chaos-naive-kill-000437 sku=flash-1 status=confirmed bucket=0 stock_version=438",
-            "  charge 249683 key=chaos-naive-kill-000437 amount=4999",
-            "lost update: stock version 439 of bucket 0 installed by 8 orders: chaos-naive-kill-000429, chaos-naive-kill-000439, chaos-naive-kill-000445, chaos-naive-kill-000456 (+4 more)",
-            "  op chaos-naive-kill-000429 buy sku=flash-1 invoke@4290.000ms -\u003e ok@5500.907ms",
-            "  order chaos-naive-kill-000429 sku=flash-1 status=confirmed bucket=0 stock_version=439",
-            "  charge 249667 key=chaos-naive-kill-000429 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=617",
+            "lost update: stock version 420 of bucket 0 installed by 8 orders: chaos-naive-kill-000409, chaos-naive-kill-000410, chaos-naive-kill-000411, chaos-naive-kill-000413 (+4 more)",
+            "  op chaos-naive-kill-000409 buy sku=flash-1 invoke@4090.000ms -\u003e ok@5468.554ms",
+            "  order chaos-naive-kill-000409 sku=flash-1 status=confirmed bucket=0 stock_version=420",
+            "  charge 140275 key=chaos-naive-kill-000409 amount=4999",
+            "  op chaos-naive-kill-000410 buy sku=flash-1 invoke@4100.000ms -\u003e ok@5465.110ms",
+            "  order chaos-naive-kill-000410 sku=flash-1 status=confirmed bucket=0 stock_version=420",
+            "  charge 140265 key=chaos-naive-kill-000410 amount=4999",
+            "lost update: stock version 422 of bucket 0 installed by 8 orders: chaos-naive-kill-000417, chaos-naive-kill-000427, chaos-naive-kill-000430, chaos-naive-kill-000436 (+4 more)",
+            "  op chaos-naive-kill-000417 buy sku=flash-1 invoke@4170.000ms -\u003e ok@5468.696ms",
+            "  order chaos-naive-kill-000417 sku=flash-1 status=confirmed bucket=0 stock_version=422",
+            "  charge 140274 key=chaos-naive-kill-000417 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "120 more units accounted for than exist",
+          "detail": "117 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=620"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=617"
           ]
         }
       }
@@ -356,25 +406,51 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 606,
+        "sold_out": 1348,
+        "errors": 44,
+        "unknown": 2,
+        "no_reply": 0,
+        "p99_ns": 3405544792,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 710,
-        "fail": 601,
-        "unknown": 689,
+        "ok": 606,
+        "fail": 1392,
+        "unknown": 2,
         "unknown_happened": 0,
-        "unknown_not_happened": 689
+        "unknown_not_happened": 2
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 2,
-        "order": 9,
+        "inventory": 1,
+        "order": 6,
         "payment": 0
       },
-      "crashes": 11,
-      "lost_update_witnesses": 64,
+      "crashes": 7,
+      "lost_update_witnesses": 35,
       "duplicates_absorbed": {
-        "inventory": 9,
-        "order": 320
+        "inventory": 2,
+        "order": 4
       },
       "violations": {
         "log-no-oversell": {
@@ -382,14 +458,14 @@
           "sku": "flash-1",
           "keys": [
             "chaos-naive-crash-after-commit-000000",
-            "chaos-naive-crash-after-commit-000001",
             "chaos-naive-crash-after-commit-000002",
             "chaos-naive-crash-after-commit-000003",
+            "chaos-naive-crash-after-commit-000004",
             "chaos-naive-crash-after-commit-000005"
           ],
-          "detail": "the log confirms 710 purchases of 500 units",
+          "detail": "the log confirms 606 purchases of 500 units",
           "trace": [
-            "log chaos-naive-crash-after-commit-000564: [confirmed reserved]",
+            "log chaos-naive-crash-after-commit-000534: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -397,35 +473,35 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-crash-after-commit-000636",
-            "chaos-naive-crash-after-commit-000669",
-            "chaos-naive-crash-after-commit-000678",
-            "chaos-naive-crash-after-commit-000690",
-            "chaos-naive-crash-after-commit-000704"
+            "chaos-naive-crash-after-commit-000485",
+            "chaos-naive-crash-after-commit-000490",
+            "chaos-naive-crash-after-commit-000505",
+            "chaos-naive-crash-after-commit-000520",
+            "chaos-naive-crash-after-commit-000528"
           ],
-          "detail": "710 confirmed orders for 500 units (210 oversold)",
+          "detail": "606 confirmed orders for 500 units (106 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=710",
-            "lost update: stock version 561 of bucket 0 installed by 9 orders: chaos-naive-crash-after-commit-000636, chaos-naive-crash-after-commit-000669, chaos-naive-crash-after-commit-000678, chaos-naive-crash-after-commit-000690 (+5 more)",
-            "  op chaos-naive-crash-after-commit-000636 buy sku=flash-1 invoke@6360.000ms -\u003e ok@7768.203ms",
-            "  order chaos-naive-crash-after-commit-000636 sku=flash-1 status=confirmed bucket=0 stock_version=561",
-            "  charge 250570 key=chaos-naive-crash-after-commit-000636 amount=4999",
-            "  op chaos-naive-crash-after-commit-000669 buy sku=flash-1 invoke@6690.000ms -\u003e ok@7708.355ms",
-            "  order chaos-naive-crash-after-commit-000669 sku=flash-1 status=confirmed bucket=0 stock_version=561",
-            "  charge 250546 key=chaos-naive-crash-after-commit-000669 amount=4999",
-            "lost update: stock version 546 of bucket 0 installed by 8 orders: chaos-naive-crash-after-commit-000656, chaos-naive-crash-after-commit-000671, chaos-naive-crash-after-commit-000682, chaos-naive-crash-after-commit-000702 (+4 more)",
-            "  op chaos-naive-crash-after-commit-000656 buy sku=flash-1 invoke@6560.000ms -\u003e ok@7689.754ms",
-            "  order chaos-naive-crash-after-commit-000656 sku=flash-1 status=confirmed bucket=0 stock_version=546",
-            "  charge 250509 key=chaos-naive-crash-after-commit-000656 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=606",
+            "lost update: stock version 471 of bucket 0 installed by 9 orders: chaos-naive-crash-after-commit-000485, chaos-naive-crash-after-commit-000490, chaos-naive-crash-after-commit-000505, chaos-naive-crash-after-commit-000520 (+5 more)",
+            "  op chaos-naive-crash-after-commit-000485 buy sku=flash-1 invoke@4850.000ms -\u003e ok@5731.847ms",
+            "  order chaos-naive-crash-after-commit-000485 sku=flash-1 status=confirmed bucket=0 stock_version=471",
+            "  charge 140975 key=chaos-naive-crash-after-commit-000485 amount=4999",
+            "  op chaos-naive-crash-after-commit-000490 buy sku=flash-1 invoke@4900.000ms -\u003e ok@5731.745ms",
+            "  order chaos-naive-crash-after-commit-000490 sku=flash-1 status=confirmed bucket=0 stock_version=471",
+            "  charge 140970 key=chaos-naive-crash-after-commit-000490 amount=4999",
+            "lost update: stock version 314 of bucket 0 installed by 7 orders: chaos-naive-crash-after-commit-000317, chaos-naive-crash-after-commit-000318, chaos-naive-crash-after-commit-000319, chaos-naive-crash-after-commit-000321 (+3 more)",
+            "  op chaos-naive-crash-after-commit-000317 buy sku=flash-1 invoke@3170.000ms -\u003e ok@3470.858ms",
+            "  order chaos-naive-crash-after-commit-000317 sku=flash-1 status=confirmed bucket=0 stock_version=314",
+            "  charge 140791 key=chaos-naive-crash-after-commit-000317 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "210 more units accounted for than exist",
+          "detail": "106 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=710"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=606"
           ]
         }
       }
@@ -491,13 +567,39 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 502,
+        "sold_out": 470,
+        "errors": 22,
+        "unknown": 1006,
+        "no_reply": 0,
+        "p99_ns": 10004274584,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 3,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 503,
-        "fail": 242,
-        "unknown": 1255,
-        "unknown_happened": 0,
-        "unknown_not_happened": 1255
+        "ok": 502,
+        "fail": 492,
+        "unknown": 1006,
+        "unknown_happened": 44,
+        "unknown_not_happened": 962
       },
       "restarts": {
         "gateway": 0,
@@ -506,7 +608,7 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 3,
+      "lost_update_witnesses": 19,
       "duplicates_absorbed": {},
       "violations": {
         "log-no-oversell": {
@@ -516,12 +618,12 @@
             "chaos-naive-broker-restart-000000",
             "chaos-naive-broker-restart-000001",
             "chaos-naive-broker-restart-000002",
-            "chaos-naive-broker-restart-000004",
-            "chaos-naive-broker-restart-000005"
+            "chaos-naive-broker-restart-000003",
+            "chaos-naive-broker-restart-000004"
           ],
-          "detail": "the log confirms 503 purchases of 500 units",
+          "detail": "the log confirms 546 purchases of 500 units",
           "trace": [
-            "log chaos-naive-broker-restart-000530: [confirmed reserved]",
+            "log chaos-naive-broker-restart-000524: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -529,34 +631,35 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-broker-restart-000005",
-            "chaos-naive-broker-restart-000006",
-            "chaos-naive-broker-restart-000010",
-            "chaos-naive-broker-restart-000011"
+            "chaos-naive-broker-restart-000000",
+            "chaos-naive-broker-restart-000001",
+            "chaos-naive-broker-restart-000002",
+            "chaos-naive-broker-restart-000003",
+            "chaos-naive-broker-restart-000004"
           ],
-          "detail": "503 confirmed orders for 500 units (3 oversold)",
+          "detail": "546 confirmed orders for 500 units (46 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=503",
-            "lost update: stock version 5 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000005, chaos-naive-broker-restart-000006",
-            "  op chaos-naive-broker-restart-000005 buy sku=flash-1 invoke@50.000ms -\u003e ok@162.290ms",
-            "  order chaos-naive-broker-restart-000005 sku=flash-1 status=confirmed bucket=0 stock_version=5",
-            "  charge 250633 key=chaos-naive-broker-restart-000005 amount=4999",
-            "  op chaos-naive-broker-restart-000006 buy sku=flash-1 invoke@60.000ms -\u003e ok@165.959ms",
-            "  order chaos-naive-broker-restart-000006 sku=flash-1 status=confirmed bucket=0 stock_version=5",
-            "  charge 250634 key=chaos-naive-broker-restart-000006 amount=4999",
-            "lost update: stock version 8 of bucket 0 installed by 2 orders: chaos-naive-broker-restart-000010, chaos-naive-broker-restart-000011",
-            "  op chaos-naive-broker-restart-000010 buy sku=flash-1 invoke@100.000ms -\u003e ok@182.576ms",
-            "  order chaos-naive-broker-restart-000010 sku=flash-1 status=confirmed bucket=0 stock_version=8",
-            "  charge 250640 key=chaos-naive-broker-restart-000010 amount=4999"
+            "sku flash-1: initial=500 available=1 reserved=0 confirmed=546",
+            "lost update: stock version 1 of bucket 0 installed by 5 orders: chaos-naive-broker-restart-000000, chaos-naive-broker-restart-000001, chaos-naive-broker-restart-000002, chaos-naive-broker-restart-000003 (+1 more)",
+            "  op chaos-naive-broker-restart-000000 buy sku=flash-1 invoke@0.000ms -\u003e ok@178.536ms",
+            "  order chaos-naive-broker-restart-000000 sku=flash-1 status=confirmed bucket=0 stock_version=1",
+            "  charge 141107 key=chaos-naive-broker-restart-000000 amount=4999",
+            "  op chaos-naive-broker-restart-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@175.218ms",
+            "  order chaos-naive-broker-restart-000001 sku=flash-1 status=confirmed bucket=0 stock_version=1",
+            "  charge 141106 key=chaos-naive-broker-restart-000001 amount=4999",
+            "lost update: stock version 561 of bucket 0 installed by 3 orders: chaos-naive-broker-restart-000694, chaos-naive-broker-restart-000723, chaos-naive-broker-restart-000733",
+            "  op chaos-naive-broker-restart-000694 buy sku=flash-1 invoke@6940.000ms -\u003e unknown@14944.467ms (504 Gateway Timeout)",
+            "  order chaos-naive-broker-restart-000694 sku=flash-1 status=confirmed bucket=0 stock_version=561",
+            "  charge 141625 key=chaos-naive-broker-restart-000694 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "3 more units accounted for than exist",
+          "detail": "47 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=503"
+            "sku flash-1: initial=500 available=1 reserved=0 confirmed=546"
           ]
         }
       }
@@ -623,10 +726,36 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 515,
+        "sold_out": 1457,
+        "errors": 28,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1236963292,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 501,
-        "fail": 1499,
+        "ok": 515,
+        "fail": 1485,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -638,10 +767,10 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 1,
+      "lost_update_witnesses": 9,
       "duplicates_absorbed": {
-        "inventory": 2531,
-        "order": 2531
+        "inventory": 2543,
+        "order": 2546
       },
       "violations": {
         "log-no-oversell": {
@@ -654,9 +783,9 @@
             "chaos-naive-duplicates-000003",
             "chaos-naive-duplicates-000004"
           ],
-          "detail": "the log confirms 501 purchases of 500 units",
+          "detail": "the log confirms 515 purchases of 500 units",
           "trace": [
-            "log chaos-naive-duplicates-000589: [confirmed reserved]",
+            "log chaos-naive-duplicates-000527: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -664,28 +793,35 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-duplicates-000006",
-            "chaos-naive-duplicates-000007"
+            "chaos-naive-duplicates-000098",
+            "chaos-naive-duplicates-000099",
+            "chaos-naive-duplicates-000100",
+            "chaos-naive-duplicates-000103",
+            "chaos-naive-duplicates-000105"
           ],
-          "detail": "501 confirmed orders for 500 units (1 oversold)",
+          "detail": "515 confirmed orders for 500 units (15 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501",
-            "lost update: stock version 7 of bucket 0 installed by 2 orders: chaos-naive-duplicates-000006, chaos-naive-duplicates-000007",
-            "  op chaos-naive-duplicates-000006 buy sku=flash-1 invoke@60.000ms -\u003e ok@158.397ms",
-            "  order chaos-naive-duplicates-000006 sku=flash-1 status=confirmed bucket=0 stock_version=7",
-            "  charge 251145 key=chaos-naive-duplicates-000006 amount=4999",
-            "  op chaos-naive-duplicates-000007 buy sku=flash-1 invoke@70.000ms -\u003e ok@157.904ms",
-            "  order chaos-naive-duplicates-000007 sku=flash-1 status=confirmed bucket=0 stock_version=7",
-            "  charge 251143 key=chaos-naive-duplicates-000007 amount=4999"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=515",
+            "lost update: stock version 102 of bucket 0 installed by 5 orders: chaos-naive-duplicates-000098, chaos-naive-duplicates-000099, chaos-naive-duplicates-000100, chaos-naive-duplicates-000103 (+1 more)",
+            "  op chaos-naive-duplicates-000098 buy sku=flash-1 invoke@980.000ms -\u003e ok@1170.570ms",
+            "  order chaos-naive-duplicates-000098 sku=flash-1 status=confirmed bucket=0 stock_version=102",
+            "  charge 141757 key=chaos-naive-duplicates-000098 amount=4999",
+            "  op chaos-naive-duplicates-000099 buy sku=flash-1 invoke@990.000ms -\u003e ok@1170.488ms",
+            "  order chaos-naive-duplicates-000099 sku=flash-1 status=confirmed bucket=0 stock_version=102",
+            "  charge 141760 key=chaos-naive-duplicates-000099 amount=4999",
+            "lost update: stock version 2 of bucket 0 installed by 3 orders: chaos-naive-duplicates-000001, chaos-naive-duplicates-000003, chaos-naive-duplicates-000004",
+            "  op chaos-naive-duplicates-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@151.664ms",
+            "  order chaos-naive-duplicates-000001 sku=flash-1 status=confirmed bucket=0 stock_version=2",
+            "  charge 141669 key=chaos-naive-duplicates-000001 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "1 more units accounted for than exist",
+          "detail": "15 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=0 reserved=0 confirmed=501"
+            "sku flash-1: initial=500 available=0 reserved=0 confirmed=515"
           ]
         }
       }
@@ -752,13 +888,39 @@
           "violations": 1
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 1059,
+        "sold_out": 0,
+        "errors": 498,
+        "unknown": 443,
+        "no_reply": 0,
+        "p99_ns": 9917204666,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 1121,
-        "fail": 432,
-        "unknown": 447,
+        "ok": 1059,
+        "fail": 498,
+        "unknown": 443,
         "unknown_happened": 0,
-        "unknown_not_happened": 447
+        "unknown_not_happened": 443
       },
       "restarts": {
         "gateway": 0,
@@ -767,7 +929,7 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 401,
+      "lost_update_witnesses": 344,
       "duplicates_absorbed": {},
       "violations": {
         "log-no-oversell": {
@@ -780,9 +942,9 @@
             "chaos-naive-network-000003",
             "chaos-naive-network-000004"
           ],
-          "detail": "the log confirms 1121 purchases of 500 units",
+          "detail": "the log confirms 1059 purchases of 500 units",
           "trace": [
-            "log chaos-naive-network-001320: [confirmed reserved]",
+            "log chaos-naive-network-001379: [confirmed reserved]",
             "store: order sku=flash-1 status=confirmed"
           ]
         },
@@ -790,35 +952,35 @@
           "kind": "oversell",
           "sku": "flash-1",
           "keys": [
-            "chaos-naive-network-001505",
-            "chaos-naive-network-001513",
-            "chaos-naive-network-001528",
-            "chaos-naive-network-001531",
-            "chaos-naive-network-001535"
+            "chaos-naive-network-001867",
+            "chaos-naive-network-001879",
+            "chaos-naive-network-001885",
+            "chaos-naive-network-001886",
+            "chaos-naive-network-001888"
           ],
-          "detail": "1121 confirmed orders for 500 units (621 oversold)",
+          "detail": "1059 confirmed orders for 500 units (559 oversold)",
           "trace": [
-            "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121",
-            "lost update: stock version 369 of bucket 0 installed by 12 orders: chaos-naive-network-001505, chaos-naive-network-001513, chaos-naive-network-001528, chaos-naive-network-001531 (+8 more)",
-            "  op chaos-naive-network-001505 buy sku=flash-1 invoke@15050.000ms -\u003e ok@22433.685ms",
-            "  order chaos-naive-network-001505 sku=flash-1 status=confirmed bucket=0 stock_version=369",
-            "  charge 253099 key=chaos-naive-network-001505 amount=4999",
-            "  op chaos-naive-network-001513 buy sku=flash-1 invoke@15130.000ms -\u003e ok@22284.096ms",
-            "  order chaos-naive-network-001513 sku=flash-1 status=confirmed bucket=0 stock_version=369",
-            "  charge 253077 key=chaos-naive-network-001513 amount=4999",
-            "lost update: stock version 321 of bucket 0 installed by 10 orders: chaos-naive-network-001290, chaos-naive-network-001292, chaos-naive-network-001296, chaos-naive-network-001298 (+6 more)",
-            "  op chaos-naive-network-001290 buy sku=flash-1 invoke@12900.000ms -\u003e ok@21171.508ms",
-            "  order chaos-naive-network-001290 sku=flash-1 status=confirmed bucket=0 stock_version=321",
-            "  charge 252867 key=chaos-naive-network-001290 amount=4999"
+            "sku flash-1: initial=500 available=163 reserved=0 confirmed=1059",
+            "lost update: stock version 415 of bucket 0 installed by 10 orders: chaos-naive-network-001867, chaos-naive-network-001879, chaos-naive-network-001885, chaos-naive-network-001886 (+6 more)",
+            "  op chaos-naive-network-001867 buy sku=flash-1 invoke@18670.000ms -\u003e ok@24177.435ms",
+            "  order chaos-naive-network-001867 sku=flash-1 status=confirmed bucket=0 stock_version=415",
+            "  charge 143965 key=chaos-naive-network-001867 amount=4999",
+            "  op chaos-naive-network-001879 buy sku=flash-1 invoke@18790.000ms -\u003e ok@24240.184ms",
+            "  order chaos-naive-network-001879 sku=flash-1 status=confirmed bucket=0 stock_version=415",
+            "  charge 143979 key=chaos-naive-network-001879 amount=4999",
+            "lost update: stock version 416 of bucket 0 installed by 10 orders: chaos-naive-network-001872, chaos-naive-network-001881, chaos-naive-network-001890, chaos-naive-network-001894 (+6 more)",
+            "  op chaos-naive-network-001872 buy sku=flash-1 invoke@18720.000ms -\u003e ok@24177.865ms",
+            "  order chaos-naive-network-001872 sku=flash-1 status=confirmed bucket=0 stock_version=416",
+            "  charge 143967 key=chaos-naive-network-001872 amount=4999"
           ]
         },
         "no-stuck-stock": {
           "kind": "units-created",
           "sku": "flash-1",
           "keys": null,
-          "detail": "725 more units accounted for than exist",
+          "detail": "722 more units accounted for than exist",
           "trace": [
-            "sku flash-1: initial=500 available=104 reserved=0 confirmed=1121"
+            "sku flash-1: initial=500 available=163 reserved=0 confirmed=1059"
           ]
         }
       }
@@ -884,13 +1046,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 302,
+        "sold_out": 366,
+        "errors": 1258,
+        "unknown": 74,
+        "no_reply": 0,
+        "p99_ns": 8003390875,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 198
+      },
       "ops": {
         "total": 2000,
-        "ok": 263,
-        "fail": 1671,
-        "unknown": 66,
+        "ok": 302,
+        "fail": 1624,
+        "unknown": 74,
         "unknown_happened": 0,
-        "unknown_not_happened": 66
+        "unknown_not_happened": 74
       },
       "restarts": {
         "gateway": 0,
@@ -899,16 +1087,16 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 49,
+      "lost_update_witnesses": 12,
       "duplicates_absorbed": {},
       "violations": {
         "no-stuck-stock": {
           "kind": "units-missing",
           "sku": "flash-1",
           "keys": null,
-          "detail": "110 units are neither available, reserved nor sold",
+          "detail": "114 units are neither available, reserved nor sold",
           "trace": [
-            "sku flash-1: initial=500 available=127 reserved=0 confirmed=263"
+            "sku flash-1: initial=500 available=84 reserved=0 confirmed=302"
           ]
         }
       }
@@ -975,10 +1163,36 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 15,
+        "sold_out": 0,
+        "errors": 1985,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2545930208,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 485
+      },
       "ops": {
         "total": 2000,
-        "ok": 20,
-        "fail": 1980,
+        "ok": 15,
+        "fail": 1985,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -990,16 +1204,16 @@
         "payment": 0
       },
       "crashes": 0,
-      "lost_update_witnesses": 13,
+      "lost_update_witnesses": 4,
       "duplicates_absorbed": {},
       "violations": {
         "no-stuck-stock": {
           "kind": "units-missing",
           "sku": "flash-1",
           "keys": null,
-          "detail": "406 units are neither available, reserved nor sold",
+          "detail": "437 units are neither available, reserved nor sold",
           "trace": [
-            "sku flash-1: initial=500 available=74 reserved=0 confirmed=20"
+            "sku flash-1: initial=500 available=48 reserved=0 confirmed=15"
           ]
         }
       }
@@ -1064,6 +1278,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1471,
+        "errors": 29,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1247423584,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -1144,13 +1384,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1333,
+        "errors": 147,
+        "unknown": 20,
+        "no_reply": 0,
+        "p99_ns": 1501755959,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1474,
-        "unknown": 26,
+        "fail": 1480,
+        "unknown": 20,
         "unknown_happened": 0,
-        "unknown_not_happened": 26
+        "unknown_not_happened": 20
       },
       "restarts": {
         "gateway": 0,
@@ -1160,7 +1426,9 @@
       },
       "crashes": 0,
       "lost_update_witnesses": 0,
-      "duplicates_absorbed": {}
+      "duplicates_absorbed": {
+        "order": 1
+      }
     },
     {
       "strategy": "naive-serializable",
@@ -1225,24 +1493,51 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1041,
+        "errors": 40,
+        "unknown": 419,
+        "no_reply": 0,
+        "p99_ns": 8008768083,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1500,
-        "unknown": 0,
+        "fail": 1081,
+        "unknown": 419,
         "unknown_happened": 0,
-        "unknown_not_happened": 0
+        "unknown_not_happened": 419
       },
       "restarts": {
         "gateway": 0,
         "inventory": 2,
-        "order": 5,
+        "order": 7,
         "payment": 0
       },
-      "crashes": 7,
+      "crashes": 9,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "order": 7
+        "inventory": 2,
+        "order": 21
       }
     },
     {
@@ -1306,13 +1601,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 727,
+        "errors": 25,
+        "unknown": 748,
+        "no_reply": 0,
+        "p99_ns": 10004349333,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 7,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 170,
-        "unknown": 1330,
+        "fail": 752,
+        "unknown": 748,
         "unknown_happened": 0,
-        "unknown_not_happened": 1330
+        "unknown_not_happened": 748
       },
       "restarts": {
         "gateway": 0,
@@ -1386,6 +1707,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1472,
+        "errors": 28,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1250362250,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1403,8 +1750,8 @@
       "crashes": 0,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 577,
-        "order": 577
+        "inventory": 2528,
+        "order": 2529
       }
     },
     {
@@ -1469,13 +1816,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 79,
+        "sold_out": 0,
+        "errors": 148,
+        "unknown": 1773,
+        "no_reply": 0,
+        "p99_ns": 10004300417,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 367
+      },
       "ops": {
         "total": 2000,
-        "ok": 67,
-        "fail": 85,
-        "unknown": 1848,
-        "unknown_happened": 80,
-        "unknown_not_happened": 1768
+        "ok": 79,
+        "fail": 148,
+        "unknown": 1773,
+        "unknown_happened": 54,
+        "unknown_not_happened": 1719
       },
       "restarts": {
         "gateway": 0,
@@ -1548,13 +1921,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 366,
+        "sold_out": 147,
+        "errors": 1424,
+        "unknown": 63,
+        "no_reply": 0,
+        "p99_ns": 8003521000,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 134
+      },
       "ops": {
         "total": 2000,
-        "ok": 252,
-        "fail": 1674,
-        "unknown": 74,
+        "ok": 366,
+        "fail": 1571,
+        "unknown": 63,
         "unknown_happened": 0,
-        "unknown_not_happened": 74
+        "unknown_not_happened": 63
       },
       "restarts": {
         "gateway": 0,
@@ -1628,10 +2027,36 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 19,
+        "sold_out": 0,
+        "errors": 1981,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2526303125,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 481
+      },
       "ops": {
         "total": 2000,
-        "ok": 20,
-        "fail": 1980,
+        "ok": 19,
+        "fail": 1981,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -1706,6 +2131,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1477,
+        "errors": 23,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1245056042,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -1786,13 +2237,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1334,
+        "errors": 143,
+        "unknown": 23,
+        "no_reply": 0,
+        "p99_ns": 1426403875,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1471,
-        "unknown": 29,
+        "fail": 1477,
+        "unknown": 23,
         "unknown_happened": 0,
-        "unknown_not_happened": 29
+        "unknown_not_happened": 23
       },
       "restarts": {
         "gateway": 0,
@@ -1867,6 +2344,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1460,
+        "errors": 40,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 5063883583,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -1877,15 +2380,15 @@
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 3,
-        "order": 6,
+        "inventory": 1,
+        "order": 5,
         "payment": 0
       },
-      "crashes": 9,
+      "crashes": 6,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 72,
-        "order": 9
+        "inventory": 2,
+        "order": 3
       }
     },
     {
@@ -1949,13 +2452,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 944,
+        "errors": 28,
+        "unknown": 528,
+        "no_reply": 0,
+        "p99_ns": 9766584625,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 5,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 170,
-        "unknown": 1330,
+        "fail": 972,
+        "unknown": 528,
         "unknown_happened": 0,
-        "unknown_not_happened": 1330
+        "unknown_not_happened": 528
       },
       "restarts": {
         "gateway": 0,
@@ -2029,6 +2558,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1474,
+        "errors": 26,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1250643750,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2046,8 +2601,8 @@
       "crashes": 0,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 1176,
-        "order": 1177
+        "inventory": 2526,
+        "order": 2528
       }
     },
     {
@@ -2112,13 +2667,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 445,
+        "sold_out": 317,
+        "errors": 243,
+        "unknown": 995,
+        "no_reply": 0,
+        "p99_ns": 10004234667,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 31
+      },
       "ops": {
         "total": 2000,
-        "ok": 165,
-        "fail": 323,
-        "unknown": 1512,
-        "unknown_happened": 106,
-        "unknown_not_happened": 1406
+        "ok": 445,
+        "fail": 560,
+        "unknown": 995,
+        "unknown_happened": 24,
+        "unknown_not_happened": 971
       },
       "restarts": {
         "gateway": 0,
@@ -2191,13 +2772,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 317,
+        "sold_out": 18,
+        "errors": 1604,
+        "unknown": 61,
+        "no_reply": 0,
+        "p99_ns": 8003214667,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 183
+      },
       "ops": {
         "total": 2000,
-        "ok": 327,
-        "fail": 1602,
-        "unknown": 71,
+        "ok": 317,
+        "fail": 1622,
+        "unknown": 61,
         "unknown_happened": 0,
-        "unknown_not_happened": 71
+        "unknown_not_happened": 61
       },
       "restarts": {
         "gateway": 0,
@@ -2271,10 +2878,36 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 13,
+        "sold_out": 0,
+        "errors": 1987,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2496588375,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 487
+      },
       "ops": {
         "total": 2000,
-        "ok": 19,
-        "fail": 1981,
+        "ok": 13,
+        "fail": 1987,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -2349,6 +2982,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1466,
+        "errors": 34,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1237826250,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -2429,6 +3088,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1328,
+        "errors": 151,
+        "unknown": 21,
+        "no_reply": 0,
+        "p99_ns": 1655613833,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2445,9 +3130,7 @@
       },
       "crashes": 0,
       "lost_update_witnesses": 0,
-      "duplicates_absorbed": {
-        "inventory": 1
-      }
+      "duplicates_absorbed": {}
     },
     {
       "strategy": "optimistic",
@@ -2512,24 +3195,51 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1396,
+        "errors": 29,
+        "unknown": 75,
+        "no_reply": 0,
+        "p99_ns": 8004974416,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1128,
-        "unknown": 372,
+        "fail": 1425,
+        "unknown": 75,
         "unknown_happened": 0,
-        "unknown_not_happened": 372
+        "unknown_not_happened": 75
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 2,
-        "order": 7,
+        "inventory": 5,
+        "order": 8,
         "payment": 0
       },
-      "crashes": 1,
+      "crashes": 13,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "order": 37
+        "inventory": 72,
+        "order": 22
       }
     },
     {
@@ -2593,13 +3303,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 695,
+        "errors": 28,
+        "unknown": 777,
+        "no_reply": 0,
+        "p99_ns": 10004267792,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 5,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
-        "ok": 498,
-        "fail": 310,
-        "unknown": 1192,
-        "unknown_happened": 2,
-        "unknown_not_happened": 1190
+        "ok": 500,
+        "fail": 723,
+        "unknown": 777,
+        "unknown_happened": 0,
+        "unknown_not_happened": 777
       },
       "restarts": {
         "gateway": 0,
@@ -2609,9 +3345,7 @@
       },
       "crashes": 0,
       "lost_update_witnesses": 0,
-      "duplicates_absorbed": {
-        "order": 1
-      }
+      "duplicates_absorbed": {}
     },
     {
       "strategy": "optimistic",
@@ -2675,6 +3409,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1471,
+        "errors": 29,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1243286542,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -2692,8 +3452,8 @@
       "crashes": 0,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 1914,
-        "order": 1923
+        "inventory": 2529,
+        "order": 2531
       }
     },
     {
@@ -2758,13 +3518,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 83,
+        "sold_out": 0,
+        "errors": 157,
+        "unknown": 1760,
+        "no_reply": 0,
+        "p99_ns": 10004289667,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 402
+      },
       "ops": {
         "total": 2000,
-        "ok": 1,
-        "fail": 53,
-        "unknown": 1946,
-        "unknown_happened": 0,
-        "unknown_not_happened": 1946
+        "ok": 83,
+        "fail": 157,
+        "unknown": 1760,
+        "unknown_happened": 15,
+        "unknown_not_happened": 1745
       },
       "restarts": {
         "gateway": 0,
@@ -2837,13 +3623,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 249,
+        "sold_out": 0,
+        "errors": 1684,
+        "unknown": 67,
+        "no_reply": 0,
+        "p99_ns": 8003300167,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 251
+      },
       "ops": {
         "total": 2000,
-        "ok": 307,
-        "fail": 1637,
-        "unknown": 56,
+        "ok": 249,
+        "fail": 1684,
+        "unknown": 67,
         "unknown_happened": 0,
-        "unknown_not_happened": 56
+        "unknown_not_happened": 67
       },
       "restarts": {
         "gateway": 0,
@@ -2917,10 +3729,36 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 16,
+        "sold_out": 0,
+        "errors": 1984,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2570714583,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 484
+      },
       "ops": {
         "total": 2000,
-        "ok": 19,
-        "fail": 1981,
+        "ok": 16,
+        "fail": 1984,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -2995,6 +3833,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1470,
+        "errors": 30,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1242512542,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -3075,13 +3939,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1330,
+        "errors": 148,
+        "unknown": 22,
+        "no_reply": 0,
+        "p99_ns": 1466524292,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1464,
-        "unknown": 36,
+        "fail": 1478,
+        "unknown": 22,
         "unknown_happened": 0,
-        "unknown_not_happened": 36
+        "unknown_not_happened": 22
       },
       "restarts": {
         "gateway": 0,
@@ -3092,7 +3982,7 @@
       "crashes": 0,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "order": 1
+        "inventory": 2
       }
     },
     {
@@ -3158,25 +4048,51 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1470,
+        "errors": 30,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1457005500,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1412,
-        "unknown": 88,
+        "fail": 1500,
+        "unknown": 0,
         "unknown_happened": 0,
-        "unknown_not_happened": 88
+        "unknown_not_happened": 0
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 3,
-        "order": 7,
+        "inventory": 5,
+        "order": 5,
         "payment": 0
       },
-      "crashes": 3,
+      "crashes": 10,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 13,
-        "order": 66
+        "inventory": 2,
+        "order": 4
       }
     },
     {
@@ -3240,13 +4156,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 789,
+        "errors": 32,
+        "unknown": 679,
+        "no_reply": 0,
+        "p99_ns": 10004230958,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 5,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 181,
-        "unknown": 1319,
+        "fail": 821,
+        "unknown": 679,
         "unknown_happened": 0,
-        "unknown_not_happened": 1319
+        "unknown_not_happened": 679
       },
       "restarts": {
         "gateway": 0,
@@ -3320,6 +4262,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1467,
+        "errors": 33,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1246218208,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -3338,7 +4306,7 @@
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
         "inventory": 2533,
-        "order": 2536
+        "order": 2535
       }
     },
     {
@@ -3402,6 +4370,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "PASS",
+          "violations": 0
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1481,
+        "errors": 19,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1545833709,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -3482,13 +4476,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 194,
+        "sold_out": 0,
+        "errors": 1741,
+        "unknown": 65,
+        "no_reply": 0,
+        "p99_ns": 8003482958,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 306
+      },
       "ops": {
         "total": 2000,
-        "ok": 249,
-        "fail": 1678,
-        "unknown": 73,
+        "ok": 194,
+        "fail": 1741,
+        "unknown": 65,
         "unknown_happened": 0,
-        "unknown_not_happened": 73
+        "unknown_not_happened": 65
       },
       "restarts": {
         "gateway": 0,
@@ -3562,10 +4582,36 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 13,
+        "sold_out": 0,
+        "errors": 1987,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2572006292,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 487
+      },
       "ops": {
         "total": 2000,
-        "ok": 16,
-        "fail": 1984,
+        "ok": 13,
+        "fail": 1987,
         "unknown": 0,
         "unknown_happened": 0,
         "unknown_not_happened": 0
@@ -3640,6 +4686,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1468,
+        "errors": 32,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1245418958,
+        "sold_out_with_stock": 42,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -3720,13 +4792,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1338,
+        "errors": 143,
+        "unknown": 19,
+        "no_reply": 0,
+        "p99_ns": 1422018875,
+        "sold_out_with_stock": 26,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1474,
-        "unknown": 26,
+        "fail": 1481,
+        "unknown": 19,
         "unknown_happened": 0,
-        "unknown_not_happened": 26
+        "unknown_not_happened": 19
       },
       "restarts": {
         "gateway": 0,
@@ -3801,25 +4899,51 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 928,
+        "errors": 42,
+        "unknown": 530,
+        "no_reply": 0,
+        "p99_ns": 8016948542,
+        "sold_out_with_stock": 49,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
-        "fail": 1263,
-        "unknown": 237,
+        "fail": 970,
+        "unknown": 530,
         "unknown_happened": 0,
-        "unknown_not_happened": 237
+        "unknown_not_happened": 530
       },
       "restarts": {
         "gateway": 0,
-        "inventory": 6,
-        "order": 7,
+        "inventory": 2,
+        "order": 10,
         "payment": 0
       },
-      "crashes": 13,
+      "crashes": 12,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 19,
-        "order": 14
+        "inventory": 5,
+        "order": 125
       }
     },
     {
@@ -3883,13 +5007,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 2
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 499,
+        "sold_out": 669,
+        "errors": 33,
+        "unknown": 799,
+        "no_reply": 0,
+        "p99_ns": 10004533625,
+        "sold_out_with_stock": 23,
+        "sold_out_unlogged": 7,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 499,
-        "fail": 201,
-        "unknown": 1300,
+        "fail": 702,
+        "unknown": 799,
         "unknown_happened": 1,
-        "unknown_not_happened": 1299
+        "unknown_not_happened": 798
       },
       "restarts": {
         "gateway": 0,
@@ -3963,6 +5113,32 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1466,
+        "errors": 34,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1247134875,
+        "sold_out_with_stock": 48,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
+      },
       "ops": {
         "total": 2000,
         "ok": 500,
@@ -3980,8 +5156,8 @@
       "crashes": 0,
       "lost_update_witnesses": 0,
       "duplicates_absorbed": {
-        "inventory": 2529,
-        "order": 2529
+        "inventory": 2534,
+        "order": 2538
       }
     },
     {
@@ -4045,6 +5221,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 500,
+        "sold_out": 1472,
+        "errors": 28,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 1556779542,
+        "sold_out_with_stock": 29,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 0
       },
       "ops": {
         "total": 2000,
@@ -4125,13 +5327,39 @@
           "violations": 0
         }
       },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 2
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 318,
+        "sold_out": 71,
+        "errors": 1544,
+        "unknown": 67,
+        "no_reply": 0,
+        "p99_ns": 8003680167,
+        "sold_out_with_stock": 71,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 182
+      },
       "ops": {
         "total": 2000,
-        "ok": 305,
-        "fail": 1618,
-        "unknown": 77,
+        "ok": 318,
+        "fail": 1615,
+        "unknown": 67,
         "unknown_happened": 0,
-        "unknown_not_happened": 77
+        "unknown_not_happened": 67
       },
       "restarts": {
         "gateway": 0,
@@ -4204,6 +5432,32 @@
           "status": "PASS",
           "violations": 0
         }
+      },
+      "liveness": {
+        "bounded-latency": {
+          "status": "FAIL",
+          "violations": 1
+        },
+        "every-request-answered": {
+          "status": "PASS",
+          "violations": 0
+        },
+        "no-undersell": {
+          "status": "FAIL",
+          "violations": 1
+        }
+      },
+      "answers": {
+        "total": 2000,
+        "sales": 19,
+        "sold_out": 0,
+        "errors": 1981,
+        "unknown": 0,
+        "no_reply": 0,
+        "p99_ns": 2522467125,
+        "sold_out_with_stock": 0,
+        "sold_out_unlogged": 0,
+        "unsold_with_demand": 481
       },
       "ops": {
         "total": 2000,
