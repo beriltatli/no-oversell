@@ -91,7 +91,7 @@ type curve struct {
 }
 
 func main() {
-	strategies := flag.String("strategies", "transport,naive,naive-serializable,pessimistic,optimistic,redis,redis-reconciled,buckets", "strategies to sweep")
+	strategies := flag.String("strategies", "transport,naive,naive-serializable,pessimistic,optimistic,redis,redis-reconciled,buckets,buckets-fallback", "strategies to sweep")
 	rates := flag.String("rates", "250,500,1000,2000,3000,4000,6000,8000,12000,16000", "arrival rates per second")
 	duration := flag.Duration("duration", 8*time.Second, "arrival window per repetition")
 	warmup := flag.Duration("warmup", 2*time.Second, "leading part of each window excluded from statistics")

@@ -279,6 +279,8 @@ func newStrategy(cfg config, pool *pgxpool.Pool, counters *inventory.Counters) (
 		return inventory.NewOptimistic(pool, counters), nil
 	case "buckets":
 		return inventory.NewBuckets(pool, counters), nil
+	case "buckets-fallback":
+		return inventory.NewBucketsWithFallback(pool, counters), nil
 	case "redis":
 		if cfg.redisAddr == "" {
 			return nil, errors.New("strategy redis needs REDIS_ADDR")

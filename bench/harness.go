@@ -467,7 +467,7 @@ func StockSourceFor(strategy string) snapshot.StockSource {
 	switch strategy {
 	case "redis", RedisReconciled:
 		return snapshot.StockInRedis
-	case "buckets":
+	case "buckets", "buckets-fallback":
 		return snapshot.StockInBuckets
 	}
 	return snapshot.StockInPostgres

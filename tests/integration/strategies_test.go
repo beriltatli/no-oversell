@@ -21,7 +21,7 @@ type strategyRun struct {
 // Every correct strategy, including the naive code under SERIALIZABLE, must
 // pass every invariant on the flash-sale load.
 func TestCorrectStrategiesPassFlashSale(t *testing.T) {
-	strategies := []string{"naive-serializable", "pessimistic", "optimistic", "redis", "buckets"}
+	strategies := []string{"naive-serializable", "pessimistic", "optimistic", "redis", "buckets", "buckets-fallback"}
 	results := map[string][]strategyRun{}
 	for _, strategy := range strategies {
 		t.Run(strategy, func(t *testing.T) {

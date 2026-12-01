@@ -281,7 +281,7 @@ type SagaSummary struct {
 
 // strategyOrder is the brief's order: the broken baseline, its control,
 // then the four correct strategies and the shipped variant of one.
-var strategyOrder = []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "redis-reconciled", "buckets"}
+var strategyOrder = []string{"naive", "naive-serializable", "pessimistic", "optimistic", "redis", "redis-reconciled", "buckets", "buckets-fallback"}
 
 func ordered[T any](m map[string]T) []string {
 	var names []string
@@ -769,6 +769,9 @@ func strandedSummary(d *Data, r *results) error {
 	s.Passed = true
 	byN := map[int]map[float64]stranded{}
 	for _, st := range r.stranded {
+		if st.Strategy != "buckets" {
+			continue
+		}
 		if byN[st.Buckets] == nil {
 			byN[st.Buckets] = map[float64]stranded{}
 		}

@@ -60,7 +60,7 @@ type cell struct {
 }
 
 func main() {
-	strategies := flag.String("strategies", "naive,naive-serializable,pessimistic,optimistic,redis,buckets", "inventory strategies")
+	strategies := flag.String("strategies", "naive,naive-serializable,pessimistic,optimistic,redis,buckets,buckets-fallback", "inventory strategies")
 	scenarios := flag.String("scenarios", "", "scenarios to run (default all)")
 	rate := flag.Float64("rate", 100, "arrival rate per second")
 	count := flag.Int("count", 2000, "purchases per cell")

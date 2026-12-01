@@ -27,7 +27,8 @@ const (
 )
 
 func main() {
-	strategies := flag.String("strategies", "naive-serializable,pessimistic,optimistic,redis,redis-reconciled,buckets", "strategies for the burst")
+	strategies := flag.String("strategies", "naive-serializable,pessimistic,optimistic,redis,redis-reconciled,buckets,buckets-fallback", "strategies for the burst")
+	strandedStrategies := flag.String("stranded-strategies", "buckets,buckets-fallback", "strategies for the stranded-stock study")
 	crowd := flag.Int("crowd", 50_000, "buyers in the burst")
 	window := flag.Duration("window", time.Second, "the burst's arrivals are spread over this window")
 	buckets := flag.String("buckets", "1,2,4,8,16,32,64", "bucket counts for the stranded-stock study")
@@ -53,8 +54,10 @@ func main() {
 	if *contention {
 		return
 	}
-	if err := m.stranded(ctx, ints(*buckets), floats(*demand)); err != nil {
-		fail(err)
+	for _, strategy := range strings.Split(*strandedStrategies, ",") {
+		if err := m.stranded(ctx, strategy, ints(*buckets), floats(*demand)); err != nil {
+			fail(err)
+		}
 	}
 }
 
@@ -166,15 +169,15 @@ type strandedRep struct {
 	Answers  *checker.Answers         `json:"answers"`
 }
 
-func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64) error {
-	if err := m.h.UseStrategy(ctx, "buckets"); err != nil {
+func (m *measure) stranded(ctx context.Context, strategy string, buckets []int, demands []float64) error {
+	if err := m.h.UseStrategy(ctx, strategy); err != nil {
 		return err
 	}
 	for _, n := range buckets {
 		for _, d := range demands {
-			file := filepath.Join(m.dir, "stranded", fmt.Sprintf("buckets-%d-demand-%g.json", n, d))
+			file := filepath.Join(m.dir, "stranded", fmt.Sprintf("%s-%d-demand-%g.json", strategy, n, d))
 			if m.done(file) {
-				fmt.Printf("stranded N=%-3d demand %gx already measured\n", n, d)
+				fmt.Printf("stranded %s N=%-3d demand %gx already measured\n", strategy, n, d)
 				continue
 			}
 			buyers := int(d * initial)
@@ -183,14 +186,14 @@ func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64
 				cfg := loadgen.Config{
 					URL: m.h.ServiceURL, SKU: sku, Rate: 2000, Count: buyers,
 					Timeout: 5 * time.Second, MaxConns: 512,
-					KeyPrefix: fmt.Sprintf("stranded-%d-%g-%d-", n, d, i),
+					KeyPrefix: fmt.Sprintf("stranded-%s-%d-%g-%d-", strategy, n, d, i),
 				}
 				// No latency is read from these runs, so a busy host does not
 				// matter; a host asleep turns buyers into timeouts.
 				var r strandedRep
 				_, _, thrown, err := bench.Guard{AllowNoise: true}.Keep(ctx, func(int) (time.Duration, error) {
-					run, err := m.execute(ctx, "buckets", cfg, bench.Stock{SKU: sku, Initial: initial, PriceCents: price, Buckets: n},
-						nil, fmt.Sprintf("stranded/%d/%g/%d", n, d, i))
+					run, err := m.execute(ctx, strategy, cfg, bench.Stock{SKU: sku, Initial: initial, PriceCents: price, Buckets: n},
+						nil, fmt.Sprintf("stranded/%s/%d/%g/%d", strategy, n, d, i))
 					if err != nil {
 						return 0, err
 					}
@@ -208,11 +211,11 @@ func (m *measure) stranded(ctx context.Context, buckets []int, demands []float64
 					return err
 				}
 				reps = append(reps, r)
-				fmt.Printf("stranded N=%-3d demand %4gx (%5d buyers): sold %3d  unsold %3d  stranded answers %5d  %s\n",
-					n, d, buyers, r.Sold, r.Unsold, r.Stranded, verdictLine(r.Verdict))
+				fmt.Printf("stranded %s N=%-3d demand %4gx (%5d buyers): sold %3d  unsold %3d  stranded answers %5d  %s\n",
+					strategy, n, d, buyers, r.Sold, r.Unsold, r.Stranded, verdictLine(r.Verdict))
 			}
 			if err := m.write(ctx, file, map[string]any{
-				"strategy": "buckets", "buckets": n, "buyers_per_unit": d, "buyers": buyers,
+				"strategy": strategy, "buckets": n, "buyers_per_unit": d, "buyers": buyers,
 				"initial": initial, "rate": 2000, "reps": reps,
 			}); err != nil {
 				return err

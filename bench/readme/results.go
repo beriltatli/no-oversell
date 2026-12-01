@@ -258,6 +258,7 @@ type flashSale struct {
 }
 
 type stranded struct {
+	Strategy      string  `json:"strategy"`
 	Buckets       int     `json:"buckets"`
 	Buyers        int     `json:"buyers"`
 	BuyersPerUnit float64 `json:"buyers_per_unit"`
@@ -399,7 +400,7 @@ func readResults(root string) (*results, error) {
 		return nil, err
 	}
 	byName, err := decodeDir[stranded](root, "phase5/stranded", func(s stranded) string {
-		return fmt.Sprintf("%d/%g", s.Buckets, s.BuyersPerUnit)
+		return fmt.Sprintf("%s/%d/%g", s.Strategy, s.Buckets, s.BuyersPerUnit)
 	})
 	if err != nil {
 		return nil, err
