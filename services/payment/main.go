@@ -137,6 +137,10 @@ func (p *provider) handle(operation string) http.HandlerFunc {
 		// provider does not undo a charge because the shop hung up.
 		ctx := context.WithoutCancel(r.Context())
 		if rand.Float64() < p.cfg.ambiguousRate {
+			if _, err := p.pool.Exec(ctx, `INSERT INTO ambiguous_answers (idempotency_key, operation) VALUES ($1, $2)`,
+				req.IdempotencyKey, operation); err != nil {
+				slog.Warn("recording ambiguous answer failed", "err", err)
+			}
 			if rand.Float64() < p.cfg.ambiguousCharged {
 				if _, err := p.apply(ctx, operation, req); err != nil {
 					slog.Warn("ambiguous apply failed", "err", err)

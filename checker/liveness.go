@@ -81,6 +81,14 @@ type Answers struct {
 	// more than 1% of requests have no completion.
 	P99          time.Duration `json:"p99_ns"`
 	P99Unbounded bool          `json:"p99_unbounded,omitempty"`
+	// AmbiguousPayments counts requests whose charge the provider answered
+	// ambiguously, an injected fault; P99WithoutAmbiguous is p99 over the
+	// others, so a bound broken only by the fault shows as such. Reported
+	// beside the verdict, never instead of it. Zero when the provider
+	// recorded no ambiguous answer.
+	AmbiguousPayments            int           `json:"ambiguous_payments,omitempty"`
+	P99WithoutAmbiguous          time.Duration `json:"p99_without_ambiguous_ns,omitempty"`
+	P99WithoutAmbiguousUnbounded bool          `json:"p99_without_ambiguous_unbounded,omitempty"`
 	// SoldOutWithStock counts sold-out answers whose deciding read saw
 	// units on the shelf; Unlogged, sold-out answers with no decision in
 	// the event log.
@@ -103,6 +111,7 @@ func CheckLiveness(rep *Report, ops []history.Op, s State, decisions []Decision,
 		ix.noUndersell(&a, decisions),
 		boundedLatency(&a, ops, cfg),
 	}
+	splitAmbiguous(&a, ops, s.AmbiguousKeys)
 	rep.Answers = &a
 }
 
@@ -237,12 +246,10 @@ func (ix *index) noUndersell(a *Answers, decisions []Decision) Result {
 	return res.settle()
 }
 
-func boundedLatency(a *Answers, ops []history.Op, cfg LivenessConfig) Result {
-	res := Result{Invariant: BoundedLatency, Status: Pass}
-	if len(ops) == 0 {
-		res.Note = "no requests"
-		return res
-	}
+// p99 is over every op from intended send time; ops with no completion
+// sort after every measured one, and unbounded is set when p99 falls among
+// them. replied is how many ops completed.
+func p99(ops []history.Op) (d time.Duration, replied int, unbounded bool) {
 	lat := make([]time.Duration, 0, len(ops))
 	for _, op := range ops {
 		if op.Done == 0 {
@@ -251,15 +258,50 @@ func boundedLatency(a *Answers, ops []history.Op, cfg LivenessConfig) Result {
 		lat = append(lat, time.Duration(op.Done-op.Invoke))
 	}
 	slices.Sort(lat)
-	// Requests with no completion sort after every measured one.
 	i := len(ops) * 99 / 100
 	if i >= len(lat) {
+		return 0, len(lat), true
+	}
+	return lat[i], len(lat), false
+}
+
+// splitAmbiguous reports p99 over the requests whose charge was never
+// answered ambiguously.
+func splitAmbiguous(a *Answers, ops []history.Op, keys []string) {
+	if len(keys) == 0 {
+		return
+	}
+	amb := make(map[string]bool, len(keys))
+	for _, k := range keys {
+		amb[k] = true
+	}
+	var rest []history.Op
+	for _, op := range ops {
+		if amb[op.Key] {
+			a.AmbiguousPayments++
+		} else {
+			rest = append(rest, op)
+		}
+	}
+	if len(rest) > 0 {
+		a.P99WithoutAmbiguous, _, a.P99WithoutAmbiguousUnbounded = p99(rest)
+	}
+}
+
+func boundedLatency(a *Answers, ops []history.Op, cfg LivenessConfig) Result {
+	res := Result{Invariant: BoundedLatency, Status: Pass}
+	if len(ops) == 0 {
+		res.Note = "no requests"
+		return res
+	}
+	d, replied, unbounded := p99(ops)
+	if unbounded {
 		a.P99Unbounded = true
-		res.Note = fmt.Sprintf("p99 unbounded: %d of %d requests have no reply; bound %v", len(ops)-len(lat), len(ops), cfg.LatencyBound)
+		res.Note = fmt.Sprintf("p99 unbounded: %d of %d requests have no reply; bound %v", len(ops)-replied, len(ops), cfg.LatencyBound)
 		res.Violations = append(res.Violations, Violation{Kind: "p99-over-bound", Detail: res.Note})
 		return res.settle()
 	}
-	a.P99 = lat[i]
+	a.P99 = d
 	res.Note = fmt.Sprintf("p99 %s, bound %v", ms(int64(a.P99)), cfg.LatencyBound)
 	if a.P99 > cfg.LatencyBound {
 		res.Violations = append(res.Violations, Violation{

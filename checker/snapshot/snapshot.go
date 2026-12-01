@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/beriltatli/no-oversell/checker"
@@ -199,6 +200,23 @@ func readSaga(ctx context.Context, inventoryTx pgx.Tx, stores *SagaStores, s che
 	})
 	if err != nil {
 		return s, fmt.Errorf("payments: %w", err)
+	}
+	err = readOnly(ctx, stores.Payments, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT DISTINCT idempotency_key FROM ambiguous_answers WHERE operation = 'charge' ORDER BY 1`)
+		if err != nil {
+			return err
+		}
+		s.AmbiguousKeys, err = pgx.CollectRows(rows, pgx.RowTo[string])
+		return err
+	})
+	// A database created before the provider recorded its ambiguous
+	// answers has no such table: latency is then reported undivided.
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "42P01" {
+		err = nil
+	}
+	if err != nil {
+		return s, fmt.Errorf("payments, ambiguous answers: %w", err)
 	}
 	return s, nil
 }

@@ -10,6 +10,10 @@ type State struct {
 	// PaymentLedger is false when the system under test has no payment step.
 	// Money invariants are then reported SKIP, never PASS.
 	PaymentLedger bool `json:"payment_ledger"`
+	// AmbiguousKeys are the purchases whose charge the payment provider
+	// answered ambiguously at least once: an injected fault whose latency
+	// liveness reports apart. Nil when the provider records none.
+	AmbiguousKeys []string `json:"ambiguous_keys,omitempty"`
 	// TTLElapsed asserts the snapshot was taken after every reservation TTL
 	// expired, so any remaining reservation is stuck rather than in flight.
 	TTLElapsed bool `json:"ttl_elapsed"`

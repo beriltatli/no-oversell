@@ -138,6 +138,15 @@ CREATE TABLE refunds (
 );
 CREATE INDEX refunds_key ON refunds (idempotency_key);
 
+-- Every ambiguous answer the mock gave, charged or not: the checker reads
+-- it to tell the latency of a purchase that met an injected payment
+-- timeout from the latency of one that did not.
+CREATE TABLE ambiguous_answers (
+    idempotency_key text        NOT NULL,
+    operation       text        NOT NULL CHECK (operation IN ('charge', 'refund')),
+    created_at      timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
 -- Requests the provider has answered, by key and operation, with the
 -- answer: a retry gets the same answer instead of a second charge.
 CREATE TABLE idempotency (
