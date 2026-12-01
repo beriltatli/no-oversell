@@ -3,6 +3,7 @@ package bench
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -30,8 +31,9 @@ const (
 type Guard struct {
 	QuietWait  time.Duration
 	AllowNoise bool
-	// slept replaces Slept in tests.
+	// slept replaces Slept in tests, power replaces ReadPower.
 	slept func(start, end time.Time) time.Duration
+	power func(context.Context) (PowerState, error)
 }
 
 // Attempt is the host as one kept attempt saw it.
@@ -40,6 +42,9 @@ type Attempt struct {
 	During HostNoise `json:"host_noise_during"`
 	// Slept is how long the host was asleep while the attempt ran.
 	Slept time.Duration `json:"host_slept_ns"`
+	// Power is the power state at the start of the attempt; an attempt
+	// that left mains while it ran is not kept unless AllowBattery is set.
+	Power PowerState `json:"power"`
 }
 
 // Slept is how long the machine slept between start and end, both read by
@@ -58,9 +63,22 @@ func Slept(start, end time.Time) time.Duration {
 func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, error)) (kept int, a Attempt, discarded map[int]string, err error) {
 	discarded = map[int]string{}
 	paused, busy := 0, 0
+	power := g.power
+	if power == nil {
+		power = ReadPower
+	}
+	allowBattery := os.Getenv(AllowBattery) == "1"
 	for attempt := 0; ; attempt++ {
 		var before HostNoise
 		var err error
+		powerBefore, err := power(ctx)
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		if !powerBefore.OnMains() && !allowBattery {
+			return 0, a, discarded, fmt.Errorf("not measuring on %q with Low Power Mode %v: plug in and turn Low Power Mode off, or set %s=1 to measure anyway",
+				powerBefore.Source, powerBefore.LowPowerMode, AllowBattery)
+		}
 		if g.AllowNoise {
 			before, err = noiseOver(ctx, quietWindow)
 		} else if before, err = WaitForQuietHost(ctx, g.QuietWait); err != nil {
@@ -82,7 +100,11 @@ func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, e
 		if err != nil {
 			return 0, a, discarded, err
 		}
-		a = Attempt{Before: before, During: cpuAfter.NoiseSince(cpuBefore, time.Since(started))}
+		powerAfter, err := power(ctx)
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		a = Attempt{Before: before, During: cpuAfter.NoiseSince(cpuBefore, time.Since(started)), Power: powerBefore}
 		slept := g.slept
 		if slept == nil {
 			slept = Slept
@@ -93,6 +115,9 @@ func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, e
 		case a.Slept > MaxSendLag:
 			paused++
 			why = fmt.Sprintf("host slept %v during the run", a.Slept.Round(time.Second))
+		case !powerAfter.OnMains() && !allowBattery:
+			paused++
+			why = fmt.Sprintf("power changed during the run: %q, Low Power Mode %v", powerAfter.Source, powerAfter.LowPowerMode)
 		case lag > MaxSendLag:
 			paused++
 			why = fmt.Sprintf("generator paused %v (host asleep or starved)", lag.Round(time.Millisecond))

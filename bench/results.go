@@ -37,6 +37,9 @@ type Provenance struct {
 	Retry RetryBudget `json:"retry"`
 	// Power is what the machine drew from when the file was written.
 	Power string `json:"power"`
+	// LowPowerMode is whether Low Power Mode was on when the file was
+	// written; each repetition records its own power state as well.
+	LowPowerMode bool `json:"low_power_mode"`
 }
 
 type RetryBudget struct {
@@ -80,11 +83,11 @@ func (h *Harness) gatherProvenance() (Provenance, error) {
 	if err != nil {
 		return p, err
 	}
-	batt, err := output(ctx, "pmset", "-g", "batt")
+	power, err := ReadPower(ctx)
 	if err != nil {
 		return p, err
 	}
-	p.Power, _, _ = strings.Cut(batt, "\n")
+	p.Power, p.LowPowerMode = power.Source, power.LowPowerMode
 	return p, nil
 }
 

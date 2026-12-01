@@ -168,3 +168,49 @@ func parseCPUTime(s string) (time.Duration, error) {
 	}
 	return time.Duration(total * float64(time.Second)), nil
 }
+
+// AllowBattery, set to 1, lets a measurement run on battery or in Low
+// Power Mode. Without it the guard refuses: every Phase 4-6 run before
+// this check started on battery, and on battery the knees cannot be told
+// apart from what the power source did to the CPU.
+const AllowBattery = "ALLOW_BATTERY"
+
+// PowerState is what the machine draws from and whether Low Power Mode,
+// which caps CPU frequency on Apple silicon, is on.
+type PowerState struct {
+	Source       string `json:"source"`
+	LowPowerMode bool   `json:"low_power_mode"`
+}
+
+// OnMains reports whether a measurement taken now is one on mains power at
+// full speed.
+func (p PowerState) OnMains() bool {
+	return strings.Contains(p.Source, "AC Power") && !p.LowPowerMode
+}
+
+// ReadPower asks pmset for the power source and the Low Power Mode setting.
+func ReadPower(ctx context.Context) (PowerState, error) {
+	batt, err := exec.CommandContext(ctx, "pmset", "-g", "batt").Output()
+	if err != nil {
+		return PowerState{}, fmt.Errorf("pmset -g batt: %w", err)
+	}
+	settings, err := exec.CommandContext(ctx, "pmset", "-g").Output()
+	if err != nil {
+		return PowerState{}, fmt.Errorf("pmset -g: %w", err)
+	}
+	return parsePower(string(batt), string(settings)), nil
+}
+
+// parsePower reads pmset's output: the first line of `pmset -g batt` names
+// the source, and `pmset -g` lists lowpowermode among the live settings.
+func parsePower(batt, settings string) PowerState {
+	source, _, _ := strings.Cut(strings.TrimSpace(batt), "\n")
+	p := PowerState{Source: source}
+	for _, line := range strings.Split(settings, "\n") {
+		f := strings.Fields(line)
+		if len(f) == 2 && f[0] == "lowpowermode" {
+			p.LowPowerMode = f[1] != "0"
+		}
+	}
+	return p
+}
