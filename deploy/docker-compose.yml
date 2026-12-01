@@ -127,8 +127,13 @@ services:
       retries: 30
 
   # Single node in dev-container mode: no replication, and fsync bypassed.
-  # A restarted broker process keeps its data (the page cache survives a
-  # process restart); a power cut of the VM would not. The README states it.
+  # dev-container also turns on write caching, which acknowledges acks=all
+  # before the record reaches the log file: a broker restarted with -t 0
+  # then loses the records it last acknowledged. On 2026-12-01 a chaos run
+  # lost 39 that the relay had marked published, and one order waited
+  # forever for its reply. Write caching is turned off, so an acknowledged
+  # record is in the page cache and survives a process restart; a power
+  # cut of the VM would still lose it. The README states it.
   redpanda:
     image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
     command:
@@ -140,6 +145,8 @@ services:
       - --reserve-memory=0M
       - --overprovisioned
       - --default-log-level=warn
+      - --set
+      - redpanda.write_caching_default=false
       - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
       - --advertise-kafka-addr=internal://redpanda:9092,external://127.0.0.1:19092
     ports:
