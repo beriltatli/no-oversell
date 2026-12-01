@@ -83,7 +83,8 @@ type discarded struct {
 type curve struct {
 	Strategy string  `json:"strategy"`
 	Points   []point `json:"points"`
-	// Knee is the lowest rate outside the SLO; zero if none in the sweep.
+	// Knee is the lowest rate outside the SLO whose next rate is outside it
+	// too (bench.Knee); zero if none in the sweep.
 	Knee float64 `json:"knee_rate"`
 	// Sustained is the highest rate within the SLO below the knee.
 	Sustained float64 `json:"sustained_rate"`
@@ -149,11 +150,9 @@ func (s *sweep) run(strategies []string, dir string, force bool) error {
 			}
 		}
 		c := curve{Strategy: strategy}
-		outside := 0
+		var knee bench.Knee
 		for _, rate := range s.rates {
-			// Two consecutive points outside the SLO: the curve has broken,
-			// and higher rates only queue more timeouts.
-			if outside == 2 {
+			if knee.Broken() {
 				break
 			}
 			p, err := s.point(ctx, strategy, rate)
@@ -161,21 +160,13 @@ func (s *sweep) run(strategies []string, dir string, force bool) error {
 				return err
 			}
 			c.Points = append(c.Points, p)
-			if p.WithinSLO {
-				outside = 0
-				if c.Knee == 0 {
-					c.Sustained = rate
-				}
-			} else {
-				outside++
-				if c.Knee == 0 {
-					c.Knee = rate
-				}
-			}
+			knee.Add(rate, p.WithinSLO)
 			fmt.Printf("%-19s %6.0f/s  goodput %7.0f/s  p50 %9s  p95 %9s  p99 %9s (%s..%s)  max %9s  gen %.2f cores  host %.2f cores  %s\n",
 				strategy, rate, p.Goodput, ms(p.P50), ms(p.P95), ms(p.P99), ms(p.P99Min), ms(p.P99Max), ms(p.Max),
 				p.GeneratorCores, p.HostNoiseDuring.Cores, verdict(strategy, p))
 		}
+		knee.Finish()
+		c.Knee, c.Sustained = knee.Knee, knee.Sustained
 		fmt.Printf("%-19s knee at %.0f/s, sustained %.0f/s\n\n", strategy, c.Knee, c.Sustained)
 		if err := s.write(file, env, c); err != nil {
 			return err
@@ -192,7 +183,7 @@ func (s *sweep) write(file string, env bench.Environment, c curve) error {
 		"repetitions":       s.reps,
 		"buckets":           s.buckets,
 		"stock":             "one SKU, initial stock equal to the number of arrivals, so no run sells out",
-		"knee_rule":         fmt.Sprintf("lowest rate where median goodput < %.0f%% of offered or median p99 > %v", 100*sloGoodput, sloP99),
+		"knee_rule":         bench.KneeRule(sloGoodput, sloP99),
 		"generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
 		"host_noise_limit":  fmt.Sprintf("refuse to measure while processes outside the experiment use more than %.1f cores", bench.NoiseLimit),
 		"paused_host_rule":  fmt.Sprintf("a repetition is discarded and repeated if any request left more than %v after its intended time", bench.MaxSendLag),

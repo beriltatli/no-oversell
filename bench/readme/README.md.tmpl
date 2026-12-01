@@ -224,8 +224,8 @@ The speed of buckets is paid in fairness: what grows with N is buyers turned awa
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
 - **{{with .Power}}{{if eq .Battery .Total}}Every chaos and benchmark run started on battery.{{else}}{{.Battery}} of {{.Total}} chaos and benchmark runs started on battery.{{end}}{{end}}** Each chaos and benchmark result file records the power source its run started on ({{.Power.Battery}} of {{.Power.Total}} say battery). A run the host slept through is discarded, but on battery the CPU may run differently than on mains, and the knees above were not measured on mains to compare.
-- **Too few repetitions for the saga.** Its curves were measured with {{.Saga.Repetitions}} repetitions per rate, and a single slow repetition decides a knee, as the strategies whose knee was followed by a rate within the rule show.
-- **The gate is off by default and was measured only in the burst.** The sweep, flash sale and chaos matrix ran without it, except for the gated chaos run of optimistic in `results/phase6/gate`.
+{{with .Saga.Recovered}}- **Too few repetitions for the saga.** Its curves were measured with {{$.Saga.Repetitions}} repetitions per rate, and a single slow point decided a knee for {{join . ", "}}, followed by a rate within the rule.
+{{end}}- **The gate is off by default and was measured only in the burst.** The sweep, flash sale and chaos matrix ran without it, except for the gated chaos run of optimistic in `results/phase6/gate`.
 
 ## Layout
 

@@ -58,7 +58,7 @@ func main() {
 	rates := flag.String("rates", "50,100,150,200,300,400", "arrival rates per second")
 	duration := flag.Duration("duration", 10*time.Second, "arrival window per repetition")
 	warmup := flag.Duration("warmup", 2*time.Second, "leading part of each window excluded from statistics")
-	reps := flag.Int("reps", 2, "repetitions per point")
+	reps := flag.Int("reps", 5, "repetitions per point")
 	allowNoise := flag.Bool("allow-noisy-host", false, "measure even when other processes use the host's CPU")
 	dir := flag.String("dir", "phase5/saga", "directory under results/ for one file per strategy")
 	force := flag.Bool("force", false, "re-measure strategies that already have a result file")
@@ -97,10 +97,9 @@ func run(strategies []string, rates []float64, duration, warmup time.Duration, r
 			return err
 		}
 		var points []point
-		var knee, sustained float64
-		outside := 0
+		var knee bench.Knee
 		for _, rate := range rates {
-			if outside == 2 {
+			if knee.Broken() {
 				break
 			}
 			p := point{Rate: rate}
@@ -140,28 +139,19 @@ func run(strategies []string, rates []float64, duration, warmup time.Duration, r
 			}
 			p.median()
 			p.WithinSLO = p.Goodput >= sloGoodput*rate && p.P99 <= sloP99
-			if p.WithinSLO {
-				outside = 0
-				if knee == 0 {
-					sustained = rate
-				}
-			} else {
-				outside++
-				if knee == 0 {
-					knee = rate
-				}
-			}
+			knee.Add(rate, p.WithinSLO)
 			points = append(points, p)
 			fmt.Printf("%-19s %5.0f/s  goodput %5.0f/s  p50 %8s  p95 %8s  p99 %8s  max %8s  cpu %s  %s\n",
 				strategy, rate, p.Goodput, ms(p.P50), ms(p.P95), ms(p.P99), ms(p.Max), cpuLine(p.Reps), verdictLine(p.Reps))
 		}
-		fmt.Printf("%-19s knee at %.0f/s, sustained %.0f/s\n\n", strategy, knee, sustained)
+		knee.Finish()
+		fmt.Printf("%-19s knee at %.0f/s, sustained %.0f/s\n\n", strategy, knee.Knee, knee.Sustained)
 		if err := h.WriteResult(file, map[string]any{
 			"environment": env, "strategy": strategy, "faults": faults,
 			"duration_ns": duration, "warmup_ns": warmup, "repetitions": reps,
 			"stock":     "initial stock equal to the number of arrivals: every purchase runs the whole saga",
-			"knee_rule": fmt.Sprintf("lowest rate where median goodput < %.0f%% of offered or median p99 > %v", 100*sloGoodput, sloP99),
-			"points":    points, "knee_rate": knee, "sustained_rate": sustained,
+			"knee_rule": bench.KneeRule(sloGoodput, sloP99),
+			"points":    points, "knee_rate": knee.Knee, "sustained_rate": knee.Sustained,
 		}); err != nil {
 			return err
 		}

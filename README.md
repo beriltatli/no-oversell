@@ -271,7 +271,7 @@ Every burst, gated or not, passed every invariant and every event-log check. Not
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
 - **Every chaos and benchmark run started on battery.** Each chaos and benchmark result file records the power source its run started on (114 of 114 say battery). A run the host slept through is discarded, but on battery the CPU may run differently than on mains, and the knees above were not measured on mains to compare.
-- **Too few repetitions for the saga.** Its curves were measured with 2 repetitions per rate, and a single slow repetition decides a knee, as the strategies whose knee was followed by a rate within the rule show.
+- **Too few repetitions for the saga.** Its curves were measured with 2 repetitions per rate, and a single slow point decided a knee for optimistic, redis, followed by a rate within the rule.
 - **The gate is off by default and was measured only in the burst.** The sweep, flash sale and chaos matrix ran without it, except for the gated chaos run of optimistic in `results/phase6/gate`.
 
 ## Layout
