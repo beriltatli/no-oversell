@@ -6,6 +6,7 @@ package readme
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -284,14 +285,36 @@ type sagaSweep struct {
 		TTL time.Duration `json:"reservation_ttl_ns"`
 	} `json:"faults"`
 	Points []struct {
-		Rate    float64       `json:"rate"`
-		Goodput float64       `json:"goodput_per_s"`
-		P99     time.Duration `json:"p99_ns"`
-		Reps    []struct {
+		Rate      float64       `json:"rate"`
+		Goodput   float64       `json:"goodput_per_s"`
+		P99       time.Duration `json:"p99_ns"`
+		WithinSLO bool          `json:"within_slo"`
+		Reps      []struct {
 			Verdict      verdict            `json:"verdict"`
 			ContainerCPU map[string]float64 `json:"container_cpu"`
 		} `json:"reps"`
 	} `json:"points"`
+}
+
+// sagaBurst is the flash-sale crowd sent through the whole saga, with or
+// without the gateway's sold-out gate in front of it.
+type sagaBurst struct {
+	Strategy string        `json:"strategy"`
+	Crowd    int           `json:"crowd"`
+	Initial  int           `json:"initial"`
+	Window   time.Duration `json:"window_ns"`
+	Reps     []struct {
+		Sold         int           `json:"units_sold"`
+		Orders       int           `json:"orders_created"`
+		SoldOutAfter time.Duration `json:"sold_out_after_ns"`
+		Answers      struct {
+			Unknown   int           `json:"unknown"`
+			P99       time.Duration `json:"p99_ns"`
+			WithStock int           `json:"sold_out_with_stock"`
+		} `json:"answers"`
+		Verdict  verdict `json:"verdict"`
+		EventLog verdict `json:"event_log"`
+	} `json:"reps"`
 }
 
 // results is every file the README draws on, decoded.
@@ -313,6 +336,11 @@ type results struct {
 	flash       map[string]flashSale
 	stranded    []stranded
 	saga        map[string]sagaSweep
+	burst       map[string]sagaBurst
+	burstGated  map[string]sagaBurst
+	// power is the power source each result file under the chaos and
+	// benchmark phases recorded, for the files that record one.
+	power []string
 }
 
 func readResults(root string) (*results, error) {
@@ -360,6 +388,16 @@ func readResults(root string) (*results, error) {
 	if r.saga, err = decodeDir[sagaSweep](root, "phase5/saga", func(s sagaSweep) string { return s.Strategy }); err != nil {
 		return nil, err
 	}
+	burstName := func(s sagaBurst) string { return s.Strategy }
+	if r.burst, err = decodeDir[sagaBurst](root, "phase6/sagaburst", burstName); err != nil {
+		return nil, err
+	}
+	if r.burstGated, err = decodeDir[sagaBurst](root, "phase6/sagaburst-gate", burstName); err != nil {
+		return nil, err
+	}
+	if r.power, err = powerSources(root, "phase4", "phase5", "phase6"); err != nil {
+		return nil, err
+	}
 	byName, err := decodeDir[stranded](root, "phase5/stranded", func(s stranded) string {
 		return fmt.Sprintf("%d/%g", s.Buckets, s.BuyersPerUnit)
 	})
@@ -376,6 +414,35 @@ func readResults(root string) (*results, error) {
 		return int(a.BuyersPerUnit*10 - b.BuyersPerUnit*10)
 	})
 	return r, nil
+}
+
+// powerSources reads the power source recorded in every result file under
+// the given phases, skipping files that record none.
+func powerSources(root string, phases ...string) ([]string, error) {
+	var out []string
+	for _, phase := range phases {
+		err := filepath.WalkDir(filepath.Join(root, "results", phase), func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() || filepath.Ext(p) != ".json" {
+				return err
+			}
+			var v struct {
+				Provenance struct {
+					Power string `json:"power"`
+				} `json:"provenance"`
+			}
+			if err := decode(p, &v); err != nil {
+				return err
+			}
+			if v.Provenance.Power != "" {
+				out = append(out, v.Provenance.Power)
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 // closedLoopUsers reads the closed-loop generator's user count, which the

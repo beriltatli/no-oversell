@@ -7,11 +7,11 @@
 On one laptop, for 5 inventory strategies under 7 injected faults: yes, with one exception that the checker found and then saw fixed, and one limit that is not solved. The checker was first shown to catch hand-built violations of every invariant, then to catch the deliberately broken strategy.
 
 - **The broken strategy is caught.** The naive read–check–write oversold in 6 of 6 Phase 1 runs, each flagged with lost-update witnesses; the worst confirmed 7011 orders for 500 units at 50000/s. In the chaos matrix it was flagged in 8 of 8 cells.
-- **The correct strategies hold under chaos.** 0 invariant violations in 40 cells: naive-serializable, pessimistic, optimistic, redis, buckets, each under every fault and the control, 2000 purchases at 100/s per cell. All 12963 purchases whose client timed out resolved to exactly one of "happened" or "did not happen".
+- **The correct strategies hold under chaos.** 0 invariant violations in 40 cells: naive-serializable, pessimistic, optimistic, redis, buckets, each under every fault and the control, 2000 purchases at 100/s per cell. All 9511 purchases whose client timed out resolved to exactly one of "happened" or "did not happen".
 - **The exception: the Redis/Postgres dual write.** With Postgres paused, the Redis strategy took 1478 units out of Redis with no order behind them, and `no-stuck-stock` failed. A reconciler that rolls orphaned claims forward, every 200 ms, made the same scenario pass.
-- **What I would ship for this sale: `redis-reconciled`.** In 3 bursts of 50000 buyers within 1 s it sold exactly 500 every time, told all 49500 others "sold out" with 0 timeouts, and was sold out after 333.2–649.2 ms; pessimistic locking left 26110–27305 buyers per burst without an answer. Sustained, it held 3000/s at p99 36.1 ms, pessimistic 1000/s.
+- **What I would ship for this sale: `redis-reconciled`.** In 3 bursts of 50000 buyers within 1 s it sold exactly 500 every time, told all 49500 others "sold out" with 0 timeouts, and was sold out after 200.1–266.7 ms; pessimistic locking left 10393–12576 buyers per burst without an answer. Sustained, it held 4000/s at p99 32.4 ms, pessimistic 2000/s.
 - **Safe is not served.** Every invariant above is safety, which a system that does nothing passes. Three liveness checks now run beside them, reading inventory's sold-out decisions from the event log: every request answered, no undersell, bounded p99. On inventory's own endpoint naive-serializable, pessimistic, optimistic, redis, buckets failed at least one at 50000/s, and naive-serializable, pessimistic, optimistic, redis, buckets also at the lower load.
-- **The limit: the saga.** That burst was measured on the inventory service's own endpoint. Through the full saga every strategy's knee lies between 200/s and 300/s, bounded by the saga's own writes, and nothing in front of it turns sold-out buyers away.
+- **The limit: the saga.** That burst was measured on the inventory service's own endpoint. Through the full saga, sustained, the knee of naive-serializable, optimistic, redis lies between 50/s and 300/s (for optimistic, redis one slow point, with a higher rate within the rule), while pessimistic, buckets stayed within the rule up to 400/s, the highest rate measured; the saga's own writes bound it. Sent the same crowd of 50000 buyers, every strategy left 28150–50000 buyers per burst without an answer. With the sold-out gate in front of the saga, pessimistic, optimistic, redis, buckets answered every buyer in every burst, naive-serializable not in every burst, but p99 stayed at 4428.7–8833.2 ms.
 
 Measured on Apple M3, 8 GiB; Docker VM 8 CPUs, 3.83 GiB; postgres 2 CPUs, 768 MiB; inventory 2 CPUs, 128 MiB; redis 1 CPU, 128 MiB; inventory pool 32 connections; load generator on the host, outside Docker, same machine. Every number on this page is read from `results/`.
 
@@ -125,26 +125,26 @@ Each FAIL names the invariant and its violation count; `redis` runs without its 
 
 | fault | invariant | finding |
 |---|---|---|
-| `none` | `log-no-oversell` | oversold-in-log: the log confirms 595 purchases of 500 units |
-| `none` | `no-oversell` | oversell: 595 confirmed orders for 500 units (95 oversold) |
-| `none` | `no-stuck-stock` | units-created: 95 more units accounted for than exist |
-| `kill` | `log-no-oversell` | oversold-in-log: the log confirms 620 purchases of 500 units |
-| `kill` | `no-oversell` | oversell: 620 confirmed orders for 500 units (120 oversold) |
-| `kill` | `no-stuck-stock` | units-created: 120 more units accounted for than exist |
-| `crash-after-commit` | `log-no-oversell` | oversold-in-log: the log confirms 710 purchases of 500 units |
-| `crash-after-commit` | `no-oversell` | oversell: 710 confirmed orders for 500 units (210 oversold) |
-| `crash-after-commit` | `no-stuck-stock` | units-created: 210 more units accounted for than exist |
-| `broker-restart` | `log-no-oversell` | oversold-in-log: the log confirms 503 purchases of 500 units |
-| `broker-restart` | `no-oversell` | oversell: 503 confirmed orders for 500 units (3 oversold) |
-| `broker-restart` | `no-stuck-stock` | units-created: 3 more units accounted for than exist |
-| `duplicates` | `log-no-oversell` | oversold-in-log: the log confirms 501 purchases of 500 units |
-| `duplicates` | `no-oversell` | oversell: 501 confirmed orders for 500 units (1 oversold) |
-| `duplicates` | `no-stuck-stock` | units-created: 1 more units accounted for than exist |
-| `network` | `log-no-oversell` | oversold-in-log: the log confirms 1121 purchases of 500 units |
-| `network` | `no-oversell` | oversell: 1121 confirmed orders for 500 units (621 oversold) |
-| `network` | `no-stuck-stock` | units-created: 725 more units accounted for than exist |
-| `ambiguous-payment` | `no-stuck-stock` | units-missing: 110 units are neither available, reserved nor sold |
-| `ttl-race` | `no-stuck-stock` | units-missing: 406 units are neither available, reserved nor sold |
+| `none` | `log-no-oversell` | oversold-in-log: the log confirms 502 purchases of 500 units |
+| `none` | `no-oversell` | oversell: 502 confirmed orders for 500 units (2 oversold) |
+| `none` | `no-stuck-stock` | units-created: 2 more units accounted for than exist |
+| `kill` | `log-no-oversell` | oversold-in-log: the log confirms 617 purchases of 500 units |
+| `kill` | `no-oversell` | oversell: 617 confirmed orders for 500 units (117 oversold) |
+| `kill` | `no-stuck-stock` | units-created: 117 more units accounted for than exist |
+| `crash-after-commit` | `log-no-oversell` | oversold-in-log: the log confirms 606 purchases of 500 units |
+| `crash-after-commit` | `no-oversell` | oversell: 606 confirmed orders for 500 units (106 oversold) |
+| `crash-after-commit` | `no-stuck-stock` | units-created: 106 more units accounted for than exist |
+| `broker-restart` | `log-no-oversell` | oversold-in-log: the log confirms 546 purchases of 500 units |
+| `broker-restart` | `no-oversell` | oversell: 546 confirmed orders for 500 units (46 oversold) |
+| `broker-restart` | `no-stuck-stock` | units-created: 47 more units accounted for than exist |
+| `duplicates` | `log-no-oversell` | oversold-in-log: the log confirms 515 purchases of 500 units |
+| `duplicates` | `no-oversell` | oversell: 515 confirmed orders for 500 units (15 oversold) |
+| `duplicates` | `no-stuck-stock` | units-created: 15 more units accounted for than exist |
+| `network` | `log-no-oversell` | oversold-in-log: the log confirms 1059 purchases of 500 units |
+| `network` | `no-oversell` | oversell: 1059 confirmed orders for 500 units (559 oversold) |
+| `network` | `no-stuck-stock` | units-created: 722 more units accounted for than exist |
+| `ambiguous-payment` | `no-stuck-stock` | units-missing: 114 units are neither available, reserved nor sold |
+| `ttl-race` | `no-stuck-stock` | units-missing: 437 units are neither available, reserved nor sold |
 
 Both kinds have one root cause, the lost update: naive writes back an absolute value computed from its read. Two claims that read the same stock both write it minus one and both record an order, so units are oversold, and the checker names the orders that installed the same stock version. A claim that read the stock before a concurrent release, which adds one in place, writes its stale value over the release, so the returned unit vanishes. Under ambiguous payments and the TTL race, where many reservations are released, the checker found units missing rather than oversold.
 
@@ -177,15 +177,15 @@ Open-loop load: requests leave at a fixed arrival rate whatever the replies, and
 
 | strategy | sustained | knee | p99 at sustained | checker |
 |---|---|---|---|---|
-| naive | 1000/s | 2000/s (p99 1887.7 ms) | 32.9 ms | failed at 250/s, 500/s, 1000/s, 2000/s, 3000/s |
-| naive-serializable | 500/s | 1000/s (goodput 406/s) | 43.8 ms | passed at every rate |
-| pessimistic | 1000/s | 2000/s (p99 3129.5 ms) | 63.1 ms | passed at every rate |
-| optimistic | 500/s | 1000/s (goodput 780/s) | 45.7 ms | passed at every rate |
-| redis | 3000/s | 4000/s (p99 170.8 ms) | 73.2 ms | failed at 6000/s |
-| redis-reconciled | 3000/s | 4000/s (p99 168.3 ms) | 36.1 ms | passed at every rate |
-| buckets | 3000/s | 4000/s (p99 948.4 ms) | 53.7 ms | passed at every rate |
+| naive | 2000/s | 3000/s (p99 1328.4 ms) | 22.6 ms | failed at 250/s, 500/s, 1000/s, 2000/s, 3000/s, 4000/s |
+| naive-serializable | 1000/s | 2000/s (goodput 753/s) | 46.6 ms | passed at every rate |
+| pessimistic | 2000/s | 3000/s (p99 2170.6 ms) | 34.6 ms | passed at every rate |
+| optimistic | 500/s | 1000/s (p99 107.0 ms) | 92.7 ms | passed at every rate |
+| redis | 4000/s | 6000/s (p99 104.1 ms) | 50.0 ms | passed at every rate |
+| redis-reconciled | 4000/s | 6000/s (p99 122.7 ms) | 32.4 ms | passed at every rate |
+| buckets | 3000/s | 4000/s (p99 101.4 ms) | 32.6 ms | passed at every rate |
 
-Throughput counts successful purchases only. The transport alone, the same HTTP path with no store behind it, held 16000/s at p99 39.4 ms, so every knee above belongs to its strategy; the generator never used more than 1.29 cores. naive is not plotted: its latency is that of wrong answers. A repetition is discarded and repeated when the host was busy, but its verdict is kept: redis at 6000/s (no-stuck-stock) failed in a discarded repetition, when overload cancelled requests between the Redis decrement and the Postgres insert, which is why that point is drawn hollow and why `redis-reconciled` is the variant to ship.
+Throughput counts successful purchases only. The transport alone, the same HTTP path with no store behind it, held 16000/s at p99 7.3 ms, so every knee above belongs to its strategy; the generator never used more than 0.98 cores. naive is not plotted: its latency is that of wrong answers. A repetition is discarded and repeated when the host was busy, but its verdict is kept.
 
 **Coordinated omission** (`results/phase2/coordinated_omission.json`). Same system, pessimistic at 500/s, docker pause of postgres for 1s starting 4s into the run. A closed-loop generator with 16 users, each waiting for its reply before sending again, reported p99 **24.8 ms**; the open-loop generator reported **1028.8 ms**, 41× more. The generators used 0.11 and 0.13 cores. The closed loop never sent the requests that would have arrived during the stall, so it measured one slow request per user. Both saw the same stall in their maximum (1136.5 ms and 1168.8 ms): coordinated omission hides how many requests met the stall, which is what a percentile counts.
 
@@ -206,23 +206,23 @@ Same Go code as naive, which oversold in all 6 Phase 1 runs: correctness lived i
 
 | strategy | timeouts (unknown) | p99 | sold out after | postgres cores | inventory cores |
 |---|---|---|---|---|---|
-| optimistic | 0 | 4635.1–4879.3 ms | 1167.5–1476.0 ms | 1.93–2.11 | 1.02–1.89 |
-| redis | 0 | 2043.9–2457.2 ms | 177.4–454.9 ms | 0.06–0.07 | 1.65–1.71 |
-| redis-reconciled | 0 | 3344.2–4061.3 ms | 333.2–649.2 ms | 0.08–0.12 | 1.53–1.59 |
-| naive-serializable | 7950–17755 | 5054.1–5312.6 ms | 2259.7–2585.2 ms | 2.08–2.12 | 1.00–1.17 |
-| buckets | 11256–19223 | 5007.3–5028.3 ms | 287.5–859.7 ms | 2.04–2.15 | 0.73–1.09 |
-| pessimistic | 26110–27305 | 5027.3–5044.4 ms | 517.0–894.2 ms | 1.16–1.24 | 0.78–0.96 |
+| naive-serializable | 0 | 2975.7–3112.5 ms | 1436.7–1584.8 ms | 1.97–1.99 | 1.55–1.60 |
+| optimistic | 0 | 2214.1–2382.6 ms | 691.1–787.9 ms | 1.98–2.04 | 1.59–1.75 |
+| redis | 0 | 900.4–1059.5 ms | 217.1–348.2 ms | 0.03–0.07 | 0.35–1.68 |
+| redis-reconciled | 0 | 920.7–1133.7 ms | 200.1–266.7 ms | 0.05–0.07 | 0.72–1.71 |
+| buckets | 0 | 2633.1–3595.2 ms | 232.1–361.4 ms | 2.05–2.08 | 1.08–1.44 |
+| pessimistic | 10393–12576 | 5000.2–5101.0 ms | 361.8–390.3 ms | 1.12–1.16 | 1.09–1.12 |
 
-Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only 1.16–1.24 cores while buyers timed out, waiting rather than working. Why buckets and naive-serializable also left buyers unanswered was not measured. The generator used at most 1.54 cores in any burst.
+Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only 1.12–1.16 cores while buyers timed out, waiting rather than working.  The generator used at most 1.44 cores in any burst.
 
 **Stranded stock, buckets** (`results/phase5/stranded`; 500 units, buyers at 2000/s, 3 repetitions). A buyer is routed to one bucket by key hash and told "sold out" when that bucket is empty, with no fallback to another. Median stranded answers, "sold out" while units remained elsewhere, and their share of all "sold out" answers, by bucket count N and demand as a multiple of stock:
 
 | N | demand 1.1× | demand 2× | demand 10× | unsold at 1.1× |
 |---|---|---|---|---|
 | 1 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0, 0, 0 |
-| 2 | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) | 0, 0, 0 |
-| 4 | 1 (2.0%) | 0 (0.0%) | 0 (0.0%) | 0, 0, 0 |
-| 8 | 12 (24.0%) | 11 (2.2%) | 4 (0.1%) | 0, 0, 0 |
+| 2 | 0 (0.0%) | 0 (0.0%) | 4 (0.1%) | 0, 0, 0 |
+| 4 | 2 (4.0%) | 23 (4.6%) | 0 (0.0%) | 0, 0, 0 |
+| 8 | 4 (8.0%) | 11 (2.2%) | 4 (0.1%) | 0, 0, 0 |
 | 16 | 43 (86.0%) | 40 (8.0%) | 36 (0.8%) | 9, 0, 0 |
 | 32 | 58 (100.0%) | 81 (16.2%) | 73 (1.6%) | 8, 5, 11 |
 | 64 | 62 (100.0%) | 160 (32.0%) | 164 (3.6%) | 12, 17, 9 |
@@ -233,13 +233,25 @@ The speed of buckets is paid in fairness: what grows with N is buyers turned awa
 
 | strategy | sustained | knee | p99 at sustained |
 |---|---|---|---|
-| naive-serializable | 200/s | 300/s | 61.4 ms |
-| pessimistic | 150/s | 200/s | 61.5 ms |
-| optimistic | 150/s | 200/s | 85.2 ms |
-| redis | 200/s | 300/s | 77.8 ms |
-| buckets | 150/s | 200/s | 82.4 ms |
+| naive-serializable | 200/s | 300/s | 53.6 ms |
+| pessimistic | 400/s | not reached by 400/s | 89.0 ms |
+| optimistic | 150/s | 200/s | 67.1 ms |
+| redis | none measured | 50/s | – |
+| buckets | 400/s | not reached by 400/s | 64.9 ms |
 
-At 300/s postgres used 1.28–1.42 cores and the order service 0.61–0.65, whatever the strategy: the orders, outbox rows and processed-message rows of the saga bound it, not the inventory claim. Every buyer who reaches the saga, sold out or not, costs an order row, outbox rows in two databases and two bus messages; a crowd like the one above needs a sold-out gate in front of the saga, which this repo does not have.
+For optimistic, redis a rate above the knee was within the rule again: the knee there is one slow point, not a capacity limit, and the point was not repeated to tell which. At 400/s postgres used 0.91–1.13 cores and the order service 0.46–0.51, whatever the strategy: the orders, outbox rows and processed-message rows of the saga bound it, not the inventory claim. Every buyer who reaches the saga, sold out or not, costs an order row, outbox rows in two databases and two bus messages.
+
+**The burst through the saga, with and without a sold-out gate** (`results/phase6/sagaburst`, `results/phase6/sagaburst-gate`; 50000 buyers within 1 s for 500 units, 3 repetitions, ranges across them). With `SOLD_OUT_GATE=1` the gateway asks inventory before starting a saga and answers "sold out" itself only on an empty read, a logged decision and a key with no order; anything else falls through to the saga, so a retry of a purchase that went through still hears about it.
+
+| strategy | unanswered, no gate | order rows, no gate | unanswered, gate | order rows, gate | p99, gate | "sold out" with stock, gate |
+|---|---|---|---|---|---|---|
+| naive-serializable | 31243–31273 | 19256–19286 | 0–4946 | 512–552 | 5064.9–8833.2 ms | 0 |
+| pessimistic | 47797–48987 | 1686–2734 | 0 | 512–520 | 4783.3–5109.9 ms | 0 |
+| optimistic | 34853–48029 | 2524–15673 | 0 | 512–553 | 4742.6–5134.0 ms | 0 |
+| redis | 28150–28891 | 21660–22409 | 0 | 512 | 4428.7–4558.5 ms | 0 |
+| buckets | 33107–50000 | 82–17447 | 0 | 552–602 | 5142.6–5767.0 ms | 8–30 |
+
+Every burst, gated or not, passed every invariant and every event-log check. Not every burst sold every unit, and why was not investigated. The gate turns buyers away before they cost an order row, which is what took the unanswered buyers away; it does not shorten the saga that the buyers before sold out still run, and p99 stayed above the 100.0 ms bound.
 
 ## How the checker could still be fooled
 
@@ -258,8 +270,9 @@ At 300/s postgres used 1.28–1.42 cores and the order service 0.61–0.65, what
 - **Mock payment provider.** Declines, latency and ambiguous timeouts are injected at configured rates; a real provider's failure modes, and its own idempotency semantics, are not modelled.
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
-- **Liveness verdicts exist only for the runs `make check` makes.** Every Phase 5 benchmark was measured before inventory logged its decisions: their sold-out answers did not wait for a broker acknowledgement, which the code now does, they were not measured again, and their latencies are those of the code without the log. The chaos matrix was re-run with the log, but its cells record the safety and event-log verdicts only, not liveness.
-- **Missed: the saga under the burst.** The flash sale was measured on the inventory service's endpoint, not through the saga, which has no sold-out gate.
+- **Every chaos and benchmark run started on battery.** Each chaos and benchmark result file records the power source its run started on (114 of 114 say battery). A run the host slept through is discarded, but on battery the CPU may run differently than on mains, and the knees above were not measured on mains to compare.
+- **Too few repetitions for the saga.** Its curves were measured with 2 repetitions per rate, and a single slow repetition decides a knee, as the strategies whose knee was followed by a rate within the rule show.
+- **The gate is off by default and was measured only in the burst.** The sweep, flash sale and chaos matrix ran without it, except for the gated chaos run of optimistic in `results/phase6/gate`.
 
 ## Layout
 

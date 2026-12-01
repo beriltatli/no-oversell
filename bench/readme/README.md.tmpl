@@ -11,7 +11,7 @@ On one laptop, for {{len .Chaos.Correct}} inventory strategies under {{.Chaos.Fa
 - **The exception: the Redis/Postgres dual write.** With Postgres paused, the Redis strategy took {{.DualWrite.Missing}} units out of Redis with no order behind them, and `no-stuck-stock` failed. A reconciler that rolls orphaned claims forward, every {{.DualWrite.Interval}}, made the same scenario pass.
 - **What I would ship for this sale: `redis-reconciled`.** {{with .Flash.Ship}}In {{$.Flash.Reps}} bursts of {{$.Crowd}} buyers within {{secs $.Window}} it sold exactly {{$.Stock}} every time, told all {{$.Flash.Losers}} others "sold out" with {{.Unknown}} timeouts, and was sold out after {{.SoldOutAfter}}{{end}}; pessimistic locking left {{.Flash.Pessimist.Unknown}} buyers per burst without an answer. Sustained, it held {{rate (.Sweep.Of "redis-reconciled").Sustained}} at p99 {{ms (.Sweep.Of "redis-reconciled").P99}}, pessimistic {{rate (.Sweep.Of "pessimistic").Sustained}}.
 - **Safe is not served.** Every invariant above is safety, which a system that does nothing passes. Three liveness checks now run beside them, reading inventory's sold-out decisions from the event log: every request answered, no undersell, bounded p99. On inventory's own endpoint {{with .Live.FailedTop}}{{join . ", "}} failed at least one at {{rate $.Live.TopRate}}{{else}}every strategy passed them at {{rate $.Live.TopRate}}{{end}}{{with .Live.FailedLow}}, and {{join . ", "}} also at the lower load{{end}}.
-- **The limit: the saga.** That burst was measured on the inventory service's own endpoint. Through the full saga every strategy's knee lies between {{rate .Saga.MinKnee}} and {{rate .Saga.MaxKnee}}, bounded by the saga's own writes, and nothing in front of it turns sold-out buyers away.
+- **The limit: the saga.** That burst was measured on the inventory service's own endpoint. Through the full saga, sustained, {{with .Saga.Kneed}}the knee of {{join . ", "}} lies between {{rate $.Saga.MinKnee}} and {{rate $.Saga.MaxKnee}}{{with $.Saga.Recovered}} (for {{join . ", "}} one slow point, with a higher rate within the rule){{end}}{{end}}{{with .Saga.Unkneed}}{{if $.Saga.Kneed}}, while {{end}}{{join . ", "}} stayed within the rule up to {{rate $.Saga.TopRate}}, the highest rate measured{{end}}; the saga's own writes bound it. {{with .Burst}}Sent the same crowd of {{.Crowd}} buyers, every strategy left {{.UngatedUnknown}} buyers per burst without an answer. With the sold-out gate in front of the saga, {{with .Answered}}{{join . ", "}} answered every buyer in every burst{{else}}no strategy answered every buyer in every burst{{end}}{{with .Unanswered}}, {{join . ", "}} not in every burst{{end}}, but p99 stayed at {{.GatedP99}}.{{end}}
 
 Measured on {{.Env.Host}}; Docker VM {{.Env.VM}}; {{.Env.Limits}}; inventory pool {{.Env.Pool}} connections; load generator {{.Env.Generator}}. Every number on this page is read from `results/`.
 
@@ -174,7 +174,7 @@ Same Go code as naive, which oversold in all {{.Naive.Total}} Phase 1 runs: corr
 | {{.Strategy}} | {{.Unknown}} | {{.P99}} | {{.SoldOutAfter}} | {{.Postgres}} | {{.Inventory}} |
 {{- end}}
 
-Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only {{.Flash.Pessimist.Postgres}} cores while buyers timed out, waiting rather than working. Why buckets and naive-serializable also left buyers unanswered was not measured. The generator used at most {{cores .Flash.GeneratorCores}} cores in any burst.
+Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only {{.Flash.Pessimist.Postgres}} cores while buyers timed out, waiting rather than working. {{with .Flash.AlsoUnanswered}}Why {{join . " and "}} also left buyers unanswered was not measured.{{end}} The generator used at most {{cores .Flash.GeneratorCores}} cores in any burst.
 
 **Stranded stock, buckets** (`results/phase5/stranded`; {{.Stranded.Initial}} units, buyers at {{rate .Stranded.Rate}}, {{.Stranded.Reps}} repetitions). A buyer is routed to one bucket by key hash and told "sold out" when that bucket is empty, with no fallback to another. Median stranded answers, "sold out" while units remained elsewhere, and their share of all "sold out" answers, by bucket count N and demand as a multiple of stock:
 
@@ -191,10 +191,20 @@ The speed of buckets is paid in fairness: what grows with N is buyers turned awa
 | strategy | sustained | knee | p99 at sustained |
 |---|---|---|---|
 {{- range .Saga.Rows}}
-| {{.Strategy}} | {{rate .Sustained}} | {{rate .Knee}} | {{ms .P99}} |
+| {{.Strategy}} | {{if .Sustained}}{{rate .Sustained}}{{else}}none measured{{end}} | {{if .Knee}}{{rate .Knee}}{{else}}not reached by {{rate $.Saga.TopRate}}{{end}} | {{if .Sustained}}{{ms .P99}}{{else}}–{{end}} |
 {{- end}}
 
-At {{rate .Saga.TopRate}} postgres used {{.Saga.PostgresCPU}} cores and the order service {{.Saga.OrderCPU}}, whatever the strategy: the orders, outbox rows and processed-message rows of the saga bound it, not the inventory claim. Every buyer who reaches the saga, sold out or not, costs an order row, outbox rows in two databases and two bus messages; a crowd like the one above needs a sold-out gate in front of the saga, which this repo does not have.
+{{with .Saga.Recovered}}For {{join . ", "}} a rate above the knee was within the rule again: the knee there is one slow point, not a capacity limit, and the point was not repeated to tell which. {{end}}At {{rate .Saga.TopRate}} postgres used {{.Saga.PostgresCPU}} cores and the order service {{.Saga.OrderCPU}}, whatever the strategy: the orders, outbox rows and processed-message rows of the saga bound it, not the inventory claim. Every buyer who reaches the saga, sold out or not, costs an order row, outbox rows in two databases and two bus messages.
+
+**The burst through the saga, with and without a sold-out gate** (`results/phase6/sagaburst`, `results/phase6/sagaburst-gate`; {{with .Burst}}{{.Crowd}} buyers within {{secs .Window}} for {{.Initial}} units, {{.Reps}} repetitions, ranges across them{{end}}). With `SOLD_OUT_GATE=1` the gateway asks inventory before starting a saga and answers "sold out" itself only on an empty read, a logged decision and a key with no order; anything else falls through to the saga, so a retry of a purchase that went through still hears about it.
+
+| strategy | unanswered, no gate | order rows, no gate | unanswered, gate | order rows, gate | p99, gate | "sold out" with stock, gate |
+|---|---|---|---|---|---|---|
+{{- range .Burst.Rows}}
+| {{.Strategy}} | {{.Without.Unknown}} | {{.Without.Orders}} | {{.With.Unknown}} | {{.With.Orders}} | {{.With.P99}} | {{.With.WithStock}} |
+{{- end}}
+
+{{if .Burst.Passed}}Every burst, gated or not, passed every invariant and every event-log check.{{else}}Not every burst passed every invariant and event-log check.{{end}} {{if .Burst.AllSold}}Every burst sold every unit.{{else}}Not every burst sold every unit, and why was not investigated.{{end}} The gate turns buyers away before they cost an order row, which is what took the unanswered buyers away; it does not shorten the saga that the buyers before sold out still run, and p99 stayed above the {{ms .Live.Bound}} bound.
 
 ## How the checker could still be fooled
 
@@ -213,8 +223,9 @@ At {{rate .Saga.TopRate}} postgres used {{.Saga.PostgresCPU}} cores and the orde
 - **Mock payment provider.** Declines, latency and ambiguous timeouts are injected at configured rates; a real provider's failure modes, and its own idempotency semantics, are not modelled.
 - **No multi-region, one Postgres.** The three databases live in one Postgres container; there is no replication, failover or network partition between regions.
 - **Redpanda single node in dev-container mode.** A broker restart tests reconnection and redelivery, not replication or leader failover.
-- **Liveness verdicts exist only for the runs `make check` makes.** Every Phase 5 benchmark was measured before inventory logged its decisions: their sold-out answers did not wait for a broker acknowledgement, which the code now does, they were not measured again, and their latencies are those of the code without the log. The chaos matrix was re-run with the log, but its cells record the safety and event-log verdicts only, not liveness.
-- **Missed: the saga under the burst.** The flash sale was measured on the inventory service's endpoint, not through the saga, which has no sold-out gate.
+- **{{with .Power}}{{if eq .Battery .Total}}Every chaos and benchmark run started on battery.{{else}}{{.Battery}} of {{.Total}} chaos and benchmark runs started on battery.{{end}}{{end}}** Each chaos and benchmark result file records the power source its run started on ({{.Power.Battery}} of {{.Power.Total}} say battery). A run the host slept through is discarded, but on battery the CPU may run differently than on mains, and the knees above were not measured on mains to compare.
+- **Too few repetitions for the saga.** Its curves were measured with {{.Saga.Repetitions}} repetitions per rate, and a single slow repetition decides a knee, as the strategies whose knee was followed by a rate within the rule show.
+- **The gate is off by default and was measured only in the burst.** The sweep, flash sale and chaos matrix ran without it, except for the gated chaos run of optimistic in `results/phase6/gate`.
 
 ## Layout
 

@@ -31,6 +31,8 @@ type Data struct {
 	Flash        FlashSummary
 	Stranded     StrandedSummary
 	Saga         SagaSummary
+	Burst        BurstSummary
+	Power        PowerSummary
 }
 
 type Env struct {
@@ -225,6 +227,9 @@ type FlashSummary struct {
 	AllPassed      bool
 	Ship           FlashRow
 	Pessimist      FlashRow
+	// AlsoUnanswered are the strategies other than pessimistic that left
+	// a buyer without an answer in some burst.
+	AlsoUnanswered []string
 	Losers         int
 }
 
@@ -248,6 +253,8 @@ type StrandedSummary struct {
 	Passed  bool
 }
 
+// SagaRow is one strategy's saga curve. Knee is zero when no measured rate
+// broke the rule.
 type SagaRow struct {
 	Strategy  string
 	Sustained float64
@@ -256,8 +263,14 @@ type SagaRow struct {
 }
 
 type SagaSummary struct {
-	Rows                  []SagaRow
-	MinKnee, MaxKnee      float64
+	Rows []SagaRow
+	// MinKnee and MaxKnee span the strategies that reached a knee
+	// (Kneed); Unkneed stayed within the rule at every measured rate.
+	MinKnee, MaxKnee float64
+	Kneed, Unkneed   []string
+	// Recovered are strategies with a rate above their knee that was
+	// within the rule again: a slow point, not a capacity limit.
+	Recovered             []string
 	Duration, Warmup      time.Duration
 	Repetitions           int
 	TTL                   time.Duration
@@ -292,7 +305,7 @@ func build(r *results) (Data, error) {
 	}
 	for _, f := range []func(*Data, *results) error{
 		naiveSummary, serializable, liveSummary, coordinated, dualWriteSummary, outboxSummary,
-		chaosSummary, sweepSummary, flashSummary, strandedSummary, sagaSummary,
+		chaosSummary, sweepSummary, flashSummary, strandedSummary, sagaSummary, burstSummary, powerSummary,
 	} {
 		if err := f(&d, r); err != nil {
 			return d, err
@@ -731,6 +744,9 @@ func flashSummary(d *Data, r *results) error {
 		row.Postgres = span(pg, "%.2f", "")
 		row.Inventory = span(inv, "%.2f", "")
 		f.Rows = append(f.Rows, row)
+		if row.UnknownMax > 0 && name != "pessimistic" {
+			f.AlsoUnanswered = append(f.AlsoUnanswered, name)
+		}
 		switch name {
 		case "redis-reconciled":
 			f.Ship = row
@@ -813,10 +829,21 @@ func sagaSummary(d *Data, r *results) error {
 				}
 			}
 		}
-		if s.MinKnee == 0 || sw.Knee < s.MinKnee {
-			s.MinKnee = sw.Knee
+		if sw.Knee == 0 {
+			s.Unkneed = append(s.Unkneed, name)
+		} else {
+			s.Kneed = append(s.Kneed, name)
+			if s.MinKnee == 0 || sw.Knee < s.MinKnee {
+				s.MinKnee = sw.Knee
+			}
+			s.MaxKnee = max(s.MaxKnee, sw.Knee)
+			for _, p := range sw.Points {
+				if p.Rate > sw.Knee && p.WithinSLO {
+					s.Recovered = append(s.Recovered, name)
+					break
+				}
+			}
 		}
-		s.MaxKnee = max(s.MaxKnee, sw.Knee)
 		s.Rows = append(s.Rows, row)
 	}
 	// The CPU at the highest rate every strategy was measured at shows what
@@ -846,6 +873,112 @@ func sagaSummary(d *Data, r *results) error {
 	}
 	s.PostgresCPU = span(pg, "%.2f", "")
 	s.OrderCPU = span(order, "%.2f", "")
+	return nil
+}
+
+// BurstRow is one strategy's crowd through the saga, without and with the
+// sold-out gate; each field is a range across repetitions.
+type BurstRow struct {
+	Strategy string
+	Without  BurstCell
+	With     BurstCell
+}
+
+type BurstCell struct {
+	Sold, Unknown, Orders, P99, WithStock string
+	// UnknownMax is the most buyers left without an answer in any burst.
+	UnknownMax int
+}
+
+type BurstSummary struct {
+	Rows           []BurstRow
+	Crowd, Initial int
+	Window         time.Duration
+	Reps           int
+	// AllSold is true when every burst, gated or not, sold every unit.
+	AllSold bool
+	// Passed is true when every burst passed every invariant and every
+	// event-log check.
+	Passed bool
+	// Answered are the strategies that, gated, left no buyer unanswered
+	// in any burst; Unanswered left some.
+	Answered, Unanswered []string
+	// UngatedUnknown spans the buyers left unanswered without the gate,
+	// over every strategy and burst; GatedP99 spans p99 with it.
+	UngatedUnknown, GatedP99 string
+}
+
+func burstCell(b sagaBurst, s *BurstSummary) BurstCell {
+	var sold, unknown, orders, p99, stock []float64
+	var c BurstCell
+	for _, rep := range b.Reps {
+		sold = append(sold, float64(rep.Sold))
+		unknown = append(unknown, float64(rep.Answers.Unknown))
+		orders = append(orders, float64(rep.Orders))
+		p99 = append(p99, msf(rep.Answers.P99))
+		stock = append(stock, float64(rep.Answers.WithStock))
+		c.UnknownMax = max(c.UnknownMax, rep.Answers.Unknown)
+		if rep.Sold != b.Initial {
+			s.AllSold = false
+		}
+		if len(rep.Verdict.failed())+len(rep.EventLog.failed()) > 0 {
+			s.Passed = false
+		}
+	}
+	c.Sold = span(sold, "%.0f", "")
+	c.Unknown = span(unknown, "%.0f", "")
+	c.Orders = span(orders, "%.0f", "")
+	c.P99 = span(p99, "%.1f", " ms")
+	c.WithStock = span(stock, "%.0f", "")
+	return c
+}
+
+func burstSummary(d *Data, r *results) error {
+	s := &d.Burst
+	s.AllSold, s.Passed = true, true
+	var ungated, gatedP99 []float64
+	for _, name := range ordered(r.burst) {
+		b, ok := r.burstGated[name]
+		if !ok {
+			return fmt.Errorf("saga burst: %s has no gated run", name)
+		}
+		s.Crowd, s.Initial, s.Window, s.Reps = b.Crowd, b.Initial, b.Window, len(b.Reps)
+		row := BurstRow{Strategy: name, Without: burstCell(r.burst[name], s), With: burstCell(b, s)}
+		for _, rep := range r.burst[name].Reps {
+			ungated = append(ungated, float64(rep.Answers.Unknown))
+		}
+		for _, rep := range b.Reps {
+			gatedP99 = append(gatedP99, msf(rep.Answers.P99))
+		}
+		if row.With.UnknownMax == 0 {
+			s.Answered = append(s.Answered, name)
+		} else {
+			s.Unanswered = append(s.Unanswered, name)
+		}
+		s.Rows = append(s.Rows, row)
+	}
+	if len(s.Rows) == 0 {
+		return fmt.Errorf("saga burst: no results")
+	}
+	s.UngatedUnknown = span(ungated, "%.0f", "")
+	s.GatedP99 = span(gatedP99, "%.1f", " ms")
+	return nil
+}
+
+// PowerSummary counts the result files that record their power source,
+// and those whose run started on battery.
+type PowerSummary struct{ Battery, Total int }
+
+func powerSummary(d *Data, r *results) error {
+	for _, p := range r.power {
+		d.Power.Total++
+		if strings.Contains(p, "Battery") {
+			d.Power.Battery++
+		}
+	}
+	if d.Power.Total == 0 {
+		return fmt.Errorf("no result file records its power source")
+	}
 	return nil
 }
 
