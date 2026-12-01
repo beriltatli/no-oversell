@@ -3,7 +3,7 @@ SERVICES := inventory order payment gateway
 GOOS_VM  := linux
 GOARCH_VM := $(shell go env GOARCH)
 
-.PHONY: check unit integration build up down logs chaos bench readme
+.PHONY: check unit integration build up down logs chaos bench readme clean-docker
 
 check: unit integration
 
@@ -28,6 +28,12 @@ down:
 
 logs:
 	$(COMPOSE) logs --tail=100
+
+# After a run: the stack and its volumes, and Docker's build cache. Only
+# this project's containers and volumes; other images are left alone.
+clean-docker:
+	$(COMPOSE) down -v
+	docker builder prune -f
 
 # Resumes: a cell with a result in results/phase4/chaos is not run again;
 # delete the directory, or pass ARGS=-force, to start over.

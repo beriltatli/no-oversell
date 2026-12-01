@@ -12,7 +12,7 @@ import (
 // must be repeated, whatever else it reports.
 func TestGuardRepeatsAnAttemptTheHostSleptThrough(t *testing.T) {
 	sleeps := []time.Duration{15 * time.Minute, 0}
-	g := Guard{AllowNoise: true, power: onMains, slept: func(_, _ time.Time) time.Duration {
+	g := Guard{AllowNoise: true, power: onMains, free: plenty, slept: func(_, _ time.Time) time.Duration {
 		d := sleeps[0]
 		sleeps = sleeps[1:]
 		return d
@@ -58,7 +58,7 @@ func TestGuardRefusesToStartOnBattery(t *testing.T) {
 		{Source: "Now drawing from 'Battery Power'"},
 		{Source: "Now drawing from 'AC Power'", LowPowerMode: true},
 	} {
-		g := Guard{AllowNoise: true, slept: noSleep, power: func(context.Context) (PowerState, error) { return p, nil }}
+		g := Guard{AllowNoise: true, slept: noSleep, free: plenty, power: func(context.Context) (PowerState, error) { return p, nil }}
 		runs := 0
 		_, _, _, err := g.Keep(context.Background(), func(int) (time.Duration, error) {
 			runs++
@@ -81,7 +81,7 @@ func TestGuardRepeatsAnAttemptThatLeftMains(t *testing.T) {
 		{Source: "Now drawing from 'Battery Power'"},
 	}
 	calls := 0
-	g := Guard{AllowNoise: true, slept: noSleep, power: func(context.Context) (PowerState, error) {
+	g := Guard{AllowNoise: true, slept: noSleep, free: plenty, power: func(context.Context) (PowerState, error) {
 		calls++
 		if calls == 2 {
 			return states[1], nil
@@ -102,7 +102,7 @@ func TestGuardRepeatsAnAttemptThatLeftMains(t *testing.T) {
 
 func TestGuardMeasuresOnBatteryWhenAllowed(t *testing.T) {
 	t.Setenv(AllowBattery, "1")
-	g := Guard{AllowNoise: true, slept: noSleep, power: func(context.Context) (PowerState, error) {
+	g := Guard{AllowNoise: true, slept: noSleep, free: plenty, power: func(context.Context) (PowerState, error) {
 		return PowerState{Source: "Now drawing from 'Battery Power'"}, nil
 	}}
 	if _, a, _, err := g.Keep(context.Background(), func(int) (time.Duration, error) { return 0, nil }); err != nil || a.Power.OnMains() {
@@ -116,5 +116,19 @@ func TestParsePower(t *testing.T) {
 	p := parsePower(batt, settings)
 	if p.Source != "Now drawing from 'AC Power'" || !p.LowPowerMode || p.OnMains() {
 		t.Errorf("parsePower = %+v, OnMains %v", p, p.OnMains())
+	}
+}
+
+func plenty() (uint64, error) { return 100 << 30, nil }
+
+func TestGuardRefusesToStartOnAFullDisk(t *testing.T) {
+	g := Guard{AllowNoise: true, slept: noSleep, power: onMains, free: func() (uint64, error) { return 1 << 30, nil }}
+	runs := 0
+	_, _, _, err := g.Keep(context.Background(), func(int) (time.Duration, error) {
+		runs++
+		return 0, nil
+	})
+	if err == nil || !strings.Contains(err.Error(), "GiB free") || runs != 0 {
+		t.Errorf("err = %v after %d runs, want a refusal before any", err, runs)
 	}
 }

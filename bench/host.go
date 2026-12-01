@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -213,4 +214,19 @@ func parsePower(batt, settings string) PowerState {
 		}
 	}
 	return p
+}
+
+// MinFreeDisk is the free space on the host below which a measurement does
+// not start. Docker's disk grows on the host as Redpanda and Postgres
+// write, and on 2026-12-01 a full disk stopped the Go compiler and Docker
+// mid-session.
+const MinFreeDisk = 5 << 30
+
+// FreeDisk is the space available to this user on the volume holding dir.
+func FreeDisk(dir string) (uint64, error) {
+	var st syscall.Statfs_t
+	if err := syscall.Statfs(dir, &st); err != nil {
+		return 0, fmt.Errorf("statfs %s: %w", dir, err)
+	}
+	return st.Bavail * uint64(st.Bsize), nil
 }

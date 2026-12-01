@@ -34,6 +34,7 @@ type Guard struct {
 	// slept replaces Slept in tests, power replaces ReadPower.
 	slept func(start, end time.Time) time.Duration
 	power func(context.Context) (PowerState, error)
+	free  func() (uint64, error)
 }
 
 // Attempt is the host as one kept attempt saw it.
@@ -68,9 +69,21 @@ func (g Guard) Keep(ctx context.Context, run func(attempt int) (time.Duration, e
 		power = ReadPower
 	}
 	allowBattery := os.Getenv(AllowBattery) == "1"
+	free := g.free
+	if free == nil {
+		free = func() (uint64, error) { return FreeDisk(".") }
+	}
 	for attempt := 0; ; attempt++ {
 		var before HostNoise
 		var err error
+		avail, err := free()
+		if err != nil {
+			return 0, a, discarded, err
+		}
+		if avail < MinFreeDisk {
+			return 0, a, discarded, fmt.Errorf("not measuring with %.1f GiB free on the host, under %d GiB: Docker's disk grows during a run; free space first",
+				float64(avail)/(1<<30), MinFreeDisk>>30)
+		}
 		powerBefore, err := power(ctx)
 		if err != nil {
 			return 0, a, discarded, err
