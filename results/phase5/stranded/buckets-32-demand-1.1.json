@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:09:04.005396+03:00",
+    "written": "2026-12-01T23:20:53.701341+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "buckets"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "buckets": 32,
   "buyers": 550,
@@ -43,17 +44,17 @@
       "summary": {
         "count": 550,
         "rate": 2000,
-        "wall_ns": 278162458,
-        "ok": 492,
-        "fail": 58,
+        "wall_ns": 326379750,
+        "ok": 493,
+        "fail": 57,
         "unknown": 0,
-        "generator_cores": 0.37864922807088514,
-        "send_lag_p99_ns": 918666,
-        "send_lag_max_ns": 3079375
+        "generator_cores": 0.44095260199200464,
+        "send_lag_p99_ns": 12971792,
+        "send_lag_max_ns": 16118625
       },
-      "units_sold": 492,
-      "units_unsold": 8,
-      "stranded_answers": 58,
+      "units_sold": 493,
+      "units_unsold": 7,
+      "stranded_answers": 57,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -100,32 +101,32 @@
       },
       "answers": {
         "total": 550,
-        "sales": 492,
-        "sold_out": 58,
+        "sales": 493,
+        "sold_out": 57,
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 103373750,
-        "sold_out_with_stock": 58,
+        "p99_ns": 150838167,
+        "sold_out_with_stock": 57,
         "sold_out_unlogged": 0,
-        "unsold_with_demand": 8
+        "unsold_with_demand": 7
       }
     },
     {
       "summary": {
         "count": 550,
         "rate": 2000,
-        "wall_ns": 275132333,
-        "ok": 495,
-        "fail": 55,
+        "wall_ns": 274994041,
+        "ok": 498,
+        "fail": 52,
         "unknown": 0,
-        "generator_cores": 0.27330484636278646,
-        "send_lag_p99_ns": 1422083,
-        "send_lag_max_ns": 2160458
+        "generator_cores": 0.3928303304579607,
+        "send_lag_p99_ns": 4281791,
+        "send_lag_max_ns": 5583291
       },
-      "units_sold": 495,
-      "units_unsold": 5,
-      "stranded_answers": 55,
+      "units_sold": 498,
+      "units_unsold": 2,
+      "stranded_answers": 52,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -158,8 +159,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -172,32 +173,32 @@
       },
       "answers": {
         "total": 550,
-        "sales": 495,
-        "sold_out": 55,
+        "sales": 498,
+        "sold_out": 52,
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 41987791,
-        "sold_out_with_stock": 55,
+        "p99_ns": 139909708,
+        "sold_out_with_stock": 52,
         "sold_out_unlogged": 0,
-        "unsold_with_demand": 5
+        "unsold_with_demand": 2
       }
     },
     {
       "summary": {
         "count": 550,
         "rate": 2000,
-        "wall_ns": 275044167,
-        "ok": 489,
-        "fail": 61,
+        "wall_ns": 274999750,
+        "ok": 493,
+        "fail": 57,
         "unknown": 0,
-        "generator_cores": 0.38395651560936395,
-        "send_lag_p99_ns": 203042,
-        "send_lag_max_ns": 756417
+        "generator_cores": 0.34934577213252016,
+        "send_lag_p99_ns": 665375,
+        "send_lag_max_ns": 2786125
       },
-      "units_sold": 489,
-      "units_unsold": 11,
-      "stranded_answers": 61,
+      "units_sold": 493,
+      "units_unsold": 7,
+      "stranded_answers": 57,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -230,8 +231,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -244,15 +245,15 @@
       },
       "answers": {
         "total": 550,
-        "sales": 489,
-        "sold_out": 61,
+        "sales": 493,
+        "sold_out": 57,
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 32495333,
-        "sold_out_with_stock": 61,
+        "p99_ns": 125378042,
+        "sold_out_with_stock": 57,
         "sold_out_unlogged": 0,
-        "unsold_with_demand": 11
+        "unsold_with_demand": 7
       }
     }
   ],

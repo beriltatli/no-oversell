@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:08:21.866026+03:00",
+    "written": "2026-12-01T23:20:10.966232+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "buckets"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "buckets": 16,
   "buyers": 1000,
@@ -43,17 +44,17 @@
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500176042,
+        "wall_ns": 500138459,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.43848361693421534,
-        "send_lag_p99_ns": 235625,
-        "send_lag_max_ns": 444042
+        "generator_cores": 0.4053017646459378,
+        "send_lag_p99_ns": 11973209,
+        "send_lag_max_ns": 15371625
       },
       "units_sold": 500,
       "units_unsold": 0,
-      "stranded_answers": 64,
+      "stranded_answers": 34,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -105,8 +106,8 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 66644667,
-        "sold_out_with_stock": 64,
+        "p99_ns": 66269000,
+        "sold_out_with_stock": 34,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0
       }
@@ -115,17 +116,17 @@
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500220167,
+        "wall_ns": 500284542,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.38245559179944055,
-        "send_lag_p99_ns": 193667,
-        "send_lag_max_ns": 572042
+        "generator_cores": 0.39301034410133734,
+        "send_lag_p99_ns": 327417,
+        "send_lag_max_ns": 1525167
       },
       "units_sold": 500,
       "units_unsold": 0,
-      "stranded_answers": 40,
+      "stranded_answers": 79,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -158,8 +159,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -177,8 +178,8 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 6956250,
-        "sold_out_with_stock": 40,
+        "p99_ns": 109764750,
+        "sold_out_with_stock": 79,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0
       }
@@ -187,17 +188,17 @@
       "summary": {
         "count": 1000,
         "rate": 2000,
-        "wall_ns": 500131000,
+        "wall_ns": 500133417,
         "ok": 500,
         "fail": 500,
         "unknown": 0,
-        "generator_cores": 0.42846974092787693,
-        "send_lag_p99_ns": 10807250,
-        "send_lag_max_ns": 14985208
+        "generator_cores": 0.2796693747020707,
+        "send_lag_p99_ns": 41503208,
+        "send_lag_max_ns": 44303000
       },
       "units_sold": 500,
       "units_unsold": 0,
-      "stranded_answers": 38,
+      "stranded_answers": 28,
       "verdict": {
         "money-conservation": {
           "status": "SKIP",
@@ -230,8 +231,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -249,8 +250,8 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 46274541,
-        "sold_out_with_stock": 38,
+        "p99_ns": 110433625,
+        "sold_out_with_stock": 28,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0
       }

@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:04:44.435033+03:00",
+    "written": "2026-12-01T23:16:30.516122+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "buckets"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "buckets": 1,
   "buyers": 5000,
@@ -43,13 +44,13 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500199750,
+        "wall_ns": 2500334500,
         "ok": 500,
         "fail": 4500,
         "unknown": 0,
-        "generator_cores": 0.3835037580497318,
-        "send_lag_p99_ns": 1800000,
-        "send_lag_max_ns": 22475209
+        "generator_cores": 0.2991691711648981,
+        "send_lag_p99_ns": 2151583,
+        "send_lag_max_ns": 16919041
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -86,8 +87,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -105,7 +106,7 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 47380334,
+        "p99_ns": 162777125,
         "sold_out_with_stock": 0,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0
@@ -115,13 +116,13 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500239792,
+        "wall_ns": 2500977125,
         "ok": 500,
         "fail": 4500,
         "unknown": 0,
-        "generator_cores": 0.3900505875957997,
-        "send_lag_p99_ns": 241292,
-        "send_lag_max_ns": 8690209
+        "generator_cores": 0.338318968031345,
+        "send_lag_p99_ns": 2646334,
+        "send_lag_max_ns": 16451792
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -158,8 +159,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -177,7 +178,7 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 59647500,
+        "p99_ns": 124454375,
         "sold_out_with_stock": 0,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0
@@ -187,13 +188,13 @@
       "summary": {
         "count": 5000,
         "rate": 2000,
-        "wall_ns": 2500189583,
+        "wall_ns": 2500319584,
         "ok": 500,
         "fail": 4500,
         "unknown": 0,
-        "generator_cores": 0.36138259520138155,
-        "send_lag_p99_ns": 223125,
-        "send_lag_max_ns": 5658458
+        "generator_cores": 0.2563576288814126,
+        "send_lag_p99_ns": 2921625,
+        "send_lag_max_ns": 23320834
       },
       "units_sold": 500,
       "units_unsold": 0,
@@ -230,8 +231,8 @@
       },
       "liveness": {
         "bounded-latency": {
-          "status": "PASS",
-          "violations": 0
+          "status": "FAIL",
+          "violations": 1
         },
         "every-request-answered": {
           "status": "PASS",
@@ -249,7 +250,7 @@
         "errors": 0,
         "unknown": 0,
         "no_reply": 0,
-        "p99_ns": 41149166,
+        "p99_ns": 293409625,
         "sold_out_with_stock": 0,
         "sold_out_unlogged": 0,
         "unsold_with_demand": 0

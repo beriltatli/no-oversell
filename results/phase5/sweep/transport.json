@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T18:21:55.036851+03:00",
+    "written": "2026-12-06T16:42:15.62757+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "naive"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "buckets": 8,
   "busy_host_rule": "a repetition is discarded and repeated if processes outside the experiment used more than 0.5 cores while it ran",
@@ -30,22 +31,22 @@
       {
         "rate": 250,
         "goodput_per_s": 250,
-        "p50_ns": 1291875,
-        "p95_ns": 2154750,
-        "p99_ns": 5218292,
-        "max_ns": 15019667,
-        "p99_min_ns": 4168916,
-        "p99_max_ns": 5825375,
-        "generator_cores": 0.09645566913492866,
+        "p50_ns": 1324666,
+        "p95_ns": 3476917,
+        "p99_ns": 8228083,
+        "max_ns": 15442042,
+        "p99_min_ns": 7251084,
+        "p99_max_ns": 8527916,
+        "generator_cores": 0.10784116525273009,
         "host_noise": {
-          "cores": 0.22731582290863406,
-          "top_process": "mdworker_shared",
-          "top_process_cores": 0.039533186650100395
+          "cores": 0.42338552528893375,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.06564116655880876
         },
         "host_noise_during": {
-          "cores": 0.2512473576800126,
-          "top_process": "Claude Helper (Renderer)",
-          "top_process_cores": 0.01529331743065003
+          "cores": 0.42096828703590455,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.06961749451488275
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -60,27 +61,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1291875,
-              "p95_ns": 2297417,
-              "p99_ns": 5825375,
-              "max_ns": 15019667,
+              "p50_ns": 1246625,
+              "p95_ns": 3476917,
+              "p99_ns": 8228083,
+              "max_ns": 14622792,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7997642208,
+              "wall_ns": 8003585625,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.09268306592392135,
-              "send_lag_p99_ns": 515208,
-              "send_lag_max_ns": 2192083
+              "generator_cores": 0.10784116525273009,
+              "send_lag_p99_ns": 627250,
+              "send_lag_max_ns": 4087083
             },
             "host_noise_during": {
-              "cores": 0.2512473576800126,
-              "top_process": "Claude Helper (Renderer)",
-              "top_process_cores": 0.01529331743065003
+              "cores": 0.4191218483615247,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.07402671605501566
             }
           },
           {
@@ -93,27 +94,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1342250,
-              "p95_ns": 1962041,
-              "p99_ns": 4168916,
-              "max_ns": 9249250,
+              "p50_ns": 1370709,
+              "p95_ns": 3389084,
+              "p99_ns": 7251084,
+              "max_ns": 15442042,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7997592958,
+              "wall_ns": 7996764417,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.09408218247058228,
-              "send_lag_p99_ns": 497250,
-              "send_lag_max_ns": 1075208
+              "generator_cores": 0.10743607729315957,
+              "send_lag_p99_ns": 606917,
+              "send_lag_max_ns": 1864959
             },
             "host_noise_during": {
-              "cores": 0.181825736090027,
-              "top_process": "NotificationCenter",
-              "top_process_cores": 0.014239364891676064
+              "cores": 0.41652685915386845,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.06978460463845727
             }
           },
           {
@@ -126,50 +127,56 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 1286792,
-              "p95_ns": 2154750,
-              "p99_ns": 5218292,
-              "max_ns": 16870125,
+              "p50_ns": 1324666,
+              "p95_ns": 3831208,
+              "p99_ns": 8527916,
+              "max_ns": 24512750,
               "latency_samples": 1500
             },
             "summary": {
               "count": 2000,
               "rate": 250,
-              "wall_ns": 7996855000,
+              "wall_ns": 7996704083,
               "ok": 2000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.09645566913492866,
-              "send_lag_p99_ns": 513792,
-              "send_lag_max_ns": 1870875
+              "generator_cores": 0.10595202613551556,
+              "send_lag_p99_ns": 836375,
+              "send_lag_max_ns": 15154375
             },
             "host_noise_during": {
-              "cores": 0.1728806082159688,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.015318534914907698
+              "cores": 0.42096828703590455,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.06961749451488275
             }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.62 cores, mostly mDNSResponder (0.07 cores)",
+            "dir": "sweep/transport/250/0"
           }
         ]
       },
       {
         "rate": 500,
         "goodput_per_s": 500,
-        "p50_ns": 805333,
-        "p95_ns": 1603958,
-        "p99_ns": 5289958,
-        "max_ns": 11168958,
-        "p99_min_ns": 5114875,
-        "p99_max_ns": 6398750,
-        "generator_cores": 0.1675804748516261,
+        "p50_ns": 907625,
+        "p95_ns": 3591458,
+        "p99_ns": 9196250,
+        "max_ns": 24154041,
+        "p99_min_ns": 6334000,
+        "p99_max_ns": 12434875,
+        "generator_cores": 0.17532434664391539,
         "host_noise": {
-          "cores": 0.4597867366417713,
-          "top_process": "Claude Helper (Renderer)",
-          "top_process_cores": 0.30101146046259003
+          "cores": 0.4846799913472966,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.08842134977281758
         },
         "host_noise_during": {
-          "cores": 0.2015025392085656,
-          "top_process": "WindowServer",
-          "top_process_cores": 0.0251878173873817
+          "cores": 0.4840260654934788,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.07085967176613084
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -184,27 +191,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 805333,
-              "p95_ns": 1979333,
-              "p99_ns": 6398750,
-              "max_ns": 20423083,
+              "p50_ns": 858208,
+              "p95_ns": 2866583,
+              "p99_ns": 6334000,
+              "max_ns": 12504000,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7998714333,
+              "wall_ns": 7998820625,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.15698522884102603,
-              "send_lag_p99_ns": 342375,
-              "send_lag_max_ns": 4456625
+              "generator_cores": 0.17532434664391539,
+              "send_lag_p99_ns": 470916,
+              "send_lag_max_ns": 7889375
             },
             "host_noise_during": {
-              "cores": 0.2015025392085656,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.0251878173873817
+              "cores": 0.3759137884344357,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.06884467637026005
             }
           },
           {
@@ -217,27 +224,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 755083,
-              "p95_ns": 1581750,
-              "p99_ns": 5114875,
-              "max_ns": 11168958,
+              "p50_ns": 907625,
+              "p95_ns": 4342167,
+              "p99_ns": 12434875,
+              "max_ns": 35889708,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7998769958,
+              "wall_ns": 7999069500,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.15793228291764305,
-              "send_lag_p99_ns": 298916,
-              "send_lag_max_ns": 1666958
+              "generator_cores": 0.1678410220088724,
+              "send_lag_p99_ns": 844667,
+              "send_lag_max_ns": 13855708
             },
             "host_noise_during": {
-              "cores": 0.1814967226655185,
-              "top_process": "bluetoothd",
-              "top_process_cores": 0.01312024511339681
+              "cores": 0.4411783702056498,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.0749785900103198
             }
           },
           {
@@ -250,27 +257,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 840708,
-              "p95_ns": 1603958,
-              "p99_ns": 5289958,
-              "max_ns": 9517166,
+              "p50_ns": 922958,
+              "p95_ns": 3591458,
+              "p99_ns": 9196250,
+              "max_ns": 24154041,
               "latency_samples": 3000
             },
             "summary": {
               "count": 4000,
               "rate": 500,
-              "wall_ns": 7998700333,
+              "wall_ns": 7998670000,
               "ok": 4000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.1675804748516261,
-              "send_lag_p99_ns": 309291,
-              "send_lag_max_ns": 1842875
+              "generator_cores": 0.16903235162845823,
+              "send_lag_p99_ns": 1337416,
+              "send_lag_max_ns": 15466916
             },
             "host_noise_during": {
-              "cores": 0.19238741108391116,
-              "top_process": "airportd",
-              "top_process_cores": 0.016396654381691265
+              "cores": 0.4840260654934788,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.07085967176613084
             }
           }
         ]
@@ -278,22 +285,22 @@
       {
         "rate": 1000,
         "goodput_per_s": 1000,
-        "p50_ns": 627000,
-        "p95_ns": 1173541,
-        "p99_ns": 4828334,
-        "max_ns": 14211500,
-        "p99_min_ns": 3334917,
-        "p99_max_ns": 5314166,
-        "generator_cores": 0.24517650314861966,
+        "p50_ns": 546750,
+        "p95_ns": 1486292,
+        "p99_ns": 4451333,
+        "max_ns": 11959333,
+        "p99_min_ns": 4279417,
+        "p99_max_ns": 6306833,
+        "generator_cores": 0.2504607481100504,
         "host_noise": {
-          "cores": 0.3357679214558987,
-          "top_process": "WindowServer",
-          "top_process_cores": 0.07900421658078728
+          "cores": 0.47384152993911594,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.08823256086898369
         },
         "host_noise_during": {
-          "cores": 0.21314737048243582,
-          "top_process": "claude",
-          "top_process_cores": 0.05574623530481399
+          "cores": 0.44969347356411343,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.059741886541313266
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -308,27 +315,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 613833,
-              "p95_ns": 1173541,
-              "p99_ns": 5314166,
-              "max_ns": 13860541,
+              "p50_ns": 546750,
+              "p95_ns": 1486292,
+              "p99_ns": 4451333,
+              "max_ns": 11222542,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999763000,
+              "wall_ns": 7999580833,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.2264653340355208,
-              "send_lag_p99_ns": 239416,
-              "send_lag_max_ns": 8495375
+              "generator_cores": 0.2504607481100504,
+              "send_lag_p99_ns": 615375,
+              "send_lag_max_ns": 12283750
             },
             "host_noise_during": {
-              "cores": 0.21314737048243582,
-              "top_process": "claude",
-              "top_process_cores": 0.05574623530481399
+              "cores": 0.44969347356411343,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.059741886541313266
             }
           },
           {
@@ -341,27 +348,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 627000,
-              "p95_ns": 1412167,
-              "p99_ns": 4828334,
-              "max_ns": 16851542,
+              "p50_ns": 609916,
+              "p95_ns": 2268750,
+              "p99_ns": 6306833,
+              "max_ns": 12037125,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999536209,
+              "wall_ns": 7999604083,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.24475781455894652,
-              "send_lag_p99_ns": 210292,
-              "send_lag_max_ns": 8222084
+              "generator_cores": 0.2401355092163003,
+              "send_lag_p99_ns": 443875,
+              "send_lag_max_ns": 8968125
             },
             "host_noise_during": {
-              "cores": 0.20075424495800176,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.04255117148566343
+              "cores": 0.2826943429000446,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.06632444191155919
             }
           },
           {
@@ -374,27 +381,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 696417,
-              "p95_ns": 1158959,
-              "p99_ns": 3334917,
-              "max_ns": 14211500,
+              "p50_ns": 501292,
+              "p95_ns": 1234333,
+              "p99_ns": 4279417,
+              "max_ns": 11959333,
               "latency_samples": 6000
             },
             "summary": {
               "count": 8000,
               "rate": 1000,
-              "wall_ns": 7999616500,
+              "wall_ns": 7999445042,
               "ok": 8000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.24517650314861966,
-              "send_lag_p99_ns": 190375,
-              "send_lag_max_ns": 3507292
+              "generator_cores": 0.24942492754486756,
+              "send_lag_p99_ns": 362833,
+              "send_lag_max_ns": 7987208
             },
             "host_noise_during": {
-              "cores": 0.15271588220494955,
-              "top_process": "Docker Desktop Helper (Renderer)",
-              "top_process_cores": 0.015271588220494956
+              "cores": 0.3185533587408632,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.06197113126492632
             }
           }
         ]
@@ -402,22 +409,22 @@
       {
         "rate": 2000,
         "goodput_per_s": 2000,
-        "p50_ns": 312583,
-        "p95_ns": 453583,
-        "p99_ns": 1626333,
-        "max_ns": 8717458,
-        "p99_min_ns": 1323250,
-        "p99_max_ns": 1736250,
-        "generator_cores": 0.164775989511879,
+        "p50_ns": 287084,
+        "p95_ns": 820375,
+        "p99_ns": 3194167,
+        "max_ns": 12728583,
+        "p99_min_ns": 2506792,
+        "p99_max_ns": 3418625,
+        "generator_cores": 0.22261339324693913,
         "host_noise": {
-          "cores": 0.20413264626143365,
-          "top_process": "NotificationCenter",
-          "top_process_cores": 0.04280200647417158
+          "cores": 0.42570834729336066,
+          "top_process": "ospredictiond",
+          "top_process_cores": 0.09824038776135985
         },
         "host_noise_during": {
-          "cores": 0.22913750962101057,
-          "top_process": "Brave Browser Helper (Renderer)",
-          "top_process_cores": 0.11129536170992392
+          "cores": 0.3160745135395646,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.057566835858649384
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -432,27 +439,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 315541,
-              "p95_ns": 453583,
-              "p99_ns": 1626333,
-              "max_ns": 8717458,
+              "p50_ns": 299417,
+              "p95_ns": 956042,
+              "p99_ns": 3418625,
+              "max_ns": 12728583,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 8000119625,
+              "wall_ns": 7999809833,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.15892912351294997,
-              "send_lag_p99_ns": 130708,
-              "send_lag_max_ns": 11884875
+              "generator_cores": 0.16881551289245503,
+              "send_lag_p99_ns": 117417,
+              "send_lag_max_ns": 3693167
             },
             "host_noise_during": {
-              "cores": 0.22913750962101057,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.11129536170992392
+              "cores": 0.3160745135395646,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.057566835858649384
             }
           },
           {
@@ -465,27 +472,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 304667,
-              "p95_ns": 399084,
-              "p99_ns": 1323250,
-              "max_ns": 6489459,
+              "p50_ns": 286833,
+              "p95_ns": 716625,
+              "p99_ns": 2506792,
+              "max_ns": 8284500,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 7999807459,
+              "wall_ns": 7999792708,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.16321467818966917,
-              "send_lag_p99_ns": 99000,
-              "send_lag_max_ns": 459459
+              "generator_cores": 0.22261339324693913,
+              "send_lag_p99_ns": 118417,
+              "send_lag_max_ns": 6025542
             },
             "host_noise_during": {
-              "cores": 0.11027228306467603,
-              "top_process": "Docker Desktop Helper (Renderer)",
-              "top_process_cores": 0.012009852720184793
+              "cores": 0.23397641987340392,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04570702151414681
             }
           },
           {
@@ -498,27 +505,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 312583,
-              "p95_ns": 825333,
-              "p99_ns": 1736250,
-              "max_ns": 10113583,
+              "p50_ns": 287084,
+              "p95_ns": 820375,
+              "p99_ns": 3194167,
+              "max_ns": 13731042,
               "latency_samples": 12000
             },
             "summary": {
               "count": 16000,
               "rate": 2000,
-              "wall_ns": 7999812375,
+              "wall_ns": 7999806750,
               "ok": 16000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.164775989511879,
-              "send_lag_p99_ns": 114750,
-              "send_lag_max_ns": 824500
+              "generator_cores": 0.21807839295617984,
+              "send_lag_p99_ns": 163959,
+              "send_lag_max_ns": 12504500
             },
             "host_noise_during": {
-              "cores": 0.15405313751613453,
-              "top_process": "Claude",
-              "top_process_cores": 0.015296056370774658
+              "cores": 0.30903337494679584,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04461397311230923
             }
           }
         ]
@@ -526,22 +533,22 @@
       {
         "rate": 3000,
         "goodput_per_s": 3000,
-        "p50_ns": 224876,
-        "p95_ns": 817834,
-        "p99_ns": 2402501,
-        "max_ns": 13091417,
-        "p99_min_ns": 2029375,
-        "p99_max_ns": 20928334,
-        "generator_cores": 0.18542153506004966,
+        "p50_ns": 218791,
+        "p95_ns": 582875,
+        "p99_ns": 1737792,
+        "max_ns": 8700291,
+        "p99_min_ns": 1275500,
+        "p99_max_ns": 1966168,
+        "generator_cores": 0.1777504311725502,
         "host_noise": {
-          "cores": 0.4633481872432358,
-          "top_process": "mlhostd",
-          "top_process_cores": 0.0755816190348932
+          "cores": 0.37980808658840665,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.06548415291652197
         },
         "host_noise_during": {
-          "cores": 0.47633310039260923,
-          "top_process": "PerfPowerServices",
-          "top_process_cores": 0.14639595287295776
+          "cores": 0.2867317518917489,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.05213304573925774
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -556,27 +563,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 224376,
-              "p95_ns": 817834,
-              "p99_ns": 2402501,
-              "max_ns": 13091417,
+              "p50_ns": 219084,
+              "p95_ns": 583751,
+              "p99_ns": 1966168,
+              "max_ns": 9613293,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 7999923750,
+              "wall_ns": 7999885500,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.1806504718248096,
-              "send_lag_p99_ns": 90667,
-              "send_lag_max_ns": 1134167
+              "generator_cores": 0.1776221672172683,
+              "send_lag_p99_ns": 84918,
+              "send_lag_max_ns": 1611709
             },
             "host_noise_during": {
-              "cores": 0.47633310039260923,
-              "top_process": "PerfPowerServices",
-              "top_process_cores": 0.14639595287295776
+              "cores": 0.2867317518917489,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.05213304573925774
             }
           },
           {
@@ -589,27 +596,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 224876,
-              "p95_ns": 671042,
-              "p99_ns": 2029375,
-              "max_ns": 8684292,
+              "p50_ns": 218750,
+              "p95_ns": 582875,
+              "p99_ns": 1737792,
+              "max_ns": 8700291,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 7999879542,
+              "wall_ns": 7999907458,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.18129235476430877,
-              "send_lag_p99_ns": 91668,
-              "send_lag_max_ns": 643250
+              "generator_cores": 0.1777504311725502,
+              "send_lag_p99_ns": 88625,
+              "send_lag_max_ns": 586833
             },
             "host_noise_during": {
-              "cores": 0.17254282992909944,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.037129469731578345
+              "cores": 0.2490428182544852,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.05437616128591588
             }
           },
           {
@@ -622,56 +629,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 225251,
-              "p95_ns": 862834,
-              "p99_ns": 20928334,
-              "max_ns": 77259793,
+              "p50_ns": 218791,
+              "p95_ns": 543917,
+              "p99_ns": 1275500,
+              "max_ns": 5421167,
               "latency_samples": 18000
             },
             "summary": {
               "count": 24000,
               "rate": 3000,
-              "wall_ns": 7999890625,
+              "wall_ns": 7999892916,
               "ok": 24000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.18542153506004966,
-              "send_lag_p99_ns": 99126,
-              "send_lag_max_ns": 2671500
+              "generator_cores": 0.17667323985965214,
+              "send_lag_p99_ns": 82625,
+              "send_lag_max_ns": 530125
             },
             "host_noise_during": {
-              "cores": 0.3640342768013018,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.10354268339732509
+              "cores": 0.24679624431393843,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.047837157530311536
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.57 cores, mostly WindowServer (0.08 cores)",
-            "dir": "sweep/transport/3000/2"
           }
         ]
       },
       {
         "rate": 4000,
         "goodput_per_s": 4000,
-        "p50_ns": 214459,
-        "p95_ns": 750959,
-        "p99_ns": 2530583,
-        "max_ns": 9504833,
-        "p99_min_ns": 2277667,
-        "p99_max_ns": 2960166,
-        "generator_cores": 0.2392944842196698,
+        "p50_ns": 209625,
+        "p95_ns": 601042,
+        "p99_ns": 1374708,
+        "max_ns": 7027417,
+        "p99_min_ns": 1361875,
+        "p99_max_ns": 1607167,
+        "generator_cores": 0.23883768355512297,
         "host_noise": {
-          "cores": 0.45709318532899734,
-          "top_process": "WindowServer",
-          "top_process_cores": 0.11509540654341002
+          "cores": 0.39637133540778585,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.0786191077845037
         },
         "host_noise_during": {
-          "cores": 0.3045332493318681,
-          "top_process": "WindowServer",
-          "top_process_cores": 0.09027235605194656
+          "cores": 0.2717708000928994,
+          "top_process": "com.apple.Safari.SafeBrowsing.Service",
+          "top_process_cores": 0.06739915842303909
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -686,27 +687,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 214459,
-              "p95_ns": 750959,
-              "p99_ns": 2277667,
-              "max_ns": 12019625,
+              "p50_ns": 209375,
+              "p95_ns": 548041,
+              "p99_ns": 1374708,
+              "max_ns": 8732458,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 7999962917,
+              "wall_ns": 7999951458,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.2392944842196698,
-              "send_lag_p99_ns": 84792,
-              "send_lag_max_ns": 2554084
+              "generator_cores": 0.23715718901053362,
+              "send_lag_p99_ns": 83375,
+              "send_lag_max_ns": 889000
             },
             "host_noise_during": {
-              "cores": 0.3014978168279128,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.0957826999654679
+              "cores": 0.2717708000928994,
+              "top_process": "com.apple.Safari.SafeBrowsing.Service",
+              "top_process_cores": 0.06739915842303909
             }
           },
           {
@@ -719,27 +720,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 214875,
-              "p95_ns": 940083,
-              "p99_ns": 2960166,
-              "max_ns": 9504833,
+              "p50_ns": 209667,
+              "p95_ns": 616250,
+              "p99_ns": 1361875,
+              "max_ns": 6003250,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 7999975708,
+              "wall_ns": 7999939167,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.23535683966104362,
-              "send_lag_p99_ns": 84708,
-              "send_lag_max_ns": 770833
+              "generator_cores": 0.2344704079422908,
+              "send_lag_p99_ns": 80250,
+              "send_lag_max_ns": 1140875
             },
             "host_noise_during": {
-              "cores": 0.3045332493318681,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.09027235605194656
+              "cores": 0.20702295246407515,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.049858931064350936
             }
           },
           {
@@ -752,27 +753,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 212958,
-              "p95_ns": 728583,
-              "p99_ns": 2530583,
-              "max_ns": 7684708,
+              "p50_ns": 209625,
+              "p95_ns": 601042,
+              "p99_ns": 1607167,
+              "max_ns": 7027417,
               "latency_samples": 24000
             },
             "summary": {
               "count": 32000,
               "rate": 4000,
-              "wall_ns": 8002404208,
+              "wall_ns": 7999972917,
               "ok": 32000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.2379366188596806,
-              "send_lag_p99_ns": 86250,
-              "send_lag_max_ns": 4853541
+              "generator_cores": 0.23883768355512297,
+              "send_lag_p99_ns": 87709,
+              "send_lag_max_ns": 8348125
             },
             "host_noise_during": {
-              "cores": 0.21026169024841498,
-              "top_process": "WindowServer",
-              "top_process_cores": 0.04248811355149936
+              "cores": 0.2500352113444803,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.044571494138053246
             }
           }
         ]
@@ -780,22 +781,22 @@
       {
         "rate": 6000,
         "goodput_per_s": 6000,
-        "p50_ns": 224500,
-        "p95_ns": 818209,
-        "p99_ns": 1807376,
-        "max_ns": 7742500,
-        "p99_min_ns": 1723459,
-        "p99_max_ns": 2071875,
-        "generator_cores": 0.3220036016322203,
+        "p50_ns": 222583,
+        "p95_ns": 899958,
+        "p99_ns": 1745041,
+        "max_ns": 7665166,
+        "p99_min_ns": 1534625,
+        "p99_max_ns": 2575542,
+        "generator_cores": 0.31333012397561133,
         "host_noise": {
-          "cores": 0.32859124521942573,
-          "top_process": "NotificationCenter",
-          "top_process_cores": 0.03943094950519299
+          "cores": 0.3708094167302335,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.06891148470803848
         },
         "host_noise_during": {
-          "cores": 0.1918331470981736,
-          "top_process": "Brave Browser Helper (Renderer)",
-          "top_process_cores": 0.07478241320942884
+          "cores": 0.21712805329262874,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.04233997039206257
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -810,27 +811,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 225417,
-              "p95_ns": 818209,
-              "p99_ns": 1807376,
-              "max_ns": 7742500,
+              "p50_ns": 225251,
+              "p95_ns": 1030209,
+              "p99_ns": 2575542,
+              "max_ns": 8948668,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000053375,
+              "wall_ns": 8000194709,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.3220036016322203,
-              "send_lag_p99_ns": 81126,
-              "send_lag_max_ns": 2422375
+              "generator_cores": 0.31333012397561133,
+              "send_lag_p99_ns": 80125,
+              "send_lag_max_ns": 629167
             },
             "host_noise_during": {
-              "cores": 0.1918331470981736,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.07478241320942884
+              "cores": 0.21712805329262874,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04233997039206257
             }
           },
           {
@@ -843,27 +844,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 224500,
-              "p95_ns": 792375,
-              "p99_ns": 2071875,
-              "max_ns": 10082625,
+              "p50_ns": 222083,
+              "p95_ns": 769833,
+              "p99_ns": 1534625,
+              "max_ns": 7665166,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000017125,
+              "wall_ns": 8000071583,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.3090669634035315,
-              "send_lag_p99_ns": 74208,
-              "send_lag_max_ns": 3782500
+              "generator_cores": 0.3053715175738322,
+              "send_lag_p99_ns": 76625,
+              "send_lag_max_ns": 481833
             },
             "host_noise_during": {
-              "cores": 0.17316250194335028,
-              "top_process": "PerfPowerServices",
-              "top_process_cores": 0.05227547212039668
+              "cores": 0.16827202802341812,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.039082535490493855
             }
           },
           {
@@ -876,60 +877,50 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 223917,
-              "p95_ns": 825542,
-              "p99_ns": 1723459,
-              "max_ns": 7732333,
+              "p50_ns": 222583,
+              "p95_ns": 899958,
+              "p99_ns": 1745041,
+              "max_ns": 6472875,
               "latency_samples": 36000
             },
             "summary": {
               "count": 48000,
               "rate": 6000,
-              "wall_ns": 8000474916,
+              "wall_ns": 8000052750,
               "ok": 48000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.309452754491956,
-              "send_lag_p99_ns": 75625,
-              "send_lag_max_ns": 721125
+              "generator_cores": 0.3071328498427714,
+              "send_lag_p99_ns": 78084,
+              "send_lag_max_ns": 1244500
             },
             "host_noise_during": {
-              "cores": 0.16646481598229562,
-              "top_process": "searchpartyd",
-              "top_process_cores": 0.01958409599791712
+              "cores": 0.1994582114861093,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.039024432724482756
             }
-          }
-        ],
-        "discarded": [
-          {
-            "reason": "host busy during the run: 0.89 cores, mostly WindowServer (0.25 cores)",
-            "dir": "sweep/transport/6000/0"
-          },
-          {
-            "reason": "host busy during the run: 0.59 cores, mostly Claude Helper (Renderer) (0.17 cores)",
-            "dir": "sweep/transport/6000/0-retry1"
           }
         ]
       },
       {
         "rate": 8000,
         "goodput_per_s": 8000,
-        "p50_ns": 222708,
-        "p95_ns": 1063917,
-        "p99_ns": 2147708,
-        "max_ns": 9987083,
-        "p99_min_ns": 1856625,
-        "p99_max_ns": 2360416,
-        "generator_cores": 0.47160587401654874,
+        "p50_ns": 229500,
+        "p95_ns": 1115542,
+        "p99_ns": 2220083,
+        "max_ns": 8786166,
+        "p99_min_ns": 2203917,
+        "p99_max_ns": 2415250,
+        "generator_cores": 0.4853718736156473,
         "host_noise": {
-          "cores": 0.3122072458330761,
-          "top_process": "mdworker_shared",
-          "top_process_cores": 0.029577528552607212
+          "cores": 0.42695031965031444,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.08539006386437824
         },
         "host_noise_during": {
-          "cores": 0.10224629825231568,
-          "top_process": "claude",
-          "top_process_cores": 0.009789539183956251
+          "cores": 0.28180255142518684,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.04426783378270583
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -944,27 +935,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 227166,
-              "p95_ns": 1104583,
-              "p99_ns": 2360416,
-              "max_ns": 9987083,
+              "p50_ns": 225708,
+              "p95_ns": 1112333,
+              "p99_ns": 2220083,
+              "max_ns": 8786166,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8000091833,
+              "wall_ns": 8000101083,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.4674206344201099,
-              "send_lag_p99_ns": 75708,
-              "send_lag_max_ns": 613625
+              "generator_cores": 0.48340476699949214,
+              "send_lag_p99_ns": 81333,
+              "send_lag_max_ns": 1247875
             },
             "host_noise_during": {
-              "cores": 0.09344757426056657,
-              "top_process": "Docker Desktop Helper (Renderer)",
-              "top_process_cores": 0.013039196408451144
+              "cores": 0.20770902510740688,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.0400272600050448
             }
           },
           {
@@ -977,27 +968,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 219208,
-              "p95_ns": 1063917,
-              "p99_ns": 2147708,
-              "max_ns": 13308917,
+              "p50_ns": 236125,
+              "p95_ns": 1185459,
+              "p99_ns": 2415250,
+              "max_ns": 7988334,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8000615792,
+              "wall_ns": 8000080459,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.4702821754998231,
-              "send_lag_p99_ns": 74750,
-              "send_lag_max_ns": 648167
+              "generator_cores": 0.48181702918545616,
+              "send_lag_p99_ns": 85250,
+              "send_lag_max_ns": 2359459
             },
             "host_noise_during": {
-              "cores": 0.10224629825231568,
-              "top_process": "claude",
-              "top_process_cores": 0.009789539183956251
+              "cores": 0.28180255142518684,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04426783378270583
             }
           },
           {
@@ -1010,27 +1001,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 222708,
-              "p95_ns": 1046333,
-              "p99_ns": 1856625,
-              "max_ns": 6622083,
+              "p50_ns": 229500,
+              "p95_ns": 1115542,
+              "p99_ns": 2203917,
+              "max_ns": 14584292,
               "latency_samples": 48000
             },
             "summary": {
               "count": 64000,
               "rate": 8000,
-              "wall_ns": 8000103917,
+              "wall_ns": 8000232834,
               "ok": 64000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.47160587401654874,
-              "send_lag_p99_ns": 77333,
-              "send_lag_max_ns": 585042
+              "generator_cores": 0.4853718736156473,
+              "send_lag_p99_ns": 80042,
+              "send_lag_max_ns": 1153709
             },
             "host_noise_during": {
-              "cores": 0.09884324886354022,
-              "top_process": "Docker Desktop Helper (Renderer)",
-              "top_process_cores": 0.013034274466792943
+              "cores": 0.20611240372304826,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04100665621662392
             }
           }
         ]
@@ -1038,22 +1029,22 @@
       {
         "rate": 12000,
         "goodput_per_s": 12000,
-        "p50_ns": 423917,
-        "p95_ns": 1317834,
-        "p99_ns": 3900500,
-        "max_ns": 17077626,
-        "p99_min_ns": 3583959,
-        "p99_max_ns": 4806709,
-        "generator_cores": 0.7217269526674568,
+        "p50_ns": 426625,
+        "p95_ns": 1284959,
+        "p99_ns": 3343667,
+        "max_ns": 11147959,
+        "p99_min_ns": 3003875,
+        "p99_max_ns": 4082584,
+        "generator_cores": 0.7174699146174625,
         "host_noise": {
-          "cores": 0.18076781622946606,
-          "top_process": "claude",
-          "top_process_cores": 0.023006812974659313
+          "cores": 0.42039131738765373,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.07553906460703443
         },
         "host_noise_during": {
-          "cores": 0.15642721427014722,
-          "top_process": "Code Helper (Renderer)",
-          "top_process_cores": 0.032364251161345815
+          "cores": 0.25786508754711324,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.0440519524926751
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -1068,27 +1059,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 423917,
-              "p95_ns": 1295917,
-              "p99_ns": 3583959,
-              "max_ns": 32210292,
+              "p50_ns": 426625,
+              "p95_ns": 1284959,
+              "p99_ns": 3003875,
+              "max_ns": 11147959,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000607708,
+              "wall_ns": 8000465083,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7150436827792032,
-              "send_lag_p99_ns": 114042,
-              "send_lag_max_ns": 19454626
+              "generator_cores": 0.7174699146174625,
+              "send_lag_p99_ns": 86375,
+              "send_lag_max_ns": 3277334
             },
             "host_noise_during": {
-              "cores": 0.15642721427014722,
-              "top_process": "Code Helper (Renderer)",
-              "top_process_cores": 0.032364251161345815
+              "cores": 0.25786508754711324,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.0440519524926751
             }
           },
           {
@@ -1101,27 +1092,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 419251,
-              "p95_ns": 1317834,
-              "p99_ns": 4806709,
-              "max_ns": 17077626,
+              "p50_ns": 422958,
+              "p95_ns": 1266000,
+              "p99_ns": 4082584,
+              "max_ns": 21301916,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000133000,
+              "wall_ns": 8000257875,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7216573774461,
-              "send_lag_p99_ns": 87584,
-              "send_lag_max_ns": 4202501
+              "generator_cores": 0.7154829368547072,
+              "send_lag_p99_ns": 81875,
+              "send_lag_max_ns": 693250
             },
             "host_noise_during": {
-              "cores": 0.1123376672279561,
-              "top_process": "claude",
-              "top_process_cores": 0.03348526612855371
+              "cores": 0.18566644813296435,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.044001875016483935
             }
           },
           {
@@ -1134,27 +1125,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 426041,
-              "p95_ns": 1381041,
-              "p99_ns": 3900500,
-              "max_ns": 11397625,
+              "p50_ns": 442833,
+              "p95_ns": 1385251,
+              "p99_ns": 3343667,
+              "max_ns": 10021667,
               "latency_samples": 72000
             },
             "summary": {
               "count": 96000,
               "rate": 12000,
-              "wall_ns": 8000155708,
+              "wall_ns": 8000293708,
               "ok": 96000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.7217269526674568,
-              "send_lag_p99_ns": 85084,
-              "send_lag_max_ns": 2994459
+              "generator_cores": 0.7166170654793665,
+              "send_lag_p99_ns": 87459,
+              "send_lag_max_ns": 11472000
             },
             "host_noise_during": {
-              "cores": 0.10168500080348944,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.010817553265458928
+              "cores": 0.2297511878076866,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.0448816275109387
             }
           }
         ]
@@ -1162,22 +1153,22 @@
       {
         "rate": 16000,
         "goodput_per_s": 16000,
-        "p50_ns": 516083,
-        "p95_ns": 1782000,
-        "p99_ns": 7306375,
-        "max_ns": 23339000,
-        "p99_min_ns": 5484917,
-        "p99_max_ns": 7750666,
-        "generator_cores": 0.9761571246479418,
+        "p50_ns": 513250,
+        "p95_ns": 1827041,
+        "p99_ns": 6527333,
+        "max_ns": 22994875,
+        "p99_min_ns": 3665083,
+        "p99_max_ns": 19971291,
+        "generator_cores": 0.95387266787147,
         "host_noise": {
-          "cores": 0.1904613429355404,
-          "top_process": "WindowServer",
-          "top_process_cores": 0.019702897545055907
+          "cores": 0.4941912277047853,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.06872858138194277
         },
         "host_noise_during": {
-          "cores": 0.21373135740802995,
-          "top_process": "WeatherWidget",
-          "top_process_cores": 0.03651691529934491
+          "cores": 0.28908426505478396,
+          "top_process": "mDNSResponder",
+          "top_process_cores": 0.04496866346962146
         },
         "checker_passed_every_rep": true,
         "within_slo": true,
@@ -1192,27 +1183,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 516083,
-              "p95_ns": 1782000,
-              "p99_ns": 7750666,
-              "max_ns": 25747458,
+              "p50_ns": 529250,
+              "p95_ns": 1919958,
+              "p99_ns": 6527333,
+              "max_ns": 22994875,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8000272500,
+              "wall_ns": 8000652917,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.9761571246479418,
-              "send_lag_p99_ns": 87333,
-              "send_lag_max_ns": 1199541
+              "generator_cores": 0.9522412831847634,
+              "send_lag_p99_ns": 97375,
+              "send_lag_max_ns": 6815708
             },
             "host_noise_during": {
-              "cores": 0.15984736317747925,
-              "top_process": "Brave Browser Helper (Renderer)",
-              "top_process_cores": 0.023601624109159097
+              "cores": 0.28908426505478396,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04496866346962146
             }
           },
           {
@@ -1225,27 +1216,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 503834,
-              "p95_ns": 1597709,
-              "p99_ns": 5484917,
-              "max_ns": 21878584,
+              "p50_ns": 512541,
+              "p95_ns": 1827041,
+              "p99_ns": 19971291,
+              "max_ns": 60745583,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8001039750,
+              "wall_ns": 8000584625,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.9701417868846358,
-              "send_lag_p99_ns": 87625,
-              "send_lag_max_ns": 2825625
+              "generator_cores": 0.9537895488481256,
+              "send_lag_p99_ns": 94583,
+              "send_lag_max_ns": 3568000
             },
             "host_noise_during": {
-              "cores": 0.08273158786878207,
-              "top_process": "bluetoothd",
-              "top_process_cores": 0.009669925854792708
+              "cores": 0.23509564035314434,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.04701912798513956
             }
           },
           {
@@ -1258,27 +1249,27 @@
               "fail": 0,
               "unknown": 0,
               "no_completion": 0,
-              "p50_ns": 520417,
-              "p95_ns": 1874167,
-              "p99_ns": 7306375,
-              "max_ns": 23339000,
+              "p50_ns": 513250,
+              "p95_ns": 1487167,
+              "p99_ns": 3665083,
+              "max_ns": 8577500,
               "latency_samples": 96000
             },
             "summary": {
               "count": 128000,
               "rate": 16000,
-              "wall_ns": 8000270209,
+              "wall_ns": 8000349792,
               "ok": 128000,
               "fail": 0,
               "unknown": 0,
-              "generator_cores": 0.972216162305375,
-              "send_lag_p99_ns": 90334,
-              "send_lag_max_ns": 2487417
+              "generator_cores": 0.95387266787147,
+              "send_lag_p99_ns": 103167,
+              "send_lag_max_ns": 11867583
             },
             "host_noise_during": {
-              "cores": 0.21373135740802995,
-              "top_process": "WeatherWidget",
-              "top_process_cores": 0.03651691529934491
+              "cores": 0.2611472086014855,
+              "top_process": "mDNSResponder",
+              "top_process_cores": 0.041570371964493466
             }
           }
         ]
@@ -1301,7 +1292,7 @@
   },
   "generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
   "host_noise_limit": "refuse to measure while processes outside the experiment use more than 0.5 cores",
-  "knee_rule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms",
+  "knee_rule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms at it and at the next rate measured (the last rate counts alone)",
   "paused_host_rule": "a repetition is discarded and repeated if any request left more than 1s after its intended time",
   "repetitions": 3,
   "stock": "one SKU, initial stock equal to the number of arrivals, so no run sells out",

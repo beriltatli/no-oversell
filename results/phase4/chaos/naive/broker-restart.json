@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:45:54.589415+03:00",
+    "written": "2026-12-01T20:30:42.813125+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "naive"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "strategy": "naive",
   "scenario": {
@@ -88,33 +89,35 @@
       "violations": 1
     },
     "every-request-answered": {
-      "status": "FAIL",
-      "violations": 1
+      "status": "PASS",
+      "violations": 0
     },
     "no-undersell": {
-      "status": "FAIL",
-      "violations": 1
+      "status": "PASS",
+      "violations": 0
     }
   },
   "answers": {
     "total": 2000,
-    "sales": 502,
-    "sold_out": 470,
-    "errors": 22,
-    "unknown": 1006,
+    "sales": 504,
+    "sold_out": 1470,
+    "errors": 26,
+    "unknown": 0,
     "no_reply": 0,
-    "p99_ns": 10004274584,
+    "p99_ns": 5380281291,
+    "ambiguous_payments": 32,
+    "p99_without_ambiguous_ns": 5380281291,
     "sold_out_with_stock": 0,
-    "sold_out_unlogged": 3,
+    "sold_out_unlogged": 0,
     "unsold_with_demand": 0
   },
   "ops": {
     "total": 2000,
-    "ok": 502,
-    "fail": 492,
-    "unknown": 1006,
-    "unknown_happened": 44,
-    "unknown_not_happened": 962
+    "ok": 504,
+    "fail": 1496,
+    "unknown": 0,
+    "unknown_happened": 0,
+    "unknown_not_happened": 0
   },
   "restarts": {
     "gateway": 0,
@@ -123,7 +126,7 @@
     "payment": 0
   },
   "crashes": 0,
-  "lost_update_witnesses": 19,
+  "lost_update_witnesses": 1,
   "duplicates_absorbed": {},
   "violations": {
     "log-no-oversell": {
@@ -136,9 +139,9 @@
         "chaos-naive-broker-restart-000003",
         "chaos-naive-broker-restart-000004"
       ],
-      "detail": "the log confirms 546 purchases of 500 units",
+      "detail": "the log confirms 504 purchases of 500 units",
       "trace": [
-        "log chaos-naive-broker-restart-000524: [confirmed reserved]",
+        "log chaos-naive-broker-restart-000526: [confirmed reserved]",
         "store: order sku=flash-1 status=confirmed"
       ]
     },
@@ -146,35 +149,30 @@
       "kind": "oversell",
       "sku": "flash-1",
       "keys": [
-        "chaos-naive-broker-restart-000000",
-        "chaos-naive-broker-restart-000001",
-        "chaos-naive-broker-restart-000002",
-        "chaos-naive-broker-restart-000003",
-        "chaos-naive-broker-restart-000004"
+        "chaos-naive-broker-restart-000130",
+        "chaos-naive-broker-restart-000131",
+        "chaos-naive-broker-restart-000135",
+        "chaos-naive-broker-restart-000136"
       ],
-      "detail": "546 confirmed orders for 500 units (46 oversold)",
+      "detail": "504 confirmed orders for 500 units (4 oversold)",
       "trace": [
-        "sku flash-1: initial=500 available=1 reserved=0 confirmed=546",
-        "lost update: stock version 1 of bucket 0 installed by 5 orders: chaos-naive-broker-restart-000000, chaos-naive-broker-restart-000001, chaos-naive-broker-restart-000002, chaos-naive-broker-restart-000003 (+1 more)",
-        "  op chaos-naive-broker-restart-000000 buy sku=flash-1 invoke@0.000ms -\u003e ok@178.536ms",
-        "  order chaos-naive-broker-restart-000000 sku=flash-1 status=confirmed bucket=0 stock_version=1",
-        "  charge 141107 key=chaos-naive-broker-restart-000000 amount=4999",
-        "  op chaos-naive-broker-restart-000001 buy sku=flash-1 invoke@10.000ms -\u003e ok@175.218ms",
-        "  order chaos-naive-broker-restart-000001 sku=flash-1 status=confirmed bucket=0 stock_version=1",
-        "  charge 141106 key=chaos-naive-broker-restart-000001 amount=4999",
-        "lost update: stock version 561 of bucket 0 installed by 3 orders: chaos-naive-broker-restart-000694, chaos-naive-broker-restart-000723, chaos-naive-broker-restart-000733",
-        "  op chaos-naive-broker-restart-000694 buy sku=flash-1 invoke@6940.000ms -\u003e unknown@14944.467ms (504 Gateway Timeout)",
-        "  order chaos-naive-broker-restart-000694 sku=flash-1 status=confirmed bucket=0 stock_version=561",
-        "  charge 141625 key=chaos-naive-broker-restart-000694 amount=4999"
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=504",
+        "lost update: stock version 137 of bucket 0 installed by 4 orders: chaos-naive-broker-restart-000130, chaos-naive-broker-restart-000131, chaos-naive-broker-restart-000135, chaos-naive-broker-restart-000136",
+        "  op chaos-naive-broker-restart-000130 buy sku=flash-1 invoke@1300.000ms -\u003e ok@1408.381ms",
+        "  order chaos-naive-broker-restart-000130 sku=flash-1 status=confirmed bucket=0 stock_version=137",
+        "  charge 2096 key=chaos-naive-broker-restart-000130 amount=4999",
+        "  op chaos-naive-broker-restart-000131 buy sku=flash-1 invoke@1310.000ms -\u003e ok@1408.317ms",
+        "  order chaos-naive-broker-restart-000131 sku=flash-1 status=confirmed bucket=0 stock_version=137",
+        "  charge 2097 key=chaos-naive-broker-restart-000131 amount=4999"
       ]
     },
     "no-stuck-stock": {
       "kind": "units-created",
       "sku": "flash-1",
       "keys": null,
-      "detail": "47 more units accounted for than exist",
+      "detail": "4 more units accounted for than exist",
       "trace": [
-        "sku flash-1: initial=500 available=1 reserved=0 confirmed=546"
+        "sku flash-1: initial=500 available=0 reserved=0 confirmed=504"
       ]
     }
   }

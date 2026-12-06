@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:58:51.768532+03:00",
+    "written": "2026-12-01T20:43:28.243918+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "optimistic"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "strategy": "optimistic",
   "scenario": {
@@ -99,11 +100,13 @@
   "answers": {
     "total": 2000,
     "sales": 500,
-    "sold_out": 1328,
-    "errors": 151,
-    "unknown": 21,
+    "sold_out": 1347,
+    "errors": 133,
+    "unknown": 20,
     "no_reply": 0,
-    "p99_ns": 1655613833,
+    "p99_ns": 1454768958,
+    "ambiguous_payments": 33,
+    "p99_without_ambiguous_ns": 1338827750,
     "sold_out_with_stock": 0,
     "sold_out_unlogged": 0,
     "unsold_with_demand": 0
@@ -111,10 +114,10 @@
   "ops": {
     "total": 2000,
     "ok": 500,
-    "fail": 1479,
-    "unknown": 21,
+    "fail": 1480,
+    "unknown": 20,
     "unknown_happened": 0,
-    "unknown_not_happened": 21
+    "unknown_not_happened": 20
   },
   "restarts": {
     "gateway": 0,

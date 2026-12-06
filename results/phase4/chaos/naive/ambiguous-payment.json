@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "commit": "12fea7b18a7bd5202e419ad9be19a415ff272408",
+    "commit": "13678743a5f1e02c6198e084ddb3450cd3f8eed1",
     "uncommitted": null,
-    "written": "2026-11-07T19:47:47.741912+03:00",
+    "written": "2026-12-01T20:32:34.544631+03:00",
     "inventory_env": {
       "BROKERS": "redpanda:9092",
       "CRASH_AFTER_COMMIT": "",
@@ -14,13 +14,14 @@
       "RESERVATION_TTL": "2s",
       "STRATEGY": "naive"
     },
-    "inventory_image_built": "2026-11-07T15:11:12.565861463Z",
+    "inventory_image_built": "2026-12-01T17:28:06.916040805Z",
     "retry": {
       "attempts": 10,
       "backoff_base_ns": 1000000,
       "backoff_cap_ns": 50000000
     },
-    "power": "Now drawing from 'Battery Power'"
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
   },
   "strategy": "naive",
   "scenario": {
@@ -98,23 +99,25 @@
   },
   "answers": {
     "total": 2000,
-    "sales": 302,
-    "sold_out": 366,
-    "errors": 1258,
-    "unknown": 74,
+    "sales": 299,
+    "sold_out": 376,
+    "errors": 1260,
+    "unknown": 65,
     "no_reply": 0,
-    "p99_ns": 8003390875,
+    "p99_ns": 8002396666,
+    "ambiguous_payments": 174,
+    "p99_without_ambiguous_ns": 6244493250,
     "sold_out_with_stock": 0,
     "sold_out_unlogged": 0,
-    "unsold_with_demand": 198
+    "unsold_with_demand": 201
   },
   "ops": {
     "total": 2000,
-    "ok": 302,
-    "fail": 1624,
-    "unknown": 74,
+    "ok": 299,
+    "fail": 1636,
+    "unknown": 65,
     "unknown_happened": 0,
-    "unknown_not_happened": 74
+    "unknown_not_happened": 65
   },
   "restarts": {
     "gateway": 0,
@@ -123,16 +126,16 @@
     "payment": 0
   },
   "crashes": 0,
-  "lost_update_witnesses": 12,
+  "lost_update_witnesses": 9,
   "duplicates_absorbed": {},
   "violations": {
     "no-stuck-stock": {
       "kind": "units-missing",
       "sku": "flash-1",
       "keys": null,
-      "detail": "114 units are neither available, reserved nor sold",
+      "detail": "136 units are neither available, reserved nor sold",
       "trace": [
-        "sku flash-1: initial=500 available=84 reserved=0 confirmed=302"
+        "sku flash-1: initial=500 available=65 reserved=0 confirmed=299"
       ]
     }
   }
