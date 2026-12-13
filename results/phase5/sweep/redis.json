@@ -1,0 +1,2287 @@
+{
+  "provenance": {
+    "commit": "ef205d81864e3613c562249c621b0f9597ee5c70",
+    "uncommitted": null,
+    "written": "2026-12-07T20:56:23.826422+03:00",
+    "inventory_env": {
+      "BROKERS": "redpanda:9092",
+      "CRASH_AFTER_COMMIT": "",
+      "DECISION_LOG": "sync",
+      "DUPLICATE_PUBLISH": "",
+      "POOL_MAX_CONNS": "32",
+      "RECONCILE_INTERVAL": "",
+      "REDIS_ADDR": "redis:6379",
+      "RESERVATION_TTL": "2s",
+      "STRATEGY": "redis"
+    },
+    "inventory_image_built": "2026-12-07T16:47:48.995450045Z",
+    "retry": {
+      "attempts": 10,
+      "backoff_base_ns": 1000000,
+      "backoff_cap_ns": 50000000
+    },
+    "power": "Now drawing from 'AC Power'",
+    "low_power_mode": false
+  },
+  "buckets": 8,
+  "busy_host_rule": "a repetition is discarded and repeated if processes outside the experiment used more than 0.5 cores while it ran",
+  "curve": {
+    "strategy": "redis",
+    "points": [
+      {
+        "rate": 250,
+        "goodput_per_s": 250,
+        "p50_ns": 2161292,
+        "p95_ns": 5325041,
+        "p99_ns": 12704042,
+        "max_ns": 48274333,
+        "p99_min_ns": 12030875,
+        "p99_max_ns": 50422208,
+        "generator_cores": 0.08792615870581938,
+        "host_noise": {
+          "cores": 0.4706601606070598,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.04575862675746323
+        },
+        "host_noise_during": {
+          "cores": 0.4996953838200482,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.050930491062785896
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2211083,
+              "p95_ns": 5325041,
+              "p99_ns": 12030875,
+              "max_ns": 48274333,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998308875,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.0858991582767551,
+              "send_lag_p99_ns": 1759000,
+              "send_lag_max_ns": 17266041
+            },
+            "host_noise_during": {
+              "cores": 0.4996953838200482,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.050930491062785896
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 660273,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.008100000000000001,
+              "inventory": 0.0906,
+              "order": 0.0144,
+              "payment": 0.0111,
+              "postgres": 0.0527,
+              "redis": 0.0275,
+              "redpanda": 0.0748,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 2000,
+              "sales": 2000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 17692125,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2161292,
+              "p95_ns": 5942500,
+              "p99_ns": 50422208,
+              "max_ns": 98150750,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7998018000,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.08792615870581938,
+              "send_lag_p99_ns": 1669167,
+              "send_lag_max_ns": 10511500
+            },
+            "host_noise_during": {
+              "cores": 0.42030021205665563,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.05217519872607326
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 624921,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0138,
+              "inventory": 0.129,
+              "order": 0.025699999999999997,
+              "payment": 0.0088,
+              "postgres": 0.15810000000000002,
+              "redis": 0.0388,
+              "redpanda": 0.151,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 2000,
+              "sales": 2000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 34303417,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 250,
+              "goodput_per_s": 250,
+              "ok": 1500,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2156250,
+              "p95_ns": 5073750,
+              "p99_ns": 12704042,
+              "max_ns": 27915000,
+              "latency_samples": 1500
+            },
+            "summary": {
+              "count": 2000,
+              "rate": 250,
+              "wall_ns": 7999788709,
+              "ok": 2000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.08733655667854966,
+              "send_lag_p99_ns": 1267375,
+              "send_lag_max_ns": 10020625
+            },
+            "host_noise_during": {
+              "cores": 0.4931508727669619,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.06798779018652026
+            },
+            "counters": {
+              "attempts": 2000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 2009,
+              "acquire_ns": 630434,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0074,
+              "inventory": 0.0941,
+              "order": 0.0165,
+              "payment": 0.0070999999999999995,
+              "postgres": 0.0524,
+              "redis": 0.0286,
+              "redpanda": 0.0622,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 2000,
+              "sales": 2000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 10362250,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ]
+      },
+      {
+        "rate": 500,
+        "goodput_per_s": 500,
+        "p50_ns": 1482500,
+        "p95_ns": 7262750,
+        "p99_ns": 16680167,
+        "max_ns": 34670583,
+        "p99_min_ns": 13043292,
+        "p99_max_ns": 20928417,
+        "generator_cores": 0.14469711597920012,
+        "host_noise": {
+          "cores": 0.45493579413176605,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.04285627043063286
+        },
+        "host_noise_during": {
+          "cores": 0.4529590957336637,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.0366222247536532
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1484834,
+              "p95_ns": 5359084,
+              "p99_ns": 20928417,
+              "max_ns": 61267625,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999512750,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.14108059268984852,
+              "send_lag_p99_ns": 1363667,
+              "send_lag_max_ns": 11881167
+            },
+            "host_noise_during": {
+              "cores": 0.4529590957336637,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.0366222247536532
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4009,
+              "acquire_ns": 22722715,
+              "waited_acquires": 7,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0078000000000000005,
+              "inventory": 0.1263,
+              "order": 0.0137,
+              "payment": 0.0083,
+              "postgres": 0.0677,
+              "redis": 0.0339,
+              "redpanda": 0.0443,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 4000,
+              "sales": 4000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 58838542,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1482500,
+              "p95_ns": 7912459,
+              "p99_ns": 13043292,
+              "max_ns": 19979875,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999288667,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.14469711597920012,
+              "send_lag_p99_ns": 745875,
+              "send_lag_max_ns": 10929167
+            },
+            "host_noise_during": {
+              "cores": 0.41506439855650334,
+              "top_process": "Brave Browser Helper (Aperitif Renderer)",
+              "top_process_cores": 0.06407676204819457
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4008,
+              "acquire_ns": 1120756,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0078000000000000005,
+              "inventory": 0.1336,
+              "order": 0.0125,
+              "payment": 0.0076,
+              "postgres": 0.0877,
+              "redis": 0.0363,
+              "redpanda": 0.0894,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 4000,
+              "sales": 4000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 12046459,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 500,
+              "goodput_per_s": 500,
+              "ok": 3000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1466500,
+              "p95_ns": 7262750,
+              "p99_ns": 16680167,
+              "max_ns": 34670583,
+              "latency_samples": 3000
+            },
+            "summary": {
+              "count": 4000,
+              "rate": 500,
+              "wall_ns": 7999281125,
+              "ok": 4000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.13291544369869862,
+              "send_lag_p99_ns": 2599000,
+              "send_lag_max_ns": 13553875
+            },
+            "host_noise_during": {
+              "cores": 0.42766730664514957,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.04975100657846242
+            },
+            "counters": {
+              "attempts": 4000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 4009,
+              "acquire_ns": 1023956,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.031200000000000002,
+              "inventory": 0.1353,
+              "order": 0.040999999999999995,
+              "payment": 0.0352,
+              "postgres": 0.1197,
+              "redis": 0.0562,
+              "redpanda": 0.0998,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 4000,
+              "sales": 4000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 21687292,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.74 cores, mostly mds_stores (0.19 cores)",
+            "dir": "sweep/redis/500/0",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 1000,
+        "goodput_per_s": 1000,
+        "p50_ns": 1224500,
+        "p95_ns": 5972333,
+        "p99_ns": 17831042,
+        "max_ns": 46079791,
+        "p99_min_ns": 13856958,
+        "p99_max_ns": 33886958,
+        "generator_cores": 0.23227594138433114,
+        "host_noise": {
+          "cores": 0.489582208451125,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.06571573263389889
+        },
+        "host_noise_during": {
+          "cores": 0.3859796466589782,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.04267588229824676
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1267208,
+              "p95_ns": 5972333,
+              "p99_ns": 17831042,
+              "max_ns": 34793542,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 8000497333,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.21437979773150687,
+              "send_lag_p99_ns": 999875,
+              "send_lag_max_ns": 12853125
+            },
+            "host_noise_during": {
+              "cores": 0.35453537403357577,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.045501866210459894
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8009,
+              "acquire_ns": 1445307,
+              "waited_acquires": 0,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0125,
+              "inventory": 0.2144,
+              "order": 0.0137,
+              "payment": 0.02,
+              "postgres": 0.11349999999999999,
+              "redis": 0.053,
+              "redpanda": 0.07400000000000001,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 8000,
+              "sales": 8000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 31792542,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1224500,
+              "p95_ns": 5265791,
+              "p99_ns": 13856958,
+              "max_ns": 46079791,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 8000038625,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.21665695395314422,
+              "send_lag_p99_ns": 1186416,
+              "send_lag_max_ns": 9762750
+            },
+            "host_noise_during": {
+              "cores": 0.3859796466589782,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.04267588229824676
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8009,
+              "acquire_ns": 1290647835,
+              "waited_acquires": 93,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0104,
+              "inventory": 0.1961,
+              "order": 0.015,
+              "payment": 0.01,
+              "postgres": 0.1189,
+              "redis": 0.053200000000000004,
+              "redpanda": 0.1142,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 8000,
+              "sales": 8000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 70272500,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 1000,
+              "goodput_per_s": 1000,
+              "ok": 6000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1086041,
+              "p95_ns": 8374166,
+              "p99_ns": 33886958,
+              "max_ns": 79141125,
+              "latency_samples": 6000
+            },
+            "summary": {
+              "count": 8000,
+              "rate": 1000,
+              "wall_ns": 7999890083,
+              "ok": 8000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.23227594138433114,
+              "send_lag_p99_ns": 470333,
+              "send_lag_max_ns": 6734916
+            },
+            "host_noise_during": {
+              "cores": 0.3371975070905078,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.03419467679464006
+            },
+            "counters": {
+              "attempts": 8000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 8008,
+              "acquire_ns": 39543669,
+              "waited_acquires": 15,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0101,
+              "inventory": 0.1833,
+              "order": 0.0063,
+              "payment": 0.013000000000000001,
+              "postgres": 0.0992,
+              "redis": 0.0433,
+              "redpanda": 0.09230000000000001,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 8000,
+              "sales": 8000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 27836041,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.52 cores, mostly Microsoft Update Assistant (0.05 cores)",
+            "dir": "sweep/redis/1000/1",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "reason": "host busy during the run: 0.50 cores, mostly PerfPowerServices (0.09 cores)",
+            "dir": "sweep/redis/1000/2",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 2000,
+        "goodput_per_s": 2000,
+        "p50_ns": 1356166,
+        "p95_ns": 13003583,
+        "p99_ns": 48305041,
+        "max_ns": 96019625,
+        "p99_min_ns": 27463709,
+        "p99_max_ns": 49642666,
+        "generator_cores": 0.2615972626183062,
+        "host_noise": {
+          "cores": 0.4154286315805814,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.042524190701199956
+        },
+        "host_noise_during": {
+          "cores": 0.35940491760855464,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.0350870236002615
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1450291,
+              "p95_ns": 25033458,
+              "p99_ns": 49642666,
+              "max_ns": 96019625,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 8009285583,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.2505629221487082,
+              "send_lag_p99_ns": 570583,
+              "send_lag_max_ns": 6135291
+            },
+            "host_noise_during": {
+              "cores": 0.35940491760855464,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.0350870236002615
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16008,
+              "acquire_ns": 3091458953,
+              "waited_acquires": 331,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0124,
+              "inventory": 0.3812,
+              "order": 0.019799999999999998,
+              "payment": 0.022400000000000003,
+              "postgres": 0.2993,
+              "redis": 0.09789999999999999,
+              "redpanda": 0.1514,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 16000,
+              "sales": 16000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 45218375,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1337250,
+              "p95_ns": 12335459,
+              "p99_ns": 27463709,
+              "max_ns": 45507167,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 8002584375,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.2571505533173463,
+              "send_lag_p99_ns": 882750,
+              "send_lag_max_ns": 14324042
+            },
+            "host_noise_during": {
+              "cores": 0.31290212527173245,
+              "top_process": "Code Helper (Plugin)",
+              "top_process_cores": 0.0519983124387403
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16008,
+              "acquire_ns": 898753287,
+              "waited_acquires": 196,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0070999999999999995,
+              "inventory": 0.419,
+              "order": 0.027000000000000003,
+              "payment": 0.0087,
+              "postgres": 0.3262,
+              "redis": 0.0975,
+              "redpanda": 0.2082,
+              "toxiproxy": 0.0001
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 16000,
+              "sales": 16000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 36583750,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 2000,
+              "goodput_per_s": 2000,
+              "ok": 12000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1356166,
+              "p95_ns": 13003583,
+              "p99_ns": 48305041,
+              "max_ns": 106835208,
+              "latency_samples": 12000
+            },
+            "summary": {
+              "count": 16000,
+              "rate": 2000,
+              "wall_ns": 8000638000,
+              "ok": 16000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.2615972626183062,
+              "send_lag_p99_ns": 549125,
+              "send_lag_max_ns": 9200333
+            },
+            "host_noise_during": {
+              "cores": 0.2923551147920023,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.02933012478495818
+            },
+            "counters": {
+              "attempts": 16000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 16009,
+              "acquire_ns": 7457753566,
+              "waited_acquires": 492,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.012,
+              "inventory": 0.3613,
+              "order": 0.016200000000000003,
+              "payment": 0.013000000000000001,
+              "postgres": 0.23070000000000002,
+              "redis": 0.0895,
+              "redpanda": 0.1388,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 16000,
+              "sales": 16000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 91566125,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ]
+      },
+      {
+        "rate": 3000,
+        "goodput_per_s": 3000,
+        "p50_ns": 1919167,
+        "p95_ns": 26626459,
+        "p99_ns": 86611541,
+        "max_ns": 135283792,
+        "p99_min_ns": 41956917,
+        "p99_max_ns": 108207000,
+        "generator_cores": 0.30809976142084367,
+        "host_noise": {
+          "cores": 0.4621131463051873,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.09832194616184407
+        },
+        "host_noise_during": {
+          "cores": 0.48047587861062196,
+          "top_process": "biomesyncd",
+          "top_process_cores": 0.04486934274963006
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": true,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 3000,
+              "ok": 18000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1995083,
+              "p95_ns": 30271541,
+              "p99_ns": 86611541,
+              "max_ns": 135283792,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 8001060875,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.3006786271951718,
+              "send_lag_p99_ns": 189583,
+              "send_lag_max_ns": 8734959
+            },
+            "host_noise_during": {
+              "cores": 0.48047587861062196,
+              "top_process": "biomesyncd",
+              "top_process_cores": 0.04486934274963006
+            },
+            "counters": {
+              "attempts": 24000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 24009,
+              "acquire_ns": 9530341009,
+              "waited_acquires": 1530,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.024,
+              "inventory": 0.5931000000000001,
+              "order": 0.0308,
+              "payment": 0.032799999999999996,
+              "postgres": 0.5088,
+              "redis": 0.136,
+              "redpanda": 0.2608,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 24000,
+              "sales": 24000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 93556416,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 3000,
+              "ok": 18000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1848791,
+              "p95_ns": 20093750,
+              "p99_ns": 41956917,
+              "max_ns": 65681917,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 8001235875,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.30011676164964946,
+              "send_lag_p99_ns": 203500,
+              "send_lag_max_ns": 6130166
+            },
+            "host_noise_during": {
+              "cores": 0.3260743107191387,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.03373182526619359
+            },
+            "counters": {
+              "attempts": 24000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 24009,
+              "acquire_ns": 7056775393,
+              "waited_acquires": 1109,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.013300000000000001,
+              "inventory": 0.537,
+              "order": 0.0233,
+              "payment": 0.0189,
+              "postgres": 0.4346,
+              "redis": 0.11779999999999999,
+              "redpanda": 0.22829999999999998,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 24000,
+              "sales": 24000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 62389292,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 3000,
+              "goodput_per_s": 3000,
+              "ok": 18000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 1919167,
+              "p95_ns": 26626459,
+              "p99_ns": 108207000,
+              "max_ns": 145394542,
+              "latency_samples": 18000
+            },
+            "summary": {
+              "count": 24000,
+              "rate": 3000,
+              "wall_ns": 8000908500,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.30809976142084367,
+              "send_lag_p99_ns": 226541,
+              "send_lag_max_ns": 6417958
+            },
+            "host_noise_during": {
+              "cores": 0.350200007998285,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.029261995253822736
+            },
+            "counters": {
+              "attempts": 24000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 24008,
+              "acquire_ns": 15027726465,
+              "waited_acquires": 1806,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.028399999999999998,
+              "inventory": 0.6093,
+              "order": 0.0359,
+              "payment": 0.0351,
+              "postgres": 0.55,
+              "redis": 0.1833,
+              "redpanda": 0.285,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 24000,
+              "sales": 24000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 133135417,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ]
+      },
+      {
+        "rate": 4000,
+        "goodput_per_s": 4000,
+        "p50_ns": 2595417,
+        "p95_ns": 88004292,
+        "p99_ns": 131858792,
+        "max_ns": 166088125,
+        "p99_min_ns": 78614292,
+        "p99_max_ns": 261052750,
+        "generator_cores": 0.3939455664896062,
+        "host_noise": {
+          "cores": 0.483626235294511,
+          "top_process": "mdworker_shared",
+          "top_process_cores": 0.03594519321235584
+        },
+        "host_noise_during": {
+          "cores": 0.4510970276874611,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.05158074124383491
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 4000,
+              "goodput_per_s": 4000,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2534334,
+              "p95_ns": 30725500,
+              "p99_ns": 78614292,
+              "max_ns": 110319709,
+              "latency_samples": 24000
+            },
+            "summary": {
+              "count": 32000,
+              "rate": 4000,
+              "wall_ns": 8001381792,
+              "ok": 32000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.389560838493732,
+              "send_lag_p99_ns": 154417,
+              "send_lag_max_ns": 4733625
+            },
+            "host_noise_during": {
+              "cores": 0.33811794402001616,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.031495918081726415
+            },
+            "counters": {
+              "attempts": 32000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 32008,
+              "acquire_ns": 20981138894,
+              "waited_acquires": 2355,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.013500000000000002,
+              "inventory": 0.7222,
+              "order": 0.021,
+              "payment": 0.011399999999999999,
+              "postgres": 0.6865000000000001,
+              "redis": 0.1338,
+              "redpanda": 0.341,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 32000,
+              "sales": 32000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 99631709,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 4000,
+              "goodput_per_s": 4000,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2595417,
+              "p95_ns": 139836667,
+              "p99_ns": 261052750,
+              "max_ns": 309991542,
+              "latency_samples": 24000
+            },
+            "summary": {
+              "count": 32000,
+              "rate": 4000,
+              "wall_ns": 8006376125,
+              "ok": 32000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.38578090159360334,
+              "send_lag_p99_ns": 543375,
+              "send_lag_max_ns": 11813542
+            },
+            "host_noise_during": {
+              "cores": 0.35382517320630086,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.05081531745559393
+            },
+            "counters": {
+              "attempts": 32000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 32009,
+              "acquire_ns": 104421805603,
+              "waited_acquires": 5501,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0279,
+              "inventory": 0.8588,
+              "order": 0.0254,
+              "payment": 0.0123,
+              "postgres": 0.8717,
+              "redis": 0.1666,
+              "redpanda": 0.35240000000000005,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 32000,
+              "sales": 32000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 255698459,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 4000,
+              "goodput_per_s": 4000,
+              "ok": 24000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 2673167,
+              "p95_ns": 88004292,
+              "p99_ns": 131858792,
+              "max_ns": 166088125,
+              "latency_samples": 24000
+            },
+            "summary": {
+              "count": 32000,
+              "rate": 4000,
+              "wall_ns": 8001191708,
+              "ok": 32000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.3939455664896062,
+              "send_lag_p99_ns": 2439792,
+              "send_lag_max_ns": 17031125
+            },
+            "host_noise_during": {
+              "cores": 0.4510970276874611,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.05158074124383491
+            },
+            "counters": {
+              "attempts": 32000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 32008,
+              "acquire_ns": 108760853839,
+              "waited_acquires": 6272,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0288,
+              "inventory": 0.7765000000000001,
+              "order": 0.0339,
+              "payment": 0.0184,
+              "postgres": 1.0081,
+              "redis": 0.1471,
+              "redpanda": 0.3713,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 32000,
+              "sales": 32000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 299379125,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ],
+        "discarded": [
+          {
+            "reason": "host busy during the run: 0.52 cores, mostly WindowServer (0.04 cores)",
+            "dir": "sweep/redis/4000/1",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "reason": "host busy during the run: 0.59 cores, mostly ScreenTimeWidgetExtension (0.06 cores)",
+            "dir": "sweep/redis/4000/1-retry1",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          },
+          {
+            "reason": "host busy during the run: 0.52 cores, mostly Code Helper (Renderer) (0.06 cores)",
+            "dir": "sweep/redis/4000/2",
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            }
+          }
+        ]
+      },
+      {
+        "rate": 6000,
+        "goodput_per_s": 6000,
+        "p50_ns": 5215209,
+        "p95_ns": 90568292,
+        "p99_ns": 145529584,
+        "max_ns": 216976751,
+        "p99_min_ns": 101309709,
+        "p99_max_ns": 227934500,
+        "generator_cores": 0.5457536111099853,
+        "host_noise": {
+          "cores": 0.44029191945631485,
+          "top_process": "Code Helper (Renderer)",
+          "top_process_cores": 0.14457346576646135
+        },
+        "host_noise_during": {
+          "cores": 0.4509216698452191,
+          "top_process": "WindowServer",
+          "top_process_cores": 0.04929103273611709
+        },
+        "checker_passed_every_rep": true,
+        "within_slo": false,
+        "reps": [
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 6000,
+              "goodput_per_s": 6000,
+              "ok": 36000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 7870876,
+              "p95_ns": 158558209,
+              "p99_ns": 227934500,
+              "max_ns": 252202459,
+              "latency_samples": 36000
+            },
+            "summary": {
+              "count": 48000,
+              "rate": 6000,
+              "wall_ns": 8026472709,
+              "ok": 48000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.5314522523968629,
+              "send_lag_p99_ns": 287667,
+              "send_lag_max_ns": 6152751
+            },
+            "host_noise_during": {
+              "cores": 0.4126208403436947,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.060652506557879966
+            },
+            "counters": {
+              "attempts": 48000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 48009,
+              "acquire_ns": 178168948515,
+              "waited_acquires": 13475,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0087,
+              "inventory": 1.0216,
+              "order": 0.0227,
+              "payment": 0.0091,
+              "postgres": 1.2144,
+              "redis": 0.2133,
+              "redpanda": 0.3686,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 48000,
+              "sales": 48000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 225841542,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 6000,
+              "goodput_per_s": 6000,
+              "ok": 36000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 5018959,
+              "p95_ns": 79583126,
+              "p99_ns": 101309709,
+              "max_ns": 120544375,
+              "latency_samples": 36000
+            },
+            "summary": {
+              "count": 48000,
+              "rate": 6000,
+              "wall_ns": 8002104292,
+              "ok": 48000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.5289097524299049,
+              "send_lag_p99_ns": 206751,
+              "send_lag_max_ns": 7414292
+            },
+            "host_noise_during": {
+              "cores": 0.4509216698452191,
+              "top_process": "WindowServer",
+              "top_process_cores": 0.04929103273611709
+            },
+            "counters": {
+              "attempts": 48000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 48008,
+              "acquire_ns": 115896065958,
+              "waited_acquires": 13133,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0151,
+              "inventory": 1.0844,
+              "order": 0.0077,
+              "payment": 0.017,
+              "postgres": 1.2926,
+              "redis": 0.19260000000000002,
+              "redpanda": 0.509,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 48000,
+              "sales": 48000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 215796542,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          },
+          {
+            "latency": {
+              "from_ns": 2000000000,
+              "to_ns": 8000000000,
+              "offered_per_s": 6000,
+              "goodput_per_s": 6000,
+              "ok": 36000,
+              "fail": 0,
+              "unknown": 0,
+              "no_completion": 0,
+              "p50_ns": 5215209,
+              "p95_ns": 90568292,
+              "p99_ns": 145529584,
+              "max_ns": 216976751,
+              "latency_samples": 36000
+            },
+            "summary": {
+              "count": 48000,
+              "rate": 6000,
+              "wall_ns": 8005766542,
+              "ok": 48000,
+              "fail": 0,
+              "unknown": 0,
+              "generator_cores": 0.5457536111099853,
+              "send_lag_p99_ns": 3075459,
+              "send_lag_max_ns": 35996084
+            },
+            "host_noise_during": {
+              "cores": 0.44442957845394415,
+              "top_process": "Code Helper (Renderer)",
+              "top_process_cores": 0.04600720279565528
+            },
+            "counters": {
+              "attempts": 48000,
+              "conflicts": 0,
+              "exhausted": 0,
+              "stranded": 0,
+              "read_to_write_ns": 0,
+              "writes": 0,
+              "serialization_concurrent_update": 0,
+              "serialization_dependency": 0
+            },
+            "pool": {
+              "acquires": 48009,
+              "acquire_ns": 259162314059,
+              "waited_acquires": 18714,
+              "canceled": 0
+            },
+            "container_cpu": {
+              "gateway": 0.0166,
+              "inventory": 1.1347,
+              "order": 0.026699999999999998,
+              "payment": 0.037599999999999995,
+              "postgres": 1.3591,
+              "redis": 0.2232,
+              "redpanda": 0.5329999999999999,
+              "toxiproxy": 0
+            },
+            "verdict": {
+              "money-conservation": "SKIP",
+              "no-double-charge": "SKIP",
+              "no-false-failure": "PASS",
+              "no-lost-order": "PASS",
+              "no-oversell": "PASS",
+              "no-stuck-stock": "PASS",
+              "unknown-resolved": "PASS"
+            },
+            "liveness": {
+              "bounded-latency": {
+                "status": "FAIL",
+                "violations": 1
+              },
+              "every-request-answered": {
+                "status": "PASS",
+                "violations": 0
+              },
+              "no-undersell": {
+                "status": "PASS",
+                "violations": 0
+              }
+            },
+            "answers": {
+              "total": 48000,
+              "sales": 48000,
+              "sold_out": 0,
+              "errors": 0,
+              "unknown": 0,
+              "no_reply": 0,
+              "p99_ns": 272207209,
+              "sold_out_with_stock": 0,
+              "sold_out_unlogged": 0,
+              "unsold_with_demand": 0
+            }
+          }
+        ]
+      }
+    ],
+    "knee_rate": 4000,
+    "sustained_rate": 3000
+  },
+  "duration_ns": 8000000000,
+  "environment": {
+    "host": "Apple M3, 8589934592 bytes",
+    "docker_vm": "8 cpus, 4109803520 bytes",
+    "containers": {
+      "inventory": "mem=134217728 swap=134217728 nanocpus=2000000000 image=no-oversell-inventory",
+      "postgres": "mem=805306368 swap=805306368 nanocpus=2000000000 image=postgres:17.6-alpine",
+      "redis": "mem=134217728 swap=134217728 nanocpus=1000000000 image=redis:7.4.1-alpine"
+    },
+    "inventory_pool_max_conns": "32",
+    "generator": "on the host, outside Docker, same machine"
+  },
+  "generator_ceiling": "a point is flagged if the generator used more than 4 cores (half the host)",
+  "host_noise_limit": "refuse to measure while processes outside the experiment use more than 0.5 cores",
+  "knee_rule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms at it and at the next rate measured (the last rate counts alone)",
+  "paused_host_rule": "a repetition is discarded and repeated if any request left more than 1s after its intended time",
+  "repetitions": 3,
+  "stock": "one SKU, initial stock equal to the number of arrivals, so no run sells out",
+  "warmup_ns": 2000000000
+}

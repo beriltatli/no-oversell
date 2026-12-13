@@ -260,6 +260,8 @@ type SagaRow struct {
 	Sustained float64
 	Knee      float64
 	P99       time.Duration
+	// Top is the highest rate this strategy was measured at.
+	Top float64
 }
 
 type SagaSummary struct {
@@ -268,6 +270,8 @@ type SagaSummary struct {
 	// (Kneed); Unkneed stayed within the rule at every measured rate.
 	MinKnee, MaxKnee float64
 	Kneed, Unkneed   []string
+	// UnkneedTop is the highest rate every Unkneed strategy was measured at.
+	UnkneedTop float64
 	// Recovered are strategies with a rate above their knee that was
 	// within the rule again: a slow point, not a capacity limit.
 	Recovered             []string
@@ -826,6 +830,7 @@ func sagaSummary(d *Data, r *results) error {
 			if p.Rate == sw.Sustained {
 				row.P99 = p.P99
 			}
+			row.Top = max(row.Top, p.Rate)
 			for _, rep := range p.Reps {
 				if len(rep.Verdict.failed()) > 0 {
 					s.Passed = false
@@ -833,6 +838,9 @@ func sagaSummary(d *Data, r *results) error {
 			}
 		}
 		if sw.Knee == 0 {
+			if len(s.Unkneed) == 0 || row.Top < s.UnkneedTop {
+				s.UnkneedTop = row.Top
+			}
 			s.Unkneed = append(s.Unkneed, name)
 		} else {
 			s.Kneed = append(s.Kneed, name)

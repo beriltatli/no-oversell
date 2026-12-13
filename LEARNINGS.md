@@ -658,3 +658,39 @@ uncommitted). Read against the code, three things it says apply here:
   for other buyers before its saga decides.
 
 Cited in `saga/messages.go`, `inventory/strategy.go` and the README.
+
+## After Phase 6: the Phase 4-6 re-run, on mains
+
+Phases 4 to 6 were measured again after Redpanda's write caching was turned
+off (1367874) and buckets-fallback was added (0931807). The run took three
+sittings (2026-12-06, 12-07, 12-11) because the lid closed, the cable came
+out or the host stayed busy; a lid/power watcher logged every 30 s, and the
+four sweep files measured while the lid was closed on 12-06 were thrown
+away and measured again. Every result file the README reads now says it
+started on mains (0 of 146 on battery), and a repetition during which the
+power source changed was discarded by the guard.
+
+What changed in the README, all read from `results/`:
+
+- Chaos matrix: 48 cells for the six correct strategies, buckets-fallback
+  included, 0 violations; naive still flagged in 8 of 8 cells.
+- Sweep: the knees moved down on mains, not up: pessimistic sustained
+  1000/s (was 2000/s), redis and redis-reconciled 3000/s (was 4000/s),
+  buckets 4000/s. The old curves were measured on battery, with the write
+  cache on, so the two runs differ in more than the power source.
+- Saga sweep: 5 repetitions per rate instead of 2, so no knee now rests on
+  one slow point; buckets held the rule up to 400/s, the others' knees lie
+  between 150/s and 300/s.
+- Saga burst with the sold-out gate: every strategy answered every buyer in
+  every burst; p99 stayed above 4 s.
+- Gated chaos run of optimistic: all 8 faults passed.
+
+Two fixes to the README generator came out of reading the new numbers: the
+saga table's "not reached by" used the lowest top rate across strategies
+rather than the strategy's own, and the power limitation said the knees
+were never measured on mains, which is no longer true.
+
+Left open: in one of the three flash-sale bursts of optimistic (12-01)
+the service sold 238 units and left 49763 buyers unanswered, while its
+other two bursts sold 500 with no timeouts. The README reports the range;
+why that burst stalled was not investigated.
