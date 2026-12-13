@@ -216,6 +216,8 @@ type FlashRow struct {
 	Postgres     string
 	Inventory    string
 	Passed       bool
+	// P99s and Unknowns are per burst, for the chart.
+	P99s, Unknowns []float64
 }
 
 type FlashSummary struct {
@@ -741,6 +743,7 @@ func flashSummary(d *Data, r *results) error {
 			}
 		}
 		f.Reps = len(fs.Reps)
+		row.P99s, row.Unknowns = p99, unknown
 		row.Sold = span(sold, "%.0f", "")
 		row.Unknown = span(unknown, "%.0f", "")
 		row.P99 = span(p99, "%.1f", " ms")
@@ -899,6 +902,8 @@ type BurstCell struct {
 	Sold, Unknown, Orders, P99, WithStock string
 	// UnknownMax is the most buyers left without an answer in any burst.
 	UnknownMax int
+	// Unknowns is per burst, for the chart.
+	Unknowns []float64
 }
 
 type BurstSummary struct {
@@ -936,6 +941,7 @@ func burstCell(b sagaBurst, s *BurstSummary) BurstCell {
 			s.Passed = false
 		}
 	}
+	c.Unknowns = unknown
 	c.Sold = span(sold, "%.0f", "")
 	c.Unknown = span(unknown, "%.0f", "")
 	c.Orders = span(orders, "%.0f", "")
@@ -1026,7 +1032,7 @@ func span(xs []float64, format, unit string) string {
 	if a == b {
 		return a + unit
 	}
-	return a + "–" + b + unit
+	return a + " to " + b + unit
 }
 
 func median(xs []float64) float64 {

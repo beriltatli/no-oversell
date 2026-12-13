@@ -16,8 +16,11 @@ var readmeTemplate string
 
 // Files names what Render produces, relative to the repository root.
 const (
-	ReadmePath = "README.md"
-	PlotPath   = "bench/plots/p99.svg"
+	ReadmePath   = "README.md"
+	PlotPath     = "bench/plots/p99.svg"
+	FlashPath    = "bench/plots/flashsale.svg"
+	BurstPath    = "bench/plots/sagaburst.svg"
+	StrandedPath = "bench/plots/stranded.svg"
 )
 
 // Render reads results/ under root and returns the README and its plot,
@@ -51,14 +54,17 @@ func Render(root string) (map[string][]byte, error) {
 	var out bytes.Buffer
 	if err := t.Execute(&out, struct {
 		Data
-		Plot string
-		SLO  time.Duration
-	}{d, filepath.ToSlash(PlotPath), slo}); err != nil {
+		Plot, FlashPlot, BurstPlot, StrandedPlot string
+		SLO                                      time.Duration
+	}{d, filepath.ToSlash(PlotPath), FlashPath, BurstPath, StrandedPath, slo}); err != nil {
 		return nil, err
 	}
 	return map[string][]byte{
-		ReadmePath: out.Bytes(),
-		PlotPath:   []byte(latencyPlot(plotted, slo)),
+		ReadmePath:   out.Bytes(),
+		PlotPath:     []byte(latencyPlot(plotted, slo)),
+		FlashPath:    []byte(flashChart(d.Flash, d.Crowd, d.Stock, d.Window)),
+		BurstPath:    []byte(burstChart(d.Burst)),
+		StrandedPath: []byte(strandedChart(d.Stranded)),
 	}, nil
 }
 
