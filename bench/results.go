@@ -125,6 +125,11 @@ func withProvenance(v any, p Provenance) ([]byte, error) {
 // phase2/correctness.json, five strategies, with the one strategy it ran.
 const RewriteResults = "REWRITE_RESULTS"
 
+// ErrEarlierPhase is the refusal to overwrite a result of an earlier
+// phase. A test that measured correctly and only could not save its file
+// has still passed: it logs the refusal rather than failing.
+var ErrEarlierPhase = errors.New("not overwriting it")
+
 var phaseDir = regexp.MustCompile(`^phase(\d+)$`)
 
 // checkPhase refuses to overwrite results/<name> if it lies in a phase
@@ -147,8 +152,8 @@ func checkPhase(results, name, allow string) error {
 	if phase >= latest || slices.Contains(allowed, "all") || slices.Contains(allowed, dir) {
 		return nil
 	}
-	return fmt.Errorf("results/%s belongs to %s and the current phase is phase%d: not overwriting it; set %s=%s to re-measure it on purpose",
-		name, dir, latest, RewriteResults, dir)
+	return fmt.Errorf("results/%s belongs to %s and the current phase is phase%d: %w; set %s=%s to re-measure it on purpose",
+		name, dir, latest, ErrEarlierPhase, RewriteResults, dir)
 }
 
 func latestPhase(results string) (int, error) {

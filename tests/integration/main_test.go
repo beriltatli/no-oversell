@@ -5,6 +5,7 @@ package integration
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"slices"
@@ -110,7 +111,9 @@ func environment(t *testing.T) bench.Environment {
 
 func writeResult(t *testing.T, name string, v any) {
 	t.Helper()
-	if err := harness.WriteResult(name, v); err != nil {
+	if err := harness.WriteResult(name, v); errors.Is(err, bench.ErrEarlierPhase) {
+		t.Logf("result not saved: %v", err)
+	} else if err != nil {
 		t.Fatal(err)
 	}
 }

@@ -15,7 +15,7 @@ const chartStyle = `<style>
 .grid{stroke:#e1e0d9;stroke-width:1}.axis{stroke:#c3c2b7;stroke-width:1}
 .ref{stroke:#898781;stroke-width:1;stroke-dasharray:4 3}
 .s0{stroke:#2a78d6;fill:#2a78d6}.s1{stroke:#e07b28;fill:#e07b28}.s2{stroke:#1f9e89;fill:#1f9e89}
-.bar{stroke-width:7;stroke-linecap:round;stroke-opacity:.35}.line{fill:none;stroke-width:2}
+.bar{stroke-width:7;stroke-linecap:round;stroke-opacity:.35}polyline.line{fill:none;stroke-width:2}
 .dot{stroke:#fcfcfb;stroke-width:1}
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme: dark){
