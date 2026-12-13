@@ -203,19 +203,19 @@ Same Go code as naive, which oversold in all 6 Phase 1 runs: correctness lived i
 
 ## The flash sale and stranded stock
 
-**50000 buyers within 1 s for 500 units** (`results/phase5/flashsale`, inventory's own endpoint, 3 repetitions, ranges across them). Not every strategy sold exactly 500 and passed; they differ in what the other 49500 heard:
+**50000 buyers within 1 s for 500 units** (`results/phase5/flashsale`, inventory's own endpoint, 3 repetitions, ranges across them). Every strategy sold exactly 500 and passed every invariant; they differ in what the other 49500 heard:
 
 | strategy | timeouts (unknown) | p99 | sold out after | postgres cores | inventory cores |
 |---|---|---|---|---|---|
 | naive-serializable | 0 | 3302.3–3603.7 ms | 1472.2–1569.9 ms | 2.02–2.05 | 1.36–1.55 |
+| optimistic | 0 | 2492.7–2856.3 ms | 635.4–911.6 ms | 1.82–1.94 | 1.56–1.80 |
 | redis | 0 | 1175.7–1444.0 ms | 202.9–323.6 ms | 0.05–0.07 | 0.74–1.57 |
 | redis-reconciled | 0 | 1253.5–1610.5 ms | 238.1–293.5 ms | 0.06–0.12 | 1.20–1.65 |
 | buckets | 0 | 3755.8–3832.5 ms | 251.2–351.0 ms | 2.06–2.11 | 1.06–1.21 |
 | pessimistic | 14125–17653 | 5000.5–5021.4 ms | 479.0–805.9 ms | 1.12–1.20 | 0.97–1.11 |
 | buckets-fallback | 17675–19704 | 5011.6–5042.7 ms | 247.6–438.8 ms | 2.06–2.12 | 0.75–0.87 |
-| optimistic | 0–49763 | 2418.9–5253.0 ms | 663.6–4964.3 ms | 0.18–1.92 | 0.10–1.67 |
 
-Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only 1.12–1.20 cores while buyers timed out, waiting rather than working. Why optimistic and buckets-fallback also left buyers unanswered was not measured. The generator used at most 1.34 cores in any burst.
+Once stock is gone, optimistic and Redis answer "sold out" from a read that takes no lock, while pessimistic still queues for the row lock to learn it: under pessimistic, Postgres used only 1.12–1.20 cores while buyers timed out, waiting rather than working. Why buckets-fallback also left buyers unanswered was not measured. The generator used at most 1.34 cores in any burst.
 
 **Stranded stock, buckets** (`results/phase5/stranded`; 500 units, buyers at 2000/s, 3 repetitions). A buyer is routed to one bucket by key hash and told "sold out" when that bucket is empty, with no fallback to another. Median stranded answers, "sold out" while units remained elsewhere, and their share of all "sold out" answers, by bucket count N and demand as a multiple of stock:
 

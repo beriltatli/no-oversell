@@ -690,7 +690,10 @@ saga table's "not reached by" used the lowest top rate across strategies
 rather than the strategy's own, and the power limitation said the knees
 were never measured on mains, which is no longer true.
 
-Left open: in one of the three flash-sale bursts of optimistic (12-01)
-the service sold 238 units and left 49763 buyers unanswered, while its
-other two bursts sold 500 with no timeouts. The README reports the range;
-why that burst stalled was not investigated.
+In one of the three flash-sale bursts of optimistic (2026-12-01) the
+service sold 238 units and left 49763 buyers unanswered, while its other
+two bursts sold 500 with no timeouts. Measured again on 2026-12-13, on
+mains: all three bursts sold 500 with 0 timeouts, p99 2492.7–2856.3 ms,
+sold out after 635.4–911.6 ms. Why the earlier burst stalled was not
+found; the 12-01 run is in git history. Still open: buckets-fallback left
+17675–19704 buyers per burst unanswered, and why was not measured.
