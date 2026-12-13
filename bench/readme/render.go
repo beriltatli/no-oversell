@@ -3,6 +3,7 @@ package readme
 import (
 	"bytes"
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"regexp"
@@ -21,6 +22,9 @@ const (
 	FlashPath    = "bench/plots/flashsale.svg"
 	BurstPath    = "bench/plots/sagaburst.svg"
 	StrandedPath = "bench/plots/stranded.svg"
+	// The GitHub Pages site in docs/ reads the same numbers as the README:
+	// DataPath holds them, and the plots are copied beside it.
+	DataPath = "docs/data.json"
 )
 
 // Render reads results/ under root and returns the README and its plot,
@@ -59,13 +63,22 @@ func Render(root string) (map[string][]byte, error) {
 	}{d, filepath.ToSlash(PlotPath), FlashPath, BurstPath, StrandedPath, slo}); err != nil {
 		return nil, err
 	}
-	return map[string][]byte{
+	data, err := json.MarshalIndent(d, "", " ")
+	if err != nil {
+		return nil, err
+	}
+	files := map[string][]byte{
 		ReadmePath:   out.Bytes(),
 		PlotPath:     []byte(latencyPlot(plotted, slo)),
 		FlashPath:    []byte(flashChart(d.Flash, d.Crowd, d.Stock, d.Window)),
 		BurstPath:    []byte(burstChart(d.Burst)),
 		StrandedPath: []byte(strandedChart(d.Stranded)),
-	}, nil
+		DataPath:     append(data, '\n'),
+	}
+	for _, p := range []string{PlotPath, FlashPath, BurstPath, StrandedPath} {
+		files["docs/plots/"+filepath.Base(p)] = files[p]
+	}
+	return files, nil
 }
 
 var p99Rule = regexp.MustCompile(`p99 > (\S+)`)

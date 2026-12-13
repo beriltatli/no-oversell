@@ -1,0 +1,2730 @@
+{
+ "Stock": 500,
+ "UnitAfter": 501,
+ "Crowd": 50000,
+ "Window": 1000000000,
+ "PriceCents": 4999,
+ "Env": {
+  "Host": "Apple M3, 8 GiB",
+  "VM": "8 CPUs, 3.83 GiB",
+  "Limits": "postgres 2 CPUs, 768 MiB; inventory 2 CPUs, 128 MiB; redis 1 CPU, 128 MiB",
+  "Generator": "on the host, outside Docker, same machine",
+  "Pool": "32"
+ },
+ "Naive": {
+  "Runs": [
+   {
+    "Rate": 1000,
+    "Count": 5000,
+    "Confirmed": 637,
+    "LostUpdates": 42,
+    "Caught": true
+   },
+   {
+    "Rate": 1000,
+    "Count": 5000,
+    "Confirmed": 916,
+    "LostUpdates": 50,
+    "Caught": true
+   },
+   {
+    "Rate": 1000,
+    "Count": 5000,
+    "Confirmed": 1023,
+    "LostUpdates": 39,
+    "Caught": true
+   },
+   {
+    "Rate": 1000,
+    "Count": 5000,
+    "Confirmed": 5000,
+    "LostUpdates": 171,
+    "Caught": true
+   },
+   {
+    "Rate": 1000,
+    "Count": 5000,
+    "Confirmed": 577,
+    "LostUpdates": 31,
+    "Caught": true
+   },
+   {
+    "Rate": 50000,
+    "Count": 50000,
+    "Confirmed": 7011,
+    "LostUpdates": 249,
+    "Caught": true
+   }
+  ],
+  "Worst": {
+   "Rate": 50000,
+   "Count": 50000,
+   "Confirmed": 7011,
+   "LostUpdates": 249,
+   "Caught": true
+  },
+  "Caught": 6,
+  "Total": 6,
+  "ChaosCaught": 8,
+  "ChaosTotal": 8,
+  "ChaosPassed": null,
+  "RerunsCaught": 9,
+  "RerunsTotal": 10
+ },
+ "Serializable": {
+  "Serializable": [
+   {
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Oversold": 0,
+    "RetryRate": "69.3 to 69.6%",
+    "Exhausted": "648 to 671"
+   },
+   {
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Oversold": 0,
+    "RetryRate": "19.2%",
+    "Exhausted": "642"
+   }
+  ],
+  "Optimistic": [
+   {
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Oversold": 0,
+    "RetryRate": "38.5 to 39.0%",
+    "Exhausted": "74 to 90"
+   },
+   {
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Oversold": 0,
+    "RetryRate": "6.5%",
+    "Exhausted": "78"
+   }
+  ]
+ },
+ "Live": {
+  "Stock": 500,
+  "MaxUnknown": 0.05,
+  "Bound": 100000000,
+  "Rows": [
+   {
+    "Strategy": "naive-serializable",
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Unknown": "0.0%",
+    "P99": "1392.9 to 1914.9 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency"
+    ]
+   },
+   {
+    "Strategy": "naive-serializable",
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Unknown": "41.1%",
+    "P99": "5165.8 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency",
+     "every-request-answered"
+    ]
+   },
+   {
+    "Strategy": "pessimistic",
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Unknown": "0.0%",
+    "P99": "381.3 to 730.6 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency"
+    ]
+   },
+   {
+    "Strategy": "pessimistic",
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Unknown": "94.7%",
+    "P99": "7818.3 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency",
+     "every-request-answered"
+    ]
+   },
+   {
+    "Strategy": "optimistic",
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Unknown": "0.0%",
+    "P99": "1908.0 to 3220.8 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency"
+    ]
+   },
+   {
+    "Strategy": "optimistic",
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Unknown": "95.0%",
+    "P99": "7113.7 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency",
+     "every-request-answered"
+    ]
+   },
+   {
+    "Strategy": "redis",
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Unknown": "0.0%",
+    "P99": "132.7 to 681.4 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency"
+    ]
+   },
+   {
+    "Strategy": "redis",
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Unknown": "0.0%",
+    "P99": "4157.5 ms",
+    "WithStock": "0",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency"
+    ]
+   },
+   {
+    "Strategy": "buckets",
+    "Rate": 2000,
+    "Count": 5000,
+    "Runs": 2,
+    "Unknown": "0.0%",
+    "P99": "209.9 to 231.6 ms",
+    "WithStock": "59 to 72",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency",
+     "no-undersell"
+    ]
+   },
+   {
+    "Strategy": "buckets",
+    "Rate": 50000,
+    "Count": 50000,
+    "Runs": 1,
+    "Unknown": "56.4%",
+    "P99": "5321.0 ms",
+    "WithStock": "58",
+    "Unsold": "0",
+    "Failed": [
+     "bounded-latency",
+     "every-request-answered",
+     "no-undersell"
+    ]
+   }
+  ],
+  "TopRate": 50000,
+  "FailedTop": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis",
+   "buckets"
+  ],
+  "FailedLow": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis",
+   "buckets"
+  ],
+  "NeverWithStock": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis"
+  ],
+  "Unlogged": 0,
+  "StrandedAgree": true
+ },
+ "CO": {
+  "Strategy": "pessimistic",
+  "Stall": "docker pause of postgres for 1s starting 4s into the run",
+  "Rate": 500,
+  "Users": 16,
+  "Closed": {
+   "from_ns": 1000000000,
+   "to_ns": 10000000000,
+   "offered_per_s": 500,
+   "goodput_per_s": 500,
+   "unknown": 0,
+   "p50_ns": 1007625,
+   "p99_ns": 24818583,
+   "max_ns": 1136498667
+  },
+  "Open": {
+   "from_ns": 1000000000,
+   "to_ns": 10000000000,
+   "offered_per_s": 500,
+   "goodput_per_s": 500,
+   "unknown": 0,
+   "p50_ns": 1316250,
+   "p99_ns": 1028774792,
+   "max_ns": 1168798709
+  },
+  "Ratio": 41.451794085101476,
+  "ClosedCores": 0.11067782285973378,
+  "OpenCores": 0.13347740590232754
+ },
+ "DualWrite": {
+  "Stall": "docker pause of postgres for 6s starting 1s into the run",
+  "Count": 2000,
+  "Missing": 1478,
+  "Unknown": 1478,
+  "FailedInvariants": [
+   "no-stuck-stock"
+  ],
+  "Interval": "200 ms",
+  "ReconciledHappened": 1479,
+  "ReconciledUnknown": 1479,
+  "ReconciledPassed": true
+ },
+ "Outbox": {
+  "Recovered": 3,
+  "Delays": "0.5 to 1.7 s",
+  "Restarts": "inventory 2 times and order 5 times",
+  "CrashPassed": true,
+  "DupInventory": 2528,
+  "DupOrder": 2528,
+  "DupPassed": true,
+  "CrashLog": "passed",
+  "DupLog": "passed"
+ },
+ "Chaos": {
+  "Strategies": [
+   "naive",
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis",
+   "buckets",
+   "buckets-fallback"
+  ],
+  "Faults": 7,
+  "NaiveFindings": [
+   {
+    "Scenario": "none",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 529 purchases of 500 units"
+   },
+   {
+    "Scenario": "none",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "529 confirmed orders for 500 units (29 oversold)"
+   },
+   {
+    "Scenario": "none",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "29 more units accounted for than exist"
+   },
+   {
+    "Scenario": "kill",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 623 purchases of 500 units"
+   },
+   {
+    "Scenario": "kill",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "623 confirmed orders for 500 units (123 oversold)"
+   },
+   {
+    "Scenario": "kill",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "123 more units accounted for than exist"
+   },
+   {
+    "Scenario": "crash-after-commit",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 715 purchases of 500 units"
+   },
+   {
+    "Scenario": "crash-after-commit",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "715 confirmed orders for 500 units (215 oversold)"
+   },
+   {
+    "Scenario": "crash-after-commit",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "400 more units accounted for than exist"
+   },
+   {
+    "Scenario": "broker-restart",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 504 purchases of 500 units"
+   },
+   {
+    "Scenario": "broker-restart",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "504 confirmed orders for 500 units (4 oversold)"
+   },
+   {
+    "Scenario": "broker-restart",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "4 more units accounted for than exist"
+   },
+   {
+    "Scenario": "duplicates",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 501 purchases of 500 units"
+   },
+   {
+    "Scenario": "duplicates",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "501 confirmed orders for 500 units (1 oversold)"
+   },
+   {
+    "Scenario": "duplicates",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "1 more units accounted for than exist"
+   },
+   {
+    "Scenario": "network",
+    "Invariant": "log-no-oversell",
+    "Kind": "oversold-in-log",
+    "Detail": "the log confirms 875 purchases of 500 units"
+   },
+   {
+    "Scenario": "network",
+    "Invariant": "no-oversell",
+    "Kind": "oversell",
+    "Detail": "875 confirmed orders for 500 units (375 oversold)"
+   },
+   {
+    "Scenario": "network",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-created",
+    "Detail": "787 more units accounted for than exist"
+   },
+   {
+    "Scenario": "ambiguous-payment",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-missing",
+    "Detail": "136 units are neither available, reserved nor sold"
+   },
+   {
+    "Scenario": "ttl-race",
+    "Invariant": "no-stuck-stock",
+    "Kind": "units-missing",
+    "Detail": "387 units are neither available, reserved nor sold"
+   }
+  ],
+  "Rows": [
+   {
+    "Scenario": {
+     "Name": "none",
+     "Description": "baseline only: the control column"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "kill",
+     "Description": "docker kill of inventory, order, payment and gateway in turn, each started again 1 s later"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "crash-after-commit",
+     "Description": "every commit point, and the relay between publishing and marking, crashes its process with probability 0.001"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "broker-restart",
+     "Description": "Redpanda killed and restarted twice while messages are in flight"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "duplicates",
+     "Description": "both relays publish every message twice"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "network",
+     "Description": "every link to Postgres, Redis, the payment provider and the order service through toxiproxy: 20±20 ms latency between services, 2±2 ms to the stores, and connections cut after a fixed number of bytes"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** log-no-oversell 1, no-oversell 1, no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "ambiguous-payment",
+     "Description": "30% of payment calls answer after the caller's timeout, half of them having charged"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   },
+   {
+    "Scenario": {
+     "Name": "ttl-race",
+     "Description": "reservation TTL 300 ms against payment latency 250 ms: confirmations race expiry"
+    },
+    "Cells": [
+     {
+      "Pass": false,
+      "Text": "**FAIL** no-stuck-stock 1"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     },
+     {
+      "Pass": true,
+      "Text": "pass"
+     }
+    ]
+   }
+  ],
+  "Rate": 100,
+  "Count": 2000,
+  "Decline": 0.05,
+  "Ambiguous": 0.05,
+  "TTL": 2000000000,
+  "Correct": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis",
+   "buckets",
+   "buckets-fallback"
+  ],
+  "CorrectCells": 48,
+  "CorrectViolations": 0,
+  "Unknowns": 5875,
+  "UnknownsResolved": 5875,
+  "LogChecked": true
+ },
+ "Sweep": {
+  "Rows": [
+   {
+    "Strategy": "naive",
+    "Sustained": 2000,
+    "Knee": 3000,
+    "KneeWhy": "p99 1627.3 ms",
+    "P99": 31939625,
+    "CheckerFails": [
+     250,
+     500,
+     1000,
+     2000,
+     3000,
+     4000
+    ]
+   },
+   {
+    "Strategy": "naive-serializable",
+    "Sustained": 1000,
+    "Knee": 2000,
+    "KneeWhy": "goodput 538/s",
+    "P99": 88576166,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "pessimistic",
+    "Sustained": 1000,
+    "Knee": 2000,
+    "KneeWhy": "p99 207.8 ms",
+    "P99": 4624042,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "optimistic",
+    "Sustained": 1000,
+    "Knee": 2000,
+    "KneeWhy": "goodput 1570/s",
+    "P99": 90741417,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "redis",
+    "Sustained": 3000,
+    "Knee": 4000,
+    "KneeWhy": "p99 131.9 ms",
+    "P99": 86611541,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "redis-reconciled",
+    "Sustained": 3000,
+    "Knee": 4000,
+    "KneeWhy": "p99 129.1 ms",
+    "P99": 70538334,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "buckets",
+    "Sustained": 4000,
+    "Knee": 6000,
+    "KneeWhy": "p99 1711.6 ms",
+    "P99": 60567250,
+    "CheckerFails": null
+   },
+   {
+    "Strategy": "buckets-fallback",
+    "Sustained": 3000,
+    "Knee": 4000,
+    "KneeWhy": "p99 119.9 ms",
+    "P99": 54121875,
+    "CheckerFails": null
+   }
+  ],
+  "Series": [
+   {
+    "Strategy": "naive",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 2163834,
+      "p99_ns": 7980542,
+      "p99_min_ns": 6724000,
+      "p99_max_ns": 8379708,
+      "max_ns": 17769833,
+      "generator_cores": 0.09470596822334601,
+      "checker_passed_every_rep": false,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "FAIL",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 500,
+      "p50_ns": 1443125,
+      "p99_ns": 11138084,
+      "p99_min_ns": 7115667,
+      "p99_max_ns": 184428291,
+      "max_ns": 33220042,
+      "generator_cores": 0.15955300464942943,
+      "checker_passed_every_rep": false,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 823959,
+      "p99_ns": 8399416,
+      "p99_min_ns": 6101083,
+      "p99_max_ns": 9313959,
+      "max_ns": 18542500,
+      "generator_cores": 0.2583044975011846,
+      "checker_passed_every_rep": false,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 2000,
+      "p50_ns": 733917,
+      "p99_ns": 31939625,
+      "p99_min_ns": 29546584,
+      "p99_max_ns": 57720750,
+      "max_ns": 87654958,
+      "generator_cores": 0.33853671673512414,
+      "checker_passed_every_rep": false,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 3000,
+      "p50_ns": 1127793917,
+      "p99_ns": 1627349500,
+      "p99_min_ns": 1551467916,
+      "p99_max_ns": 1805662375,
+      "max_ns": 1670226959,
+      "generator_cores": 0.3225534601901235,
+      "checker_passed_every_rep": false,
+      "within_slo": false,
+      "discarded": null
+     },
+     {
+      "rate": 4000,
+      "goodput_per_s": 3647.3333333333335,
+      "p50_ns": 3591600875,
+      "p99_ns": 5000205166,
+      "p99_min_ns": 5000153750,
+      "p99_max_ns": 5000290541,
+      "max_ns": 5006914375,
+      "generator_cores": 0.3098596764390392,
+      "checker_passed_every_rep": false,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   },
+   {
+    "Strategy": "naive-serializable",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 1908209,
+      "p99_ns": 11248250,
+      "p99_min_ns": 8587208,
+      "p99_max_ns": 132061375,
+      "max_ns": 89153334,
+      "generator_cores": 0.08717870351897732,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 496.6666666666667,
+      "p50_ns": 1317209,
+      "p99_ns": 141262666,
+      "p99_min_ns": 24002625,
+      "p99_max_ns": 249924625,
+      "max_ns": 249196583,
+      "generator_cores": 0.14777163792469208,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 997,
+      "p50_ns": 768417,
+      "p99_ns": 88576166,
+      "p99_min_ns": 54857125,
+      "p99_max_ns": 303969542,
+      "max_ns": 185682041,
+      "generator_cores": 0.23715582972156135,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 538.3333333333334,
+      "p50_ns": 4471740083,
+      "p99_ns": 5001700083,
+      "p99_min_ns": 5001350458,
+      "p99_max_ns": 5002440833,
+      "max_ns": 5015260708,
+      "generator_cores": 0.25622936409497366,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 105.66666666666667,
+      "p50_ns": 5000181167,
+      "p99_ns": 5005762166,
+      "p99_min_ns": 5004805167,
+      "p99_max_ns": 5008018500,
+      "max_ns": 5024135625,
+      "generator_cores": 0.3194642819439943,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Strategy": "pessimistic",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 1990917,
+      "p99_ns": 7305500,
+      "p99_min_ns": 4466875,
+      "p99_max_ns": 8959209,
+      "max_ns": 12527584,
+      "generator_cores": 0.09291599157639645,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 500,
+      "p50_ns": 1345417,
+      "p99_ns": 9334250,
+      "p99_min_ns": 7459083,
+      "p99_max_ns": 34568708,
+      "max_ns": 31940292,
+      "generator_cores": 0.1464904777653043,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 810125,
+      "p99_ns": 4624042,
+      "p99_min_ns": 4420708,
+      "p99_max_ns": 54151875,
+      "max_ns": 13175792,
+      "generator_cores": 0.24000489892184854,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 2000,
+      "p50_ns": 9265792,
+      "p99_ns": 207829333,
+      "p99_min_ns": 159535959,
+      "p99_max_ns": 239604500,
+      "max_ns": 283871167,
+      "generator_cores": 0.29866588034845765,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 3000,
+      "p50_ns": 2267797791,
+      "p99_ns": 3164215126,
+      "p99_min_ns": 3043303834,
+      "p99_max_ns": 3214153167,
+      "max_ns": 3229045126,
+      "generator_cores": 0.2704680399402485,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   },
+   {
+    "Strategy": "optimistic",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 2071667,
+      "p99_ns": 7413500,
+      "p99_min_ns": 6551375,
+      "p99_max_ns": 71940292,
+      "max_ns": 31343833,
+      "generator_cores": 0.0929174889053937,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 499.8333333333333,
+      "p50_ns": 1350792,
+      "p99_ns": 20483125,
+      "p99_min_ns": 12936500,
+      "p99_max_ns": 23354417,
+      "max_ns": 105263500,
+      "generator_cores": 0.14922704168235365,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 996.5,
+      "p50_ns": 754375,
+      "p99_ns": 90741417,
+      "p99_min_ns": 11188334,
+      "p99_max_ns": 333277750,
+      "max_ns": 210131042,
+      "generator_cores": 0.24681822040279602,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 1570.5,
+      "p50_ns": 2705656000,
+      "p99_ns": 3917586209,
+      "p99_min_ns": 3717821167,
+      "p99_max_ns": 3992663417,
+      "max_ns": 3997756584,
+      "generator_cores": 0.21158575259604095,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 897.1666666666666,
+      "p50_ns": 5000134417,
+      "p99_ns": 5002927375,
+      "p99_min_ns": 5002508876,
+      "p99_max_ns": 5004821958,
+      "max_ns": 5018472000,
+      "generator_cores": 0.3436935191454068,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   },
+   {
+    "Strategy": "redis",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 2161292,
+      "p99_ns": 12704042,
+      "p99_min_ns": 12030875,
+      "p99_max_ns": 50422208,
+      "max_ns": 48274333,
+      "generator_cores": 0.08792615870581938,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 500,
+      "p50_ns": 1482500,
+      "p99_ns": 16680167,
+      "p99_min_ns": 13043292,
+      "p99_max_ns": 20928417,
+      "max_ns": 34670583,
+      "generator_cores": 0.14469711597920012,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 1224500,
+      "p99_ns": 17831042,
+      "p99_min_ns": 13856958,
+      "p99_max_ns": 33886958,
+      "max_ns": 46079791,
+      "generator_cores": 0.23227594138433114,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 2000,
+      "p50_ns": 1356166,
+      "p99_ns": 48305041,
+      "p99_min_ns": 27463709,
+      "p99_max_ns": 49642666,
+      "max_ns": 96019625,
+      "generator_cores": 0.2615972626183062,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 3000,
+      "p50_ns": 1919167,
+      "p99_ns": 86611541,
+      "p99_min_ns": 41956917,
+      "p99_max_ns": 108207000,
+      "max_ns": 135283792,
+      "generator_cores": 0.30809976142084367,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 4000,
+      "goodput_per_s": 4000,
+      "p50_ns": 2595417,
+      "p99_ns": 131858792,
+      "p99_min_ns": 78614292,
+      "p99_max_ns": 261052750,
+      "max_ns": 166088125,
+      "generator_cores": 0.3939455664896062,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 6000,
+      "goodput_per_s": 6000,
+      "p50_ns": 5215209,
+      "p99_ns": 145529584,
+      "p99_min_ns": 101309709,
+      "p99_max_ns": 227934500,
+      "max_ns": 216976751,
+      "generator_cores": 0.5457536111099853,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   },
+   {
+    "Strategy": "redis-reconciled",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 2101292,
+      "p99_ns": 15750208,
+      "p99_min_ns": 10648167,
+      "p99_max_ns": 22286333,
+      "max_ns": 24091666,
+      "generator_cores": 0.09910277548983278,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 500,
+      "p50_ns": 1428084,
+      "p99_ns": 16167625,
+      "p99_min_ns": 12339625,
+      "p99_max_ns": 18888083,
+      "max_ns": 26966042,
+      "generator_cores": 0.16922376868118066,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 1058916,
+      "p99_ns": 17439875,
+      "p99_min_ns": 14762875,
+      "p99_max_ns": 18304625,
+      "max_ns": 42936750,
+      "generator_cores": 0.25431577877563033,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 2000,
+      "p50_ns": 1328541,
+      "p99_ns": 31491750,
+      "p99_min_ns": 22550250,
+      "p99_max_ns": 34039458,
+      "max_ns": 62710291,
+      "generator_cores": 0.2822383800960401,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 3000,
+      "p50_ns": 2825875,
+      "p99_ns": 70538334,
+      "p99_min_ns": 44805626,
+      "p99_max_ns": 86794251,
+      "max_ns": 105682667,
+      "generator_cores": 0.3034963740583509,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 4000,
+      "goodput_per_s": 4000,
+      "p50_ns": 3213792,
+      "p99_ns": 129133125,
+      "p99_min_ns": 69675375,
+      "p99_max_ns": 166040709,
+      "max_ns": 171769375,
+      "generator_cores": 0.4095934780499851,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 6000,
+      "goodput_per_s": 6000,
+      "p50_ns": 7172042,
+      "p99_ns": 174247542,
+      "p99_min_ns": 115891334,
+      "p99_max_ns": 186100293,
+      "max_ns": 195942126,
+      "generator_cores": 0.5430406836055501,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Strategy": "buckets",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 249.33333333333334,
+      "p50_ns": 2141125,
+      "p99_ns": 11203583,
+      "p99_min_ns": 10320875,
+      "p99_max_ns": 11794458,
+      "max_ns": 28245250,
+      "generator_cores": 0.11367250078437563,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 499.3333333333333,
+      "p50_ns": 1382375,
+      "p99_ns": 12810666,
+      "p99_min_ns": 11766708,
+      "p99_max_ns": 13787750,
+      "max_ns": 33822458,
+      "generator_cores": 0.17078125468269956,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 791792,
+      "p99_ns": 9417500,
+      "p99_min_ns": 6510459,
+      "p99_max_ns": 12130209,
+      "max_ns": 30610375,
+      "generator_cores": 0.26119978541453087,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 1998.6666666666667,
+      "p50_ns": 700375,
+      "p99_ns": 21502541,
+      "p99_min_ns": 16127000,
+      "p99_max_ns": 68166834,
+      "max_ns": 55334791,
+      "generator_cores": 0.3487571351837125,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 2998.6666666666665,
+      "p50_ns": 667042,
+      "p99_ns": 56727959,
+      "p99_min_ns": 29128626,
+      "p99_max_ns": 78250876,
+      "max_ns": 116483626,
+      "generator_cores": 0.25754035522954694,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 4000,
+      "goodput_per_s": 3998.6666666666665,
+      "p50_ns": 1002209,
+      "p99_ns": 60567250,
+      "p99_min_ns": 39912916,
+      "p99_max_ns": 68030917,
+      "max_ns": 103893000,
+      "generator_cores": 0.3740093367194682,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 6000,
+      "goodput_per_s": 5998.666666666667,
+      "p50_ns": 1118475000,
+      "p99_ns": 1711590876,
+      "p99_min_ns": 1467005791,
+      "p99_max_ns": 2182576875,
+      "max_ns": 1766559125,
+      "generator_cores": 0.4767148727151504,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     },
+     {
+      "rate": 8000,
+      "goodput_per_s": 7676,
+      "p50_ns": 3642151708,
+      "p99_ns": 5000113125,
+      "p99_min_ns": 4621491958,
+      "p99_max_ns": 5000190334,
+      "max_ns": 5002720584,
+      "generator_cores": 0.5567666515842647,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   },
+   {
+    "Strategy": "buckets-fallback",
+    "Points": [
+     {
+      "rate": 250,
+      "goodput_per_s": 250,
+      "p50_ns": 2065917,
+      "p99_ns": 11024625,
+      "p99_min_ns": 9193584,
+      "p99_max_ns": 11871208,
+      "max_ns": 20494750,
+      "generator_cores": 0.09184232462472439,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 500,
+      "goodput_per_s": 500,
+      "p50_ns": 1453166,
+      "p99_ns": 20435417,
+      "p99_min_ns": 9973041,
+      "p99_max_ns": 46035375,
+      "max_ns": 57401208,
+      "generator_cores": 0.15158895261351113,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 1000,
+      "goodput_per_s": 1000,
+      "p50_ns": 813750,
+      "p99_ns": 40881875,
+      "p99_min_ns": 20529458,
+      "p99_max_ns": 56294042,
+      "max_ns": 83775541,
+      "generator_cores": 0.2507659989604044,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 2000,
+      "goodput_per_s": 2000,
+      "p50_ns": 730459,
+      "p99_ns": 44634917,
+      "p99_min_ns": 8530834,
+      "p99_max_ns": 101022250,
+      "max_ns": 81981125,
+      "generator_cores": 0.33066551644371883,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 3000,
+      "goodput_per_s": 3000,
+      "p50_ns": 700584,
+      "p99_ns": 54121875,
+      "p99_min_ns": 48086209,
+      "p99_max_ns": 75812917,
+      "max_ns": 117571001,
+      "generator_cores": 0.2696122266283135,
+      "checker_passed_every_rep": true,
+      "within_slo": true,
+      "discarded": null
+     },
+     {
+      "rate": 4000,
+      "goodput_per_s": 4000,
+      "p50_ns": 1191709,
+      "p99_ns": 119851459,
+      "p99_min_ns": 104062625,
+      "p99_max_ns": 248370667,
+      "max_ns": 203707667,
+      "generator_cores": 0.3931166652434675,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": [
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       },
+       {
+        "verdict": {
+         "money-conservation": "SKIP",
+         "no-double-charge": "SKIP",
+         "no-false-failure": "PASS",
+         "no-lost-order": "PASS",
+         "no-oversell": "PASS",
+         "no-stuck-stock": "PASS",
+         "unknown-resolved": "PASS"
+        }
+       }
+      ]
+     },
+     {
+      "rate": 6000,
+      "goodput_per_s": 6000,
+      "p50_ns": 1622538708,
+      "p99_ns": 2138908458,
+      "p99_min_ns": 1881205126,
+      "p99_max_ns": 2295263333,
+      "max_ns": 2166889667,
+      "generator_cores": 0.48285779540007157,
+      "checker_passed_every_rep": true,
+      "within_slo": false,
+      "discarded": null
+     }
+    ]
+   }
+  ],
+  "Transport": {
+   "Strategy": "transport",
+   "Sustained": 16000,
+   "Knee": 0,
+   "KneeWhy": "",
+   "P99": 6527333,
+   "CheckerFails": null
+  },
+  "Duration": 8000000000,
+  "Warmup": 2000000000,
+  "Repetitions": 3,
+  "Buckets": 8,
+  "KneeRule": "lowest rate where median goodput \u003c 95% of offered or median p99 \u003e 100ms at it and at the next rate measured (the last rate counts alone)",
+  "MaxGeneratorCores": 0.95387266787147,
+  "DiscardedFailures": null
+ },
+ "Flash": {
+  "Rows": [
+   {
+    "Strategy": "naive-serializable",
+    "Sold": "500",
+    "Unknown": "0",
+    "UnknownMax": 0,
+    "P99": "3302.3 to 3603.7 ms",
+    "SoldOutAfter": "1472.2 to 1569.9 ms",
+    "Postgres": "2.02 to 2.05",
+    "Inventory": "1.36 to 1.55",
+    "Passed": true,
+    "P99s": [
+     3603.697541,
+     3302.322917,
+     3419.806875
+    ],
+    "Unknowns": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "Strategy": "optimistic",
+    "Sold": "500",
+    "Unknown": "0",
+    "UnknownMax": 0,
+    "P99": "2492.7 to 2856.3 ms",
+    "SoldOutAfter": "635.4 to 911.6 ms",
+    "Postgres": "1.82 to 1.94",
+    "Inventory": "1.56 to 1.80",
+    "Passed": true,
+    "P99s": [
+     2856.292875,
+     2492.65375,
+     2551.280542
+    ],
+    "Unknowns": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "Strategy": "redis",
+    "Sold": "500",
+    "Unknown": "0",
+    "UnknownMax": 0,
+    "P99": "1175.7 to 1444.0 ms",
+    "SoldOutAfter": "202.9 to 323.6 ms",
+    "Postgres": "0.05 to 0.07",
+    "Inventory": "0.74 to 1.57",
+    "Passed": true,
+    "P99s": [
+     1240.27825,
+     1443.979458,
+     1175.715333
+    ],
+    "Unknowns": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "Strategy": "redis-reconciled",
+    "Sold": "500",
+    "Unknown": "0",
+    "UnknownMax": 0,
+    "P99": "1253.5 to 1610.5 ms",
+    "SoldOutAfter": "238.1 to 293.5 ms",
+    "Postgres": "0.06 to 0.12",
+    "Inventory": "1.20 to 1.65",
+    "Passed": true,
+    "P99s": [
+     1610.463875,
+     1411.330833,
+     1253.453333
+    ],
+    "Unknowns": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "Strategy": "buckets",
+    "Sold": "500",
+    "Unknown": "0",
+    "UnknownMax": 0,
+    "P99": "3755.8 to 3832.5 ms",
+    "SoldOutAfter": "251.2 to 351.0 ms",
+    "Postgres": "2.06 to 2.11",
+    "Inventory": "1.06 to 1.21",
+    "Passed": true,
+    "P99s": [
+     3792.401958,
+     3755.846209,
+     3832.468625
+    ],
+    "Unknowns": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "Strategy": "pessimistic",
+    "Sold": "500",
+    "Unknown": "14125 to 17653",
+    "UnknownMax": 17653,
+    "P99": "5000.5 to 5021.4 ms",
+    "SoldOutAfter": "479.0 to 805.9 ms",
+    "Postgres": "1.12 to 1.20",
+    "Inventory": "0.97 to 1.11",
+    "Passed": true,
+    "P99s": [
+     5000.50775,
+     5013.923041,
+     5021.380792
+    ],
+    "Unknowns": [
+     14125,
+     16730,
+     17653
+    ]
+   },
+   {
+    "Strategy": "buckets-fallback",
+    "Sold": "500",
+    "Unknown": "17675 to 19704",
+    "UnknownMax": 19704,
+    "P99": "5011.6 to 5042.7 ms",
+    "SoldOutAfter": "247.6 to 438.8 ms",
+    "Postgres": "2.06 to 2.12",
+    "Inventory": "0.75 to 0.87",
+    "Passed": true,
+    "P99s": [
+     5014.958666,
+     5011.644625,
+     5042.656667
+    ],
+    "Unknowns": [
+     18305,
+     17675,
+     19704
+    ]
+   }
+  ],
+  "Reps": 3,
+  "AllSold": true,
+  "GeneratorCores": 1.3402792897142166,
+  "AllPassed": true,
+  "Ship": {
+   "Strategy": "redis-reconciled",
+   "Sold": "500",
+   "Unknown": "0",
+   "UnknownMax": 0,
+   "P99": "1253.5 to 1610.5 ms",
+   "SoldOutAfter": "238.1 to 293.5 ms",
+   "Postgres": "0.06 to 0.12",
+   "Inventory": "1.20 to 1.65",
+   "Passed": true,
+   "P99s": [
+    1610.463875,
+    1411.330833,
+    1253.453333
+   ],
+   "Unknowns": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Pessimist": {
+   "Strategy": "pessimistic",
+   "Sold": "500",
+   "Unknown": "14125 to 17653",
+   "UnknownMax": 17653,
+   "P99": "5000.5 to 5021.4 ms",
+   "SoldOutAfter": "479.0 to 805.9 ms",
+   "Postgres": "1.12 to 1.20",
+   "Inventory": "0.97 to 1.11",
+   "Passed": true,
+   "P99s": [
+    5000.50775,
+    5013.923041,
+    5021.380792
+   ],
+   "Unknowns": [
+    14125,
+    16730,
+    17653
+   ]
+  },
+  "AlsoUnanswered": [
+   "buckets-fallback"
+  ],
+  "Losers": 49500
+ },
+ "Stranded": {
+  "Demands": [
+   1.1,
+   2,
+   10
+  ],
+  "Rows": [
+   {
+    "Buckets": 1,
+    "Cells": [
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     }
+    ],
+    "Unsold": "0, 0, 0"
+   },
+   {
+    "Buckets": 2,
+    "Cells": [
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     }
+    ],
+    "Unsold": "0, 0, 0"
+   },
+   {
+    "Buckets": 4,
+    "Cells": [
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     },
+     {
+      "Answers": 0,
+      "Share": 0
+     }
+    ],
+    "Unsold": "0, 0, 0"
+   },
+   {
+    "Buckets": 8,
+    "Cells": [
+     {
+      "Answers": 32,
+      "Share": 64
+     },
+     {
+      "Answers": 14,
+      "Share": 2.8
+     },
+     {
+      "Answers": 55,
+      "Share": 1.2222222222222223
+     }
+    ],
+    "Unsold": "0, 0, 0"
+   },
+   {
+    "Buckets": 16,
+    "Cells": [
+     {
+      "Answers": 46,
+      "Share": 92
+     },
+     {
+      "Answers": 34,
+      "Share": 6.8
+     },
+     {
+      "Answers": 32,
+      "Share": 0.7111111111111111
+     }
+    ],
+    "Unsold": "0, 2, 0"
+   },
+   {
+    "Buckets": 32,
+    "Cells": [
+     {
+      "Answers": 57,
+      "Share": 100
+     },
+     {
+      "Answers": 78,
+      "Share": 15.6
+     },
+     {
+      "Answers": 80,
+      "Share": 1.7777777777777777
+     }
+    ],
+    "Unsold": "7, 2, 7"
+   },
+   {
+    "Buckets": 64,
+    "Cells": [
+     {
+      "Answers": 61,
+      "Share": 100
+     },
+     {
+      "Answers": 196,
+      "Share": 39.2
+     },
+     {
+      "Answers": 130,
+      "Share": 2.888888888888889
+     }
+    ],
+    "Unsold": "9, 22, 11"
+   }
+  ],
+  "Rate": 2000,
+  "Initial": 500,
+  "Reps": 3,
+  "Passed": true
+ },
+ "Saga": {
+  "Rows": [
+   {
+    "Strategy": "naive-serializable",
+    "Sustained": 100,
+    "Knee": 150,
+    "P99": 91556833,
+    "Top": 200
+   },
+   {
+    "Strategy": "pessimistic",
+    "Sustained": 150,
+    "Knee": 200,
+    "P99": 77496417,
+    "Top": 300
+   },
+   {
+    "Strategy": "optimistic",
+    "Sustained": 200,
+    "Knee": 300,
+    "P99": 81514250,
+    "Top": 400
+   },
+   {
+    "Strategy": "redis",
+    "Sustained": 200,
+    "Knee": 300,
+    "P99": 82372292,
+    "Top": 400
+   },
+   {
+    "Strategy": "buckets",
+    "Sustained": 400,
+    "Knee": 0,
+    "P99": 81971709,
+    "Top": 400
+   }
+  ],
+  "MinKnee": 150,
+  "MaxKnee": 300,
+  "Kneed": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis"
+  ],
+  "Unkneed": [
+   "buckets"
+  ],
+  "UnkneedTop": 400,
+  "Recovered": null,
+  "Duration": 10000000000,
+  "Warmup": 2000000000,
+  "Repetitions": 5,
+  "TTL": 5000000000,
+  "TopRate": 200,
+  "PostgresCPU": "0.44 to 0.69",
+  "OrderCPU": "0.25 to 0.34",
+  "Passed": true
+ },
+ "Burst": {
+  "Rows": [
+   {
+    "Strategy": "naive-serializable",
+    "Without": {
+     "Sold": "500",
+     "Unknown": "33063 to 33429",
+     "Orders": "17164 to 17599",
+     "P99": "10036.8 to 10062.3 ms",
+     "WithStock": "0",
+     "UnknownMax": 33429,
+     "Unknowns": [
+      33063,
+      33429,
+      33224
+     ]
+    },
+    "With": {
+     "Sold": "500",
+     "Unknown": "0",
+     "Orders": "512 to 606",
+     "P99": "4788.0 to 4810.0 ms",
+     "WithStock": "0",
+     "UnknownMax": 0,
+     "Unknowns": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "Strategy": "pessimistic",
+    "Without": {
+     "Sold": "500",
+     "Unknown": "31664 to 41727",
+     "Orders": "8815 to 18901",
+     "P99": "10020.6 to 10289.1 ms",
+     "WithStock": "0",
+     "UnknownMax": 41727,
+     "Unknowns": [
+      31664,
+      41727,
+      41277
+     ]
+    },
+    "With": {
+     "Sold": "500",
+     "Unknown": "0",
+     "Orders": "512",
+     "P99": "4453.2 to 4582.6 ms",
+     "WithStock": "0",
+     "UnknownMax": 0,
+     "Unknowns": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "Strategy": "optimistic",
+    "Without": {
+     "Sold": "500",
+     "Unknown": "32400 to 33158",
+     "Orders": "17383 to 18116",
+     "P99": "10011.7 to 10350.7 ms",
+     "WithStock": "0",
+     "UnknownMax": 33158,
+     "Unknowns": [
+      32400,
+      32857,
+      33158
+     ]
+    },
+    "With": {
+     "Sold": "500",
+     "Unknown": "0",
+     "Orders": "512 to 556",
+     "P99": "4883.5 to 5060.5 ms",
+     "WithStock": "0",
+     "UnknownMax": 0,
+     "Unknowns": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "Strategy": "redis",
+    "Without": {
+     "Sold": "500",
+     "Unknown": "26608 to 27829",
+     "Orders": "22743 to 24112",
+     "P99": "10018.9 to 10067.9 ms",
+     "WithStock": "0",
+     "UnknownMax": 27829,
+     "Unknowns": [
+      26608,
+      27829,
+      27549
+     ]
+    },
+    "With": {
+     "Sold": "500",
+     "Unknown": "0",
+     "Orders": "512 to 518",
+     "P99": "4253.7 to 5122.3 ms",
+     "WithStock": "0",
+     "UnknownMax": 0,
+     "Unknowns": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "Strategy": "buckets",
+    "Without": {
+     "Sold": "112 to 500",
+     "Unknown": "31502 to 50000",
+     "Orders": "112 to 19053",
+     "P99": "10016.8 to 10083.8 ms",
+     "WithStock": "0 to 25",
+     "UnknownMax": 50000,
+     "Unknowns": [
+      31502,
+      47720,
+      50000
+     ]
+    },
+    "With": {
+     "Sold": "500",
+     "Unknown": "0",
+     "Orders": "513 to 640",
+     "P99": "4369.9 to 4494.1 ms",
+     "WithStock": "7 to 24",
+     "UnknownMax": 0,
+     "Unknowns": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "Crowd": 50000,
+  "Initial": 500,
+  "Window": 1000000000,
+  "Reps": 3,
+  "AllSold": false,
+  "Passed": true,
+  "Answered": [
+   "naive-serializable",
+   "pessimistic",
+   "optimistic",
+   "redis",
+   "buckets"
+  ],
+  "Unanswered": null,
+  "UngatedUnknown": "26608 to 50000",
+  "GatedP99": "4253.7 to 5122.3 ms"
+ },
+ "Power": {
+  "Battery": 0,
+  "Total": 146
+ }
+}

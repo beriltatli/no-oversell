@@ -35,6 +35,9 @@ func run() error {
 			}
 		}
 	}) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, path)), 0o755); err != nil {
+			return err
+		}
 		if err := os.WriteFile(filepath.Join(root, path), files[path], 0o644); err != nil {
 			return err
 		}
