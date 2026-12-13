@@ -61,7 +61,9 @@ var (
 	quote     = regexp.MustCompile(`(?m)^>.*\(refs/0\d.*$`)
 	reference = regexp.MustCompile(`refs/0\d|§[\d.–§]+`)
 	name      = regexp.MustCompile(`\bp(50|95|99)\b|\bPhase \d\b`)
-	sources   = regexp.MustCompile(`(?s)## References.*`)
+	// A link's target is a path or an address, never a measurement.
+	target  = regexp.MustCompile(`\]\([^)\s]*\)`)
+	sources = regexp.MustCompile(`(?s)## References.*`)
 
 	// \p{N} is every numeral Unicode knows: ASCII and fullwidth digits,
 	// superscripts, fractions such as ½. A per-cent sign states a number
@@ -102,7 +104,7 @@ func literalNumbers(tmpl string) []string {
 		}
 		return ""
 	})
-	for _, re := range []*regexp.Regexp{quote, reference, name} {
+	for _, re := range []*regexp.Regexp{quote, reference, name, target} {
 		tmpl = re.ReplaceAllString(tmpl, "")
 	}
 	for _, re := range []*regexp.Regexp{numeral, spelled} {
@@ -165,6 +167,7 @@ func TestLiteralNumbersAreCaught(t *testing.T) {
 		"See refs/01 §4.2.5 and `results/phase2/correctness.json`, from Phase 5.",
 		"```sh\nmake check   # 30 minutes\n```",
 		"> Twelve applications had 22 vulnerabilities. (refs/01 §4.2)",
+		"Watch the [video](docs/media/no-oversell.mp4).",
 	} {
 		if found := inject(text); len(found) > 0 {
 			t.Errorf("legitimate %q reported: %q", text, found)
